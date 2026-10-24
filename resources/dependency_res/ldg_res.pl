@@ -118,19 +118,3 @@ find_ldg_field_(sedge, Ldg, Lit, Maxv) :-
 %
 new_lit(LitNum, '$'(LitNum)).
 
-%% %% PBC: not used
-%%
-%% %
-%% %  Print out the literal dependency graph.
-%% %
-%%      print_ldg( Ldg ) :-
-%%      tell( ldg ),
-%%      p_ldg( Ldg ),
-%%      told.
-%% 
-%% p_ldg( [] ).
-%% p_ldg( [ E|Ldg ] ) :-
-%%      write( E ),
-%%      nl,
-%%      p_ldg( Ldg ).
-

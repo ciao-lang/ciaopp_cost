@@ -125,19 +125,3 @@ gen_new_component(V, CG, G, Component, Stack, NewStack) :-
             G1 = [] ) ;
         gen_new_component(V, CG, G1, Component, Stack1, NewStack) ).
 
-%% %% PBC: not used
-%%
-%% %
-%% %  Print out the strongly connected components of the call graph.
-%% %
-%%      print_scc_list( SCCG ) :-
-%%      tell( scc_list ),
-%%      p_scc_list( SCCG ),
-%%      told.
-%% 
-%% p_scc_list( [] ).
-%% p_scc_list( [ Component|SCCG ] ) :-
-%%      write( Component ),
-%%      nl,
-%%      p_scc_list( SCCG ).
-

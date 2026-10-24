@@ -133,22 +133,3 @@ find_call_vertex(CG, Pred) :-
         find_call_vertex(G, Pred)
     ).
 
-%% %% PBC: not used
-%%
-%% %
-%% %  Print out the call graph.
-%% %
-%%      print_call_graph( CG ) :-
-%%      tell( call_graph ),
-%%      p_call_graph( CG ),
-%%      told.
-%% 
-%% p_call_graph( CG ) :-
-%%      var( CG ).
-%% p_call_graph( CG ) :-
-%%      nonvar( CG ),
-%%      CG = [ E|G ],
-%%      write( E ),
-%%      nl,
-%%      p_call_graph( G ).
-

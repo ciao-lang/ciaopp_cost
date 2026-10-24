@@ -98,19 +98,3 @@ find_adg_field_(succ, Adg, Pos, EdgeList) :-
 find_adg_field_((mode), Adg, Pos, Mode) :-
     find_adg_entry(Adg, Pos, adg(Pos, _, _, Mode)).
 
-%% %% PBC: not used
-%%
-%% %
-%% %  Print out the argument dependency graph.
-%% %
-%%      print_adg( Adg ) :-
-%%      tell( adg ),
-%%      p_adg( Adg ),
-%%      told.
-%% 
-%% p_adg( [] ).
-%% p_adg( [ E|Adg ] ) :-
-%%      write( E ),
-%%      nl,
-%%      p_adg( Adg ).
-

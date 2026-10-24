@@ -131,19 +131,3 @@ close_gvars_list(Gvars) :-
     close_list(Use),
     close_gvars_list(G).
 
-%% %% PBC: not used
-%%
-%% %
-%% %  Print out the ground variables list.
-%% %
-%%      print_gvars_list( Gvars ) :-
-%%      tell( gvars_list ),
-%%      p_gvars_list( Gvars ),
-%%      told.
-%% 
-%% p_gvars_list( [] ).
-%% p_gvars_list( [ E|Gvars ] ) :-
-%%      write( E ),
-%%      nl,
-%%      p_gvars_list( Gvars ).
-

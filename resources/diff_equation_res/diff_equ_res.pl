@@ -60,14 +60,6 @@
 % divide_conquer_diff_1. Check the correctness of its
 % solution.
 
-%% %% PBC: not used now
-%% % Added by PLG (25-Mar-97)
-%%      write_equs_general_form( [] ).
-%% write_equs_general_form( [ equ( A, B, E ) |Eqs ] ) :-
-%%      general_form( E, GE ), nl, write( A ), write( ' ' ), write( B ),
-%%      write( ' ' ), write( GE ), nl,
-%%      write_equs_general_form( Eqs ).
-
 %
 %  Determine the type of a difference equation.
 %

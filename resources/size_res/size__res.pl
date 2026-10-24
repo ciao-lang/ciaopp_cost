@@ -86,9 +86,6 @@
 :- use_module(resources(resources_basic)).
 :- use_module(resources(size_res/explicit_argument_size_res), [explicit_output_size/10]).
 
-% See topdriver.pl for this: (NOW IMPORTED, PBC)
-%% approximation(Approx):- ciao:approximation(Approx).
-
 % Added by PLG (22-Mar-97)
 
 :- push_prolog_flag(multi_arity_warnings, off).
