@@ -1,0 +1,174 @@
+:- module(_1,[substitute/3],[assertions,regtypes,nativeprops,resdefs,predefres(res_all),basicmodes]).
+
+:- doc(author,"Edison Mera").
+
+:- resource res_steps.
+
+:- head_cost(ub,res_steps,1).
+
+:- literal_cost(ub,res_steps,0).
+
+:- head_cost(lb,res_steps,1).
+
+:- literal_cost(lb,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,0).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- prop replacement/1+regtype.
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- prop replacement(_A)
+   + regtype.
+
+replacement(A=B) :-
+    arithexpression(A),
+    arithexpression(B).
+
+:- entry substitute(X,Y,Z)
+   : ( arithexpression(X), list(replacement,Y), var(Z) ).
+
+:- true pred substitute(X,Y,Z)
+   : ( arithexpression(X), list(replacement,Y), term(Z) )
+   => ( arithexpression(X), list(replacement,Y), arithexpression(Z) ).
+
+:- true pred substitute(X,Y,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([X,Y]) )
+   => ground([X,Y,Z]).
+
+:- true pred substitute(X,Y,Z)
+   : ( arithexpression(X), list(replacement,Y), var(Z) )
+   => ( arithexpression(X), list(replacement,Y), arithexpression(Z) )
+   + ( not_fails, covered ).
+
+:- true pred substitute(X,Y,Z)
+   : ( arithexpression(X), list(replacement,Y), var(Z) )
+   => ( arithexpression(X), list(replacement,Y), arithexpression(Z),
+        size(lb,size,Z,0) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,3*size(X)),
+       cost(lb,res_steps,size(X)),
+       cost(lb,steps,size(X)),
+       cost(lb,viunif,3*size(X)),
+       cost(lb,vounif,2*size(X)) ).
+
+:- true pred substitute(X,Y,Z)
+   : ( arithexpression(X), list(replacement,Y), var(Z) )
+   => ( arithexpression(X), list(replacement,Y), arithexpression(Z),
+        size(ub,size,Z,bot) )
+   + ( cost(ub,giunif,3*length(Y)+3*(size(X)*length(Y))+size(X)),
+       cost(ub,gounif,size(X)),
+       cost(ub,nargs,6*length(Y)+6*(size(X)*length(Y))+3*size(X)+3),
+       cost(ub,res_steps,2*length(Y)+2*(size(X)*length(Y))+size(X)+1),
+       cost(ub,steps,2*length(Y)+2*(size(X)*length(Y))+size(X)+1),
+       cost(ub,viunif,7*length(Y)+7*(size(X)*length(Y))+5*size(X)+2),
+       cost(ub,vounif,2*length(Y)+2*(size(X)*length(Y))+3*size(X)+1) ).
+
+:- true pred substitute(X,Y,Z)
+   : ( arithexpression(X), list(replacement,Y), var(Z) )
+   => ( arithexpression(X), list(replacement,Y), arithexpression(Z),
+        size_lb(size,Z,0),
+        size_ub(size,Z,inf) )
+   + ( steps_lb(size(X)), steps_ub(2*(length(Y)*size(X))+2*length(Y)+size(X)+1) ).
+
+substitute(A+B,Subs,NewA+NewB) :-
+    !,
+    substitute(A,Subs,NewA),
+    substitute(B,Subs,NewB).
+substitute(A*B,Subs,NewA*NewB) :-
+    !,
+    substitute(A,Subs,NewA),
+    substitute(B,Subs,NewB).
+substitute(A-B,Subs,NewA-NewB) :-
+    !,
+    substitute(A,Subs,NewA),
+    substitute(B,Subs,NewB).
+substitute(A=B,Subs,NewA=NewB) :-
+    !,
+    substitute(A,Subs,NewA),
+    substitute(B,Subs,NewB).
+substitute(A**B,Subs,NewA**B) :-
+    integer(B),
+    !,
+    substitute(A,Subs,NewA).
+substitute(A,Subs,B) :-
+    find_replacement(A,Subs,B),
+    !.
+substitute(A,_1,A).
+
+:- true pred find_replacement(A,_A,B)
+   : ( arithexpression(A), list(replacement,_A), term(B) )
+   => ( arithexpression(A), list(replacement,_A), arithexpression(B) ).
+
+:- true pred find_replacement(A,_A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A,_A]) )
+   => ground([A,_A,B]).
+
+:- true pred find_replacement(A,_A,B)
+   : ( arithexpression(A), list(replacement,_A), var(B) )
+   => ( arithexpression(A), list(replacement,_A), arithexpression(B) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred find_replacement(A,_A,B)
+   : ( arithexpression(A), list(replacement,_A), var(B) )
+   => ( arithexpression(A), list(replacement,_A), arithexpression(B),
+        size(lb,size,B,0) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,0),
+       cost(lb,res_steps,0),
+       cost(lb,steps,0),
+       cost(lb,viunif,0),
+       cost(lb,vounif,0) ).
+
+:- true pred find_replacement(A,_A,B)
+   : ( arithexpression(A), list(replacement,_A), var(B) )
+   => ( arithexpression(A), list(replacement,_A), arithexpression(B),
+        size(ub,size,B,bot) )
+   + ( cost(ub,giunif,3*length(_A)),
+       cost(ub,gounif,0),
+       cost(ub,nargs,6*length(_A)),
+       cost(ub,res_steps,2*length(_A)),
+       cost(ub,steps,2*length(_A)),
+       cost(ub,viunif,7*length(_A)),
+       cost(ub,vounif,2*length(_A)) ).
+
+:- true pred find_replacement(A,_A,B)
+   : ( arithexpression(A), list(replacement,_A), var(B) )
+   => ( arithexpression(A), list(replacement,_A), arithexpression(B),
+        size_lb(size,B,0),
+        size_ub(size,B,inf) )
+   + ( steps_lb(0), steps_ub(2*length(_A)) ).
+
+find_replacement(A,[A=B|_1],B).
+find_replacement(A,[_1|Ys],B) :-
+    find_replacement(A,Ys,B).
+
+

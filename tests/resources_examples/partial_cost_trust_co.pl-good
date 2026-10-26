@@ -1,0 +1,69 @@
+:- module(_1,[p/0],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- resource foo.
+
+:- head_cost(ub,foo,1).
+
+:- head_cost(lb,foo,1).
+
+:- literal_cost(ub,foo,0).
+
+:- literal_cost(lb,foo,0).
+
+:- default_cost(ub,foo,inf).
+
+:- default_cost(lb,foo,0).
+
+:- trust_default+cost(ub,foo,inf).
+
+:- trust_default+cost(lb,foo,0).
+
+:- entry p.
+
+:- true pred p.
+
+:- true pred p.
+
+:- true pred p
+   + ( not_fails, covered ).
+
+:- true pred p
+   + ( cost(lb,foo,2),
+       cost(lb,steps,2) ).
+
+:- true pred p
+   + ( cost(ub,foo,2),
+       cost(ub,steps,8) ).
+
+p :-
+    r.
+
+%% %% :- trust pred r
+%% %%    + cost(ub,steps,7).
+
+:- check calls r.
+
+:- trust comp r
+   + cost(ub,steps,7).
+
+:- true pred r.
+
+:- true pred r.
+
+:- true pred r
+   + ( not_fails, covered ).
+
+:- true pred r
+   + ( cost(lb,foo,1),
+       cost(lb,steps,1) ).
+
+:- true pred r
+   + ( cost(ub,foo,1),
+       cost(ub,steps,7) ).
+
+r.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

@@ -1,0 +1,124 @@
+:- module(_1,[union/3],[assertions,resdefs,ciaopp_tests(resources_examples/insert_model),predefres(res_steps),predefres(res_all),nativeprops,basicmodes,regtypes]).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry union(Xs,Ys,Zs)
+   : ( list(num,Xs), list(num,Ys), var(Zs) ).
+
+:- true pred union(Xs,Ys,Zs)
+   : ( list(num,Xs), list(num,Ys), term(Zs) )
+   => ( list(num,Xs), (numlists:numlist(Ys)), list(num,Zs) ).
+
+:- true pred union(Xs,Ys,Zs)
+   : ( mshare([[Zs]]),
+       var(Zs), ground([Xs,Ys]) )
+   => ground([Xs,Ys,Zs]).
+
+:- true pred union(Xs,Ys,Zs)
+   : ( list(num,Xs), list(num,Ys), var(Zs) )
+   => ( list(num,Xs), (numlists:numlist(Ys)), list(num,Zs) )
+   + ( not_fails, covered ).
+
+:- true pred union(Xs,Ys,Zs)
+   : ( list(num,Xs), list(num,Ys), var(Zs) )
+   => ( list(num,Xs), (numlists:numlist(Ys)), list(num,Zs),
+        size(lb,length,Zs,length(Xs)) )
+   + ( cost(lb,giunif,2*length(Ys)+1),
+       cost(lb,gounif,2*length(Ys)),
+       cost(lb,nargs,6*length(Ys)+3),
+       cost(lb,steps,2*length(Ys)+1),
+       cost(lb,viunif,4*length(Ys)+1),
+       cost(lb,vounif,2*length(Ys)+1) ).
+
+:- true pred union(Xs,Ys,Zs)
+   : ( list(num,Xs), list(num,Ys), var(Zs) )
+   => ( list(num,Xs), (numlists:numlist(Ys)), list(num,Zs),
+        size(ub,length,Zs,length(Ys)+length(Xs)) )
+   + ( cost(ub,giunif,0.5*length(Ys)**2+1.5*length(Ys)+length(Xs)*length(Ys)+1),
+       cost(ub,gounif,2*length(Ys)),
+       cost(ub,nargs,1.5*length(Ys)**2+4.5*length(Ys)+3*(length(Xs)*length(Ys))+3),
+       cost(ub,steps,0.5*length(Ys)**2+1.5*length(Ys)+length(Xs)*length(Ys)+1),
+       cost(ub,viunif,1.5*length(Ys)**2+4.5*length(Ys)+3*(length(Xs)*length(Ys))+1),
+       cost(ub,vounif,0.5*length(Ys)**2+1.5*length(Ys)+length(Xs)*length(Ys)+1) ).
+
+union(Ys,[],Ys).
+union(Ys0,[X|Xs],Zs) :-
+    insert_(Ys0,X,Ys1),
+    union(Ys1,Xs,Zs).
+
+%% %% :- trust pred insert_(A,B,C)
+%% %%    : ( list(num,A), num(B), var(C) )
+%% %%    => ( list(num,A), num(B), list(num,C),
+%% %%         size(lb,C,length(A)),
+%% %%         size(ub,C,length(A)+1) )
+%% %%    + ( not_fails, is_det,
+%% %%        cost(lb,giunif,1),
+%% %%        cost(lb,gounif,2),
+%% %%        cost(lb,nargs,3),
+%% %%        cost(lb,steps,1),
+%% %%        cost(lb,viunif,1),
+%% %%        cost(lb,vounif,1),
+%% %%        cost(ub,giunif,length(A)+1),
+%% %%        cost(ub,gounif,2),
+%% %%        cost(ub,nargs,3*length(A)+3),
+%% %%        cost(ub,steps,length(A)+1),
+%% %%        cost(ub,viunif,3*length(A)+3),
+%% %%        cost(ub,vounif,length(A)+1) ).
+
+:- check calls insert_(A,B,C)
+   : ( list(num,A), num(B), var(C) ).
+
+:- trust success insert_(A,B,C)
+   : ( list(num,A), num(B), var(C) )
+   => ( list(num,A), num(B), list(num,C),
+        size(lb,C,length(A)),
+        size(ub,C,length(A)+1) ).
+
+:- trust comp insert_(A,B,C)
+   : ( list(num,A), num(B), var(C) )
+   + ( not_fails, is_det,
+       cost(lb,giunif,1),
+       cost(lb,gounif,2),
+       cost(lb,nargs,3),
+       cost(lb,steps,1),
+       cost(lb,viunif,1),
+       cost(lb,vounif,1),
+       cost(ub,giunif,length(A)+1),
+       cost(ub,gounif,2),
+       cost(ub,nargs,3*length(A)+3),
+       cost(ub,steps,length(A)+1),
+       cost(ub,viunif,3*length(A)+3),
+       cost(ub,vounif,length(A)+1) ).
+
+:- true pred insert_(A,B,C)
+   : ( list(num,A), num(B), term(C) )
+   => ( list(num,A), num(B), list(num,C) ).
+
+:- true pred insert_(A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([A,B]) )
+   => ground([A,B,C]).
+
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

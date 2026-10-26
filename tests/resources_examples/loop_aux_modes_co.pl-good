@@ -1,0 +1,251 @@
+:- module(_1,[rev/2,pos/2],[assertions,nativeprops,fsyntax,hiord,loops,statevars,predefres(res_steps),basicmodes,regtypes]).
+
+:- entry rev(L,R)
+   : ( list(num,L), ground(L), var(R) ).
+
+:- true pred rev(L,R)
+   : ( list(num,L), term(R) )
+   => ( list(num,L), (numlists:numlist(R)) ).
+
+:- true pred rev(L,R)
+   : ( mshare([[R]]),
+       var(R), ground([L]) )
+   => ground([L,R]).
+
+:- true pred rev(L,R)
+   : ( list(num,L), var(R) )
+   => ( list(num,L), (numlists:numlist(R)) )
+   + ( not_fails, covered ).
+
+:- true pred rev(L,R)
+   : ( list(num,L), var(R) )
+   => ( list(num,L), (numlists:numlist(R)),
+        size(lb,length,R,0) )
+   + cost(lb,steps,2).
+
+:- true pred rev(L,R)
+   : ( list(num,L), var(R) )
+   => ( list(num,L), (numlists:numlist(R)),
+        size(ub,length,R,inf) )
+   + cost(ub,steps,inf).
+
+rev(L,R) :-
+    _1=[],
+    'rev/2/1/$pa/1'(_1,_19,_20,_21,L),
+    R=_19.
+
+:- true pred 'rev/2/1/$pa/1'(_A,_B,_C,_D,_E)
+   : ( (terms_check:unifier(_A)), term(_B), term(_C), term(_D), list(num,_E) )
+   => ( (terms_check:unifier(_A)), (numlists:numlist(_B)), term(_C), (numlists:numlist(_D)), list(num,_E) ).
+
+:- true pred 'rev/2/1/$pa/1'(_A,_B,_C,_D,_E)
+   : ( mshare([[_B],[_C],[_D]]),
+       var(_B), var(_C), var(_D), ground([_A,_E]) )
+   => ( mshare([[_C]]),
+        var(_C), ground([_A,_B,_D,_E]) ).
+
+:- true pred 'rev/2/1/$pa/1'(_A,_B,_C,_D,_E)
+   : ( (terms_check:unifier(_A)), var(_B), var(_C), var(_D), list(num,_E) )
+   => ( (terms_check:unifier(_A)), (numlists:numlist(_B)), var(_C), (numlists:numlist(_D)), list(num,_E) )
+   + ( not_fails, covered ).
+
+:- true pred 'rev/2/1/$pa/1'(_A,_B,_C,_D,_E)
+   : ( (terms_check:unifier(_A)), var(_B), var(_C), var(_D), list(num,_E) )
+   => ( (terms_check:unifier(_A)), (numlists:numlist(_B)), var(_C), (numlists:numlist(_D)), list(num,_E),
+        size(lb,length,_B,0),
+        size(lb,length,_D,0) )
+   + cost(lb,steps,1).
+
+:- true pred 'rev/2/1/$pa/1'(_A,_B,_C,_D,_E)
+   : ( (terms_check:unifier(_A)), var(_B), var(_C), var(_D), list(num,_E) )
+   => ( (terms_check:unifier(_A)), (numlists:numlist(_B)), var(_C), (numlists:numlist(_D)), list(num,_E),
+        size(ub,length,_B,inf),
+        size(ub,length,_D,inf) )
+   + cost(ub,steps,inf).
+
+'rev/2/1/$pa/1'(_1255,_1256,_1257,_1258,_1259) :-
+    _1284=_1259,
+    'rev/2/1/$pa/1/5/1/$pa/2'(_1255,_1256,_1284,_1258).
+
+:- true pred 'rev/2/1/$pa/1/5/1/$pa/2'(_A,_B,_C,_D)
+   : ( (numlists:numlist(_A)), term(_B), (numlists:numlist(_C)), term(_D) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_B)), (numlists:numlist(_C)), (numlists:numlist(_D)) ).
+
+:- true pred 'rev/2/1/$pa/1/5/1/$pa/2'(_A,_B,_C,_D)
+   : ( mshare([[_B],[_D]]),
+       var(_B), var(_D), ground([_A,_C]) )
+   => ground([_A,_B,_C,_D]).
+
+:- true pred 'rev/2/1/$pa/1/5/1/$pa/2'(_A,_B,_C,_D)
+   : ( (numlists:numlist(_A)), var(_B), list(num,_C), var(_D) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_B)), list(num,_C), (numlists:numlist(_D)) )
+   + ( not_fails, covered ).
+
+:- true pred 'rev/2/1/$pa/1/5/1/$pa/2'(_A,_B,_C,_D)
+   : ( (numlists:numlist(_A)), var(_B), list(num,_C), var(_D) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_B)), list(num,_C), (numlists:numlist(_D)),
+        size(lb,length,_B,0),
+        size(lb,length,_D,0) )
+   + cost(lb,steps,0).
+
+:- true pred 'rev/2/1/$pa/1/5/1/$pa/2'(_A,_B,_C,_D)
+   : ( (numlists:numlist(_A)), var(_B), list(num,_C), var(_D) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_B)), list(num,_C), (numlists:numlist(_D)),
+        size(ub,length,_B,inf),
+        size(ub,length,_D,inf) )
+   + cost(ub,steps,inf).
+
+'rev/2/1/$pa/1/5/1/$pa/2'(_1255,_1256,_1257,_1258) :-
+    _1257=[_1285|_1286],
+    !,
+    _1297=[_1285|_1255],
+    _1257=[_1310|_1311],
+    _1319=_1311,
+    'rev/2/1/$pa/1/5/1/$pa/2'(_1297,_1256,_1319,_1258).
+'rev/2/1/$pa/1/5/1/$pa/2'(_1255,_1256,_1257,_1258) :-
+    _1256=_1255,
+    _1258=_1257.
+
+:- entry pos(L,R)
+   : ( list(num,L), ground(L), var(R) ).
+
+:- true pred pos(L,R)
+   : ( list(num,L), term(R) )
+   => ( list(num,L), (numlists:numlist(R)) ).
+
+:- true pred pos(L,R)
+   : ( mshare([[R]]),
+       var(R), ground([L]) )
+   => ground([L,R]).
+
+:- true pred pos(L,R)
+   : ( list(num,L), var(R) )
+   => ( list(num,L), (numlists:numlist(R)) )
+   + ( possibly_fails, covered ).
+
+:- true pred pos(L,R)
+   : ( list(num,L), var(R) )
+   => ( list(num,L), (numlists:numlist(R)),
+        size(lb,length,R,0) )
+   + cost(lb,steps,1).
+
+:- true pred pos(L,R)
+   : ( list(num,L), var(R) )
+   => ( list(num,L), (numlists:numlist(R)),
+        size(ub,length,R,inf) )
+   + cost(ub,steps,inf).
+
+pos(L,R) :-
+    _1=[],
+    'pos/2/1/$pa/3'(_1,_19,_20,_21,L),
+    R=_19.
+
+:- true pred 'pos/2/1/$pa/3'(_A,_B,_C,_D,_E)
+   : ( (terms_check:unifier(_A)), term(_B), term(_C), term(_D), list(num,_E) )
+   => ( (terms_check:unifier(_A)), (numlists:numlist(_B)), term(_C), (numlists:numlist(_D)), list(num,_E) ).
+
+:- true pred 'pos/2/1/$pa/3'(_A,_B,_C,_D,_E)
+   : ( mshare([[_B],[_C],[_D]]),
+       var(_B), var(_C), var(_D), ground([_A,_E]) )
+   => ( mshare([[_C]]),
+        var(_C), ground([_A,_B,_D,_E]) ).
+
+:- true pred 'pos/2/1/$pa/3'(_A,_B,_C,_D,_E)
+   : ( (terms_check:unifier(_A)), var(_B), var(_C), var(_D), list(num,_E) )
+   => ( (terms_check:unifier(_A)), (numlists:numlist(_B)), var(_C), (numlists:numlist(_D)), list(num,_E) )
+   + ( possibly_fails, covered ).
+
+:- true pred 'pos/2/1/$pa/3'(_A,_B,_C,_D,_E)
+   : ( (terms_check:unifier(_A)), var(_B), var(_C), var(_D), list(num,_E) )
+   => ( (terms_check:unifier(_A)), (numlists:numlist(_B)), var(_C), (numlists:numlist(_D)), list(num,_E),
+        size(lb,length,_B,0),
+        size(lb,length,_D,0) )
+   + cost(lb,steps,1).
+
+:- true pred 'pos/2/1/$pa/3'(_A,_B,_C,_D,_E)
+   : ( (terms_check:unifier(_A)), var(_B), var(_C), var(_D), list(num,_E) )
+   => ( (terms_check:unifier(_A)), (numlists:numlist(_B)), var(_C), (numlists:numlist(_D)), list(num,_E),
+        size(ub,length,_B,inf),
+        size(ub,length,_D,inf) )
+   + cost(ub,steps,inf).
+
+'pos/2/1/$pa/3'(_1255,_1256,_1257,_1258,_1259) :-
+    _1284=_1259,
+    'pos/2/1/$pa/3/5/1/$pa/4'(_1255,_1256,_1284,_1258).
+
+:- true pred 'pos/2/1/$pa/3/5/1/$pa/4'(_A,_B,_C,_D)
+   : ( (numlists:numlist(_A)), term(_B), (numlists:numlist(_C)), term(_D) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_B)), (numlists:numlist(_C)), (numlists:numlist(_D)) ).
+
+:- true pred 'pos/2/1/$pa/3/5/1/$pa/4'(_A,_B,_C,_D)
+   : ( mshare([[_B],[_D]]),
+       var(_B), var(_D), ground([_A,_C]) )
+   => ground([_A,_B,_C,_D]).
+
+:- true pred 'pos/2/1/$pa/3/5/1/$pa/4'(_A,_B,_C,_D)
+   : ( (numlists:numlist(_A)), var(_B), list(num,_C), var(_D) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_B)), list(num,_C), (numlists:numlist(_D)) )
+   + ( possibly_fails, covered ).
+
+:- true pred 'pos/2/1/$pa/3/5/1/$pa/4'(_A,_B,_C,_D)
+   : ( (numlists:numlist(_A)), var(_B), list(num,_C), var(_D) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_B)), list(num,_C), (numlists:numlist(_D)),
+        size(lb,length,_B,0),
+        size(lb,length,_D,0) )
+   + cost(lb,steps,1).
+
+:- true pred 'pos/2/1/$pa/3/5/1/$pa/4'(_A,_B,_C,_D)
+   : ( (numlists:numlist(_A)), var(_B), list(num,_C), var(_D) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_B)), list(num,_C), (numlists:numlist(_D)),
+        size(ub,length,_B,inf),
+        size(ub,length,_D,inf) )
+   + cost(ub,steps,inf).
+
+'pos/2/1/$pa/3/5/1/$pa/4'(_1255,_1256,_1257,_1258) :-
+    _1257=[_1285|_1286],
+    !,
+    'pos/2/1/$pa/3/5/1/$pa/4/4/1/$disj/1'(_1255,_1285,_1299),
+    _1257=[_1309|_1310],
+    _1318=_1310,
+    'pos/2/1/$pa/3/5/1/$pa/4'(_1299,_1256,_1318,_1258).
+'pos/2/1/$pa/3/5/1/$pa/4'(_1255,_1256,_1257,_1258) :-
+    _1256=_1255,
+    _1258=_1257.
+
+:- true pred 'pos/2/1/$pa/3/5/1/$pa/4/4/1/$disj/1'(_A,_B,_C)
+   : ( (numlists:numlist(_A)), num(_B), term(_C) )
+   => ( (numlists:numlist(_A)), num(_B), (numlists:numlist(_C)) ).
+
+:- true pred 'pos/2/1/$pa/3/5/1/$pa/4/4/1/$disj/1'(_A,_B,_C)
+   : ( mshare([[_C]]),
+       var(_C), ground([_A,_B]) )
+   => ground([_A,_B,_C]).
+
+:- true pred 'pos/2/1/$pa/3/5/1/$pa/4/4/1/$disj/1'(_A,_B,_C)
+   : ( (numlists:numlist(_A)), num(_B), var(_C) )
+   => ( (numlists:numlist(_A)), num(_B), (numlists:numlist(_C)) )
+   + ( possibly_fails, covered ).
+
+:- true pred 'pos/2/1/$pa/3/5/1/$pa/4/4/1/$disj/1'(_A,_B,_C)
+   : ( (numlists:numlist(_A)), num(_B), var(_C) )
+   => ( (numlists:numlist(_A)), num(_B), (numlists:numlist(_C)),
+        size(lb,length,_C,length(_A)) )
+   + cost(lb,steps,1).
+
+:- true pred 'pos/2/1/$pa/3/5/1/$pa/4/4/1/$disj/1'(_A,_B,_C)
+   : ( (numlists:numlist(_A)), num(_B), var(_C) )
+   => ( (numlists:numlist(_A)), num(_B), (numlists:numlist(_C)),
+        size(ub,length,_C,length(_A)+1) )
+   + cost(ub,steps,1).
+
+'pos/2/1/$pa/3/5/1/$pa/4/4/1/$disj/1'(_1255,_1256,_1257) :-
+    _1256>0,
+    !,
+    _1257=[_1256|_1255].
+'pos/2/1/$pa/3/5/1/$pa/4/4/1/$disj/1'(_1255,_1256,_1257) :-
+    _1257=_1255.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

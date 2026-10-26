@@ -1,0 +1,165 @@
+:- module(_V1,[pick/4,min3/2,min2/3],[assertions,nativeprops,regtypes,predefres(res_steps),basicmodes]).
+
+:- prop abc/1+regtype.
+
+:- prop abc(_A)
+   + regtype.
+
+:- true pred abc(_A)
+   : term(_A)
+   => abc(_A).
+
+:- true pred abc(_A)
+   : mshare([[_A]])
+   => ground([_A]).
+
+:- true pred abc(_A)
+   : ( mshare([[_A]]),
+       term(_A) )
+   => ( ground([_A]), abc(_A) )
+   + ( version_id(23), [possibly_fails,possibly_not_covered] ).
+
+:- true pred abc(_A)
+   : ( mshare([[_A]]),
+       term(_A) )
+   => ( ground([_A]), abc(_A) )
+   + ( version_id(31), [possibly_nondet,possibly_not_mut_exclusive] ).
+
+:- true pred abc(_A)
+   : term(_A)
+   => ( abc(_A),
+        size(lb,size,_A,1) )
+   + cost(lb,steps,0).
+
+:- true pred abc(_A)
+   : term(_A)
+   => ( abc(_A),
+        size(ub,size,_A,1) )
+   + cost(ub,steps,3).
+
+abc(a).
+abc(b).
+abc(c).
+
+:- entry pick(K,A,B,C)
+   : ( abc(K), int(A), int(B), var(C) ).
+
+:- true pred pick(K,A,B,C)
+   : ( abc(K), int(A), int(B), term(C) )
+   => ( abc(K), int(A), int(B), int(C) ).
+
+:- true pred pick(K,A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([K,A,B]) )
+   => ground([K,A,B,C]).
+
+:- true pred pick(K,A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([K,A,B]), abc(K), int(A), int(B), term(C) )
+   => ( ground([K,A,B,C]), abc(K), int(A), int(B), int(C) )
+   + ( version_id(24), [not_fails,covered] ).
+
+:- true pred pick(K,A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([K,A,B]), abc(K), int(A), int(B), term(C) )
+   => ( ground([K,A,B,C]), abc(K), int(A), int(B), int(C) )
+   + ( version_id(32), [is_det,mut_exclusive] ).
+
+:- true pred pick(K,A,B,C)
+   : ( abc(K), int(A), int(B), var(C) )
+   => ( abc(K), int(A), int(B), int(C),
+        size(lb,int,C,0.5*int(B)+0.5*int(A)-0.5*abs(-int(B)+int(A))) )
+   + cost(lb,steps,1).
+
+:- true pred pick(K,A,B,C)
+   : ( abc(K), int(A), int(B), var(C) )
+   => ( abc(K), int(A), int(B), int(C),
+        size(ub,int,C,int(B)+int(A)) )
+   + cost(ub,steps,1).
+
+pick(a,A,_V1,A) :- !.
+pick(b,A,_V1,A) :- !.
+pick(_V1,_V2,B,B).
+
+:- entry min3(X,Y)
+   : ( int(X), var(Y) ).
+
+:- true pred min3(X,Y)
+   : ( int(X), term(Y) )
+   => ( int(X), num(Y) ).
+
+:- true pred min3(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred min3(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]), int(X), term(Y) )
+   => ( ground([X,Y]), int(X), num(Y) )
+   + ( version_id(25), [not_fails,covered] ).
+
+:- true pred min3(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]), int(X), term(Y) )
+   => ( ground([X,Y]), int(X), num(Y) )
+   + ( version_id(33), [is_det,mut_exclusive] ).
+
+:- true pred min3(X,Y)
+   : ( int(X), var(Y) )
+   => ( int(X), num(Y),
+        size(lb,int,Y,0.5*int(X)-0.5*abs(int(X)-3)+1.5) )
+   + cost(lb,steps,1).
+
+:- true pred min3(X,Y)
+   : ( int(X), var(Y) )
+   => ( int(X), num(Y),
+        size(ub,int,Y,0.5*int(X)-0.5*abs(int(X)-3)+1.5) )
+   + cost(ub,steps,1).
+
+min3(X,Y) :-
+    Y is min(X,3).
+
+:- entry min2(X,Z,Y)
+   : ( int(X), int(Z), var(Y) ).
+
+:- true pred min2(X,Z,Y)
+   : ( int(X), int(Z), term(Y) )
+   => ( int(X), int(Z), num(Y) ).
+
+:- true pred min2(X,Z,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X,Z]) )
+   => ground([X,Z,Y]).
+
+:- true pred min2(X,Z,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X,Z]), int(X), int(Z), term(Y) )
+   => ( ground([X,Z,Y]), int(X), int(Z), num(Y) )
+   + ( version_id(26), [not_fails,covered] ).
+
+:- true pred min2(X,Z,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X,Z]), int(X), int(Z), term(Y) )
+   => ( ground([X,Z,Y]), int(X), int(Z), num(Y) )
+   + ( version_id(34), [is_det,mut_exclusive] ).
+
+:- true pred min2(X,Z,Y)
+   : ( int(X), int(Z), var(Y) )
+   => ( int(X), int(Z), num(Y),
+        size(lb,int,Y,0.5*int(Z)+0.5*int(X)-0.5*abs(-int(Z)+int(X))) )
+   + cost(lb,steps,1).
+
+:- true pred min2(X,Z,Y)
+   : ( int(X), int(Z), var(Y) )
+   => ( int(X), int(Z), num(Y),
+        size(ub,int,Y,0.5*int(Z)+0.5*int(X)-0.5*abs(-int(Z)+int(X))) )
+   + cost(ub,steps,1).
+
+min2(X,Z,Y) :-
+    Y is min(X,Z).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

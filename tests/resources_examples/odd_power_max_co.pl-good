@@ -1,0 +1,64 @@
+:- module(_1,[p/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- impl_defined(w/1).
+
+:- entry p(K,X)
+   : ( atm(K), nnegint(X) ).
+
+:- true pred p(K,X)
+   : ( atm(K), nnegint(X) )
+   => ( atm(K), nnegint(X) ).
+
+:- true pred p(K,X)
+   : ground([K,X])
+   => ground([K,X]).
+
+:- true pred p(K,X)
+   : ( atm(K), nnegint(X) )
+   => ( atm(K), nnegint(X) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred p(K,X)
+   : ( atm(K), nnegint(X) )
+   => ( atm(K), nnegint(X) )
+   + cost(lb,steps,0).
+
+:- true pred p(K,X)
+   : ( atm(K), nnegint(X) )
+   => ( atm(K), nnegint(X) )
+   + cost(ub,steps,(int(X)-5)**3+404).
+
+p(a,X) :-
+    Y is(X-5)**3+200,
+    w(Y).
+p(b,_1) :-
+    w(200).
+
+%% %% :- trust pred w(N)
+%% %%    : num(N)
+%% %%    + ( not_fails, is_det,
+%% %%        cost(ub,steps,int(N)+1),
+%% %%        cost(lb,steps,int(N)+1) ).
+
+:- check calls w(N)
+   : num(N).
+
+:- trust comp w(N)
+   : num(N)
+   + ( not_fails, is_det,
+       cost(ub,steps,int(N)+1),
+       cost(lb,steps,int(N)+1) ).
+
+:- true pred w(N)
+   : num(N)
+   => num(N).
+
+:- true pred w(N)
+   : ground([N])
+   => ground([N]).
+
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

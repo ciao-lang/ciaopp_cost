@@ -1,0 +1,93 @@
+:- module(_1,[append/3],[assertions,nativeprops,regtypes,resdefs,predefres(res_exectime_hlm/auto/res_exectime_hlm_63),basicmodes]).
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"This program appends two lists.").
+
+:- head_cost(ub,exectime_hlm_63,0).
+
+:- head_cost(lb,exectime_hlm_63,0).
+
+:- literal_cost(ub,exectime_hlm_63,0).
+
+:- literal_cost(lb,exectime_hlm_63,0).
+
+:- default_cost(ub,exectime_hlm_63,inf).
+
+:- default_cost(lb,exectime_hlm_63,0).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry append(Xs,Ys,Zs)
+   : ( list(num,Xs), list(num,Ys), var(Zs) ).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( list(num,Xs), list(num,Ys), term(Zs) )
+   => ( numlist(Xs), list(num,Ys), list(num,Zs) ).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( mshare([[Zs]]),
+       var(Zs), ground([Xs,Ys]) )
+   => ground([Xs,Ys,Zs]).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( list(num,Xs), list(num,Ys), var(Zs) )
+   => ( numlist(Xs), list(num,Ys), list(num,Zs) )
+   + ( not_fails, covered ).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( list(num,Xs), list(num,Ys), var(Zs) )
+   => ( numlist(Xs), list(num,Ys), list(num,Zs),
+        size(lb,length,Zs,length(Ys)+length(Xs)) )
+   + ( cost(lb,exectime_hlm_63,541.558024186782*length(Xs)+378.4291019696336),
+       cost(lb,giunif,length(Xs)+1),
+       cost(lb,gounif,length(Xs)),
+       cost(lb,nargs,3*length(Xs)+3),
+       cost(lb,steps,length(Xs)+1),
+       cost(lb,viunif,3*length(Xs)+1),
+       cost(lb,vounif,2*length(Xs)+1) ).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( list(num,Xs), list(num,Ys), var(Zs) )
+   => ( numlist(Xs), list(num,Ys), list(num,Zs),
+        size(ub,length,Zs,length(Ys)+length(Xs)) )
+   + ( cost(ub,exectime_hlm_63,577.4765726713725*length(Xs)+407.25496843745987),
+       cost(ub,giunif,length(Xs)+1),
+       cost(ub,gounif,length(Xs)),
+       cost(ub,nargs,3*length(Xs)+3),
+       cost(ub,steps,length(Xs)+1),
+       cost(ub,viunif,3*length(Xs)+1),
+       cost(ub,vounif,2*length(Xs)+1) ).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( list(num,Xs), list(num,Ys), var(Zs) )
+   => ( numlist(Xs), list(num,Ys), list(num,Zs),
+        size_lb(length,Zs,length(Ys)+length(Xs)),
+        size_ub(length,Zs,length(Ys)+length(Xs)) )
+   + ( steps_lb(length(Xs)+1), steps_ub(length(Xs)+1) ).
+
+append([],Y,Y).
+append([X|Xs],Ys,[X|Zs]) :-
+    append(Xs,Ys,Zs).
+
+:- redefining(append/3).
+
+

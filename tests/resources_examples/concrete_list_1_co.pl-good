@@ -1,0 +1,44 @@
+:- module(_1,[l/1],[assertions,regtypes,nativeprops,functional,predefres(res_steps),resdefs,fsyntax,basicmodes]).
+
+:- entry l(_A)
+   : var(_A).
+
+:- true pred l(_A)
+   : term(_A)
+   => (numlists:intlist(_A)).
+
+:- true pred l(_A)
+   : ( mshare([[_A]]),
+       var(_A) )
+   => ground([_A]).
+
+:- true pred l(_A)
+   : var(_A)
+   => (numlists:intlist(_A))
+   + ( not_fails, covered ).
+
+:- true pred l(_A)
+   : var(_A)
+   => ( (numlists:intlist(_A)),
+        size(lb,length,_A,4) )
+   + cost(lb,steps,1).
+
+:- true pred l(_A)
+   : var(_A)
+   => ( (numlists:intlist(_A)),
+        size(ub,length,_A,4) )
+   + cost(ub,steps,1).
+
+:- true pred l(_A)
+   : var(_A)
+   => ( (numlists:intlist(_A)),
+        size_lb(length,_A,4),
+        size_ub(length,_A,4) )
+   + ( steps_lb(1), steps_ub(1) ).
+
+l([1,2,3,4]).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

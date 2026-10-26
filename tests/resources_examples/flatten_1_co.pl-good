@@ -1,0 +1,111 @@
+:- module(_1,[flatten/2],[assertions,regtypes,resdefs,predefres(res_steps),nativeprops,basicmodes]).
+
+:- resource res_steps.
+
+:- head_cost(ub,res_steps,1).
+
+:- literal_cost(ub,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,0).
+
+:- head_cost(lb,res_steps,0).
+
+:- literal_cost(lb,res_steps,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- true pred append(_A,L,_B)
+   : ( gnd(_A), gnd(L), term(_B) )
+   => ( gnd(_A), gnd(L), gnd(_B) ).
+
+:- true pred append(_A,L,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A,L]) )
+   => ground([_A,L,_B]).
+
+:- true pred append(_A,L,_B)
+   : ( gnd(_A), gnd(L), var(_B) )
+   => ( gnd(_A), gnd(L), gnd(_B) )
+   + ( not_fails, covered ).
+
+:- true pred append(_A,L,_B)
+   : ( gnd(_A), gnd(L), var(_B) )
+   => ( gnd(_A), gnd(L), gnd(_B),
+        size(lb,length,_B,length(L)+length(_A)) )
+   + ( cost(lb,res_steps,0),
+       cost(lb,steps,length(_A)+1) ).
+
+:- true pred append(_A,L,_B)
+   : ( gnd(_A), gnd(L), var(_B) )
+   => ( gnd(_A), gnd(L), gnd(_B),
+        size(ub,length,_B,length(L)+length(_A)) )
+   + ( cost(ub,res_steps,length(_A)+1),
+       cost(ub,steps,length(_A)+1) ).
+
+:- true pred append(_A,L,_B)
+   : ( gnd(_A), gnd(L), var(_B) )
+   => ( gnd(_A), gnd(L), gnd(_B),
+        size_lb(length,_B,length(L)+length(_A)),
+        size_ub(length,_B,length(L)+length(_A)) )
+   + ( steps_lb(length(_A)+1), steps_ub(length(_A)+1) ).
+
+append([],L,L).
+append([H|L],L1,[H|R]) :-
+    append(L,L1,R).
+
+:- entry flatten(_A,_B)
+   : ( gnd(_A), var(_B) ).
+
+:- true pred flatten(X,Ys)
+   : ( gnd(X), term(Ys) )
+   => ( gnd(X), gnd(Ys) ).
+
+:- true pred flatten(X,Ys)
+   : ( mshare([[Ys]]),
+       var(Ys), ground([X]) )
+   => ground([X,Ys]).
+
+:- true pred flatten(X,Ys)
+   : ( gnd(X), var(Ys) )
+   => ( gnd(X), gnd(Ys) )
+   + ( possibly_fails, covered ).
+
+:- true pred flatten(X,Ys)
+   : ( gnd(X), var(Ys) )
+   => ( gnd(X), gnd(Ys),
+        size(lb,length,Ys,0) )
+   + ( cost(lb,res_steps,0),
+       cost(lb,steps,1) ).
+
+:- true pred flatten(X,Ys)
+   : ( gnd(X), var(Ys) )
+   => ( gnd(X), gnd(Ys),
+        size(ub,length,Ys,size(X)+1) )
+   + ( cost(ub,res_steps,0.5*(size(X)-1)**2+3*size(X)+1),
+       cost(ub,steps,0.5*(size(X)-1)**2+3*size(X)+1) ).
+
+:- true pred flatten(X,Ys)
+   : ( gnd(X), var(Ys) )
+   => ( gnd(X), gnd(Ys),
+        size_lb(length,Ys,0),
+        size_ub(length,Ys,size(X)) )
+   + ( steps_lb(1), steps_ub(0.5*exp(size(X)-1,2)+2*size(X)) ).
+
+flatten(X,[X]) :-
+    atomic(X),
+    X\==[],
+    !.
+flatten([],[]).
+flatten([X|Xs],Ys) :-
+    flatten(X,Ys1),
+    flatten(Xs,Ys2),
+    append(Ys1,Ys2,Ys).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

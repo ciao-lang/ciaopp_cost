@@ -1,0 +1,134 @@
+:- module(_1,[z/2,c/2,e/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry z(_A,_B)
+   : ( gnd(_A), var(_B) ).
+
+:- true pred z(_A,N)
+   : ( gnd(_A), term(N) )
+   => ( gnd(_A), num(N) ).
+
+:- true pred z(_A,N)
+   : ( mshare([[N]]),
+       var(N), ground([_A]) )
+   => ground([_A,N]).
+
+:- true pred z(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred z(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N),
+        size(lb,int,N,0) )
+   + cost(lb,steps,0).
+
+:- true pred z(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N),
+        size(ub,int,N,size(_A)) )
+   + cost(ub,steps,size(_A)).
+
+:- true pred z(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N),
+        size_lb(int,N,0),
+        size_ub(int,N,size(_A)) )
+   + ( steps_lb(0), steps_ub(size(_A)) ).
+
+z(a,0).
+z([],0).
+z([X|Xs],N) :-
+    z(X,N1),
+    z(Xs,N2),
+    N is N1+N2.
+
+:- entry c(_A,_B)
+   : ( gnd(_A), var(_B) ).
+
+:- true pred c(_A,N)
+   : ( gnd(_A), term(N) )
+   => ( gnd(_A), num(N) ).
+
+:- true pred c(_A,N)
+   : ( mshare([[N]]),
+       var(N), ground([_A]) )
+   => ground([_A,N]).
+
+:- true pred c(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred c(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N),
+        size(lb,int,N,size(_A)) )
+   + cost(lb,steps,0).
+
+:- true pred c(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N),
+        size(ub,int,N,size(_A)) )
+   + cost(ub,steps,size(_A)).
+
+:- true pred c(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N),
+        size_lb(int,N,size(_A)),
+        size_ub(int,N,size(_A)) )
+   + ( steps_lb(0), steps_ub(size(_A)) ).
+
+c(a,1).
+c([],1).
+c([X|Xs],N) :-
+    c(X,N1),
+    c(Xs,N2),
+    N is N1+N2+1.
+
+:- entry e(_A,_B)
+   : ( gnd(_A), var(_B) ).
+
+:- true pred e(_A,N)
+   : ( gnd(_A), term(N) )
+   => ( gnd(_A), num(N) ).
+
+:- true pred e(_A,N)
+   : ( mshare([[N]]),
+       var(N), ground([_A]) )
+   => ground([_A,N]).
+
+:- true pred e(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred e(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N),
+        size(lb,int,N,0) )
+   + cost(lb,steps,0).
+
+:- true pred e(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N),
+        size(ub,int,N,size(_A)) )
+   + cost(ub,steps,size(_A)).
+
+:- true pred e(_A,N)
+   : ( gnd(_A), var(N) )
+   => ( gnd(_A), num(N),
+        size_lb(int,N,0),
+        size_ub(int,N,size(_A)) )
+   + ( steps_lb(0), steps_ub(size(_A)) ).
+
+e(l,0).
+e(n(L,R),N) :-
+    e(L,N1),
+    e(R,N2),
+    N is N1+N2+1.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

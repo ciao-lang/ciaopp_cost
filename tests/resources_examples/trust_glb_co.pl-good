@@ -1,0 +1,193 @@
+:- module(_1,[],[assertions,resdefs,predefres(res_steps),nativeprops,basicmodes,regtypes]).
+
+:- impl_defined(q/2).
+
+:- impl_defined(r/2).
+
+:- entry p(A,B,C)
+   : ( int(A), var(B), var(C) ).
+
+:- true pred p(A,B,C)
+   : ( int(A), term(B), term(C) )
+   => ( int(A), int(B), int(C) ).
+
+:- true pred p(A,B,C)
+   : ( mshare([[B],[B,C],[C]]),
+       var(B), var(C), ground([A]) )
+   => ground([A,B,C]).
+
+:- true pred p(A,B,C)
+   : ( int(A), var(B), var(C) )
+   => ( int(A), int(B), int(C) )
+   + ( not_fails, covered ).
+
+:- true pred p(A,B,C)
+   : ( int(A), var(B), var(C) )
+   => ( int(A), int(B), int(C),
+        size(lb,int,B,int(A)),
+        size(lb,int,C,int(A)) )
+   + cost(lb,steps,21).
+
+:- true pred p(A,B,C)
+   : ( int(A), var(B), var(C) )
+   => ( int(A), int(B), int(C),
+        size(ub,int,B,int(A)),
+        size(ub,int,C,int(A)) )
+   + cost(ub,steps,21).
+
+p(A,B,C) :-
+    q(A,B),
+    r(A,C).
+
+%% %% :- trust pred q(A,B)
+%% %%    : ( int(A), var(B) )
+%% %%    => ( int(A), int(B), size(B,int(A)) )
+%% %%    + ( not_fails, is_det,
+%% %%        cost(lb,steps,10),
+%% %%        cost(ub,steps,10) ).
+
+%% %% :- trust pred q(A,B)
+%% %%    : ( num(A), var(B) )
+%% %%    => ( num(A), int(B),
+%% %%         size(lb,B,int(A)/2),
+%% %%         size(ub,B,2*int(A)) )
+%% %%    + ( not_fails, is_det,
+%% %%        cost(lb,steps,0),
+%% %%        cost(ub,steps,100) ).
+
+%% %% :- trust pred q(A,B)
+%% %%    : ( list(A), var(B) )
+%% %%    => ( list(A), int(B) )
+%% %%    + ( not_fails, is_det,
+%% %%        cost(lb,steps,length(A)),
+%% %%        cost(ub,steps,length(A)) ).
+
+:- check calls q(A,B)
+   : ( int(A), var(B) ).
+
+:- check calls q(A,B)
+   : ( num(A), var(B) ).
+
+:- check calls q(A,B)
+   : ( list(A), var(B) ).
+
+:- trust success q(A,B)
+   : ( int(A), var(B) )
+   => ( int(A), int(B), size(B,int(A)) ).
+
+:- trust comp q(A,B)
+   : ( int(A), var(B) )
+   + ( not_fails, is_det,
+       cost(lb,steps,10),
+       cost(ub,steps,10) ).
+
+:- trust success q(A,B)
+   : ( num(A), var(B) )
+   => ( num(A), int(B),
+        size(lb,B,int(A)/2),
+        size(ub,B,2*int(A)) ).
+
+:- trust comp q(A,B)
+   : ( num(A), var(B) )
+   + ( not_fails, is_det,
+       cost(lb,steps,0),
+       cost(ub,steps,100) ).
+
+:- trust success q(A,B)
+   : ( list(A), var(B) )
+   => ( list(A), int(B) ).
+
+:- trust comp q(A,B)
+   : ( list(A), var(B) )
+   + ( not_fails, is_det,
+       cost(lb,steps,length(A)),
+       cost(ub,steps,length(A)) ).
+
+:- true pred q(A,B)
+   : ( int(A), term(B) )
+   => ( int(A), int(B) ).
+
+:- true pred q(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]) )
+   => ground([A,B]).
+
+
+%% %% :- trust pred r(A,B)
+%% %%    : ( list(A), var(B) )
+%% %%    => ( list(A), int(B) )
+%% %%    + ( not_fails, is_det,
+%% %%        cost(lb,steps,length(A)),
+%% %%        cost(ub,steps,length(A)) ).
+
+%% %% :- trust pred r(A,B)
+%% %%    : ( num(A), var(B) )
+%% %%    => ( num(A), int(B),
+%% %%         size(lb,B,int(A)/2),
+%% %%         size(ub,B,2*int(A)) )
+%% %%    + ( not_fails, is_det,
+%% %%        cost(lb,steps,0),
+%% %%        cost(ub,steps,100) ).
+
+%% %% :- trust pred r(A,B)
+%% %%    : ( int(A), var(B) )
+%% %%    => ( int(A), int(B), size(B,int(A)) )
+%% %%    + ( not_fails, is_det,
+%% %%        cost(lb,steps,10),
+%% %%        cost(ub,steps,10) ).
+
+:- check calls r(A,B)
+   : ( list(A), var(B) ).
+
+:- check calls r(A,B)
+   : ( num(A), var(B) ).
+
+:- check calls r(A,B)
+   : ( int(A), var(B) ).
+
+:- trust success r(A,B)
+   : ( list(A), var(B) )
+   => ( list(A), int(B) ).
+
+:- trust comp r(A,B)
+   : ( list(A), var(B) )
+   + ( not_fails, is_det,
+       cost(lb,steps,length(A)),
+       cost(ub,steps,length(A)) ).
+
+:- trust success r(A,B)
+   : ( num(A), var(B) )
+   => ( num(A), int(B),
+        size(lb,B,int(A)/2),
+        size(ub,B,2*int(A)) ).
+
+:- trust comp r(A,B)
+   : ( num(A), var(B) )
+   + ( not_fails, is_det,
+       cost(lb,steps,0),
+       cost(ub,steps,100) ).
+
+:- trust success r(A,B)
+   : ( int(A), var(B) )
+   => ( int(A), int(B), size(B,int(A)) ).
+
+:- trust comp r(A,B)
+   : ( int(A), var(B) )
+   + ( not_fails, is_det,
+       cost(lb,steps,10),
+       cost(ub,steps,10) ).
+
+:- true pred r(A,B)
+   : ( int(A), term(B) )
+   => ( int(A), int(B) ).
+
+:- true pred r(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]) )
+   => ground([A,B]).
+
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

@@ -1,0 +1,128 @@
+:- module(_1,[flat/2],[assertions,regtypes,resdefs,nativeprops,basicmodes]).
+
+:- doc(author,"Nai-Wei Lin").
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"This program flattens a term into a list of atom.").
+
+:- resource res_steps.
+
+:- head_cost(ub,res_steps,0).
+
+:- head_cost(lb,res_steps,0).
+
+:- literal_cost(ub,res_steps,0).
+
+:- literal_cost(lb,res_steps,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,inf).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- trust comp flat(X,Y)
+   + ( head_cost(ub,res_steps,1),
+       head_cost(lb,res_steps,1),
+       cost_args([+,-]) ).
+
+:- entry flat(_A,_B)
+   : ( gnd(_A), var(_B) ).
+
+:- true pred flat(X,Y)
+   : ( term(X), term(Y) )
+   => ( term(X), non_empty_list(Y) ).
+
+:- true pred flat(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred flat(X,Y)
+   : ( gnd(X), var(Y) )
+   => ( gnd(X), non_empty_list(Y) )
+   + ( possibly_fails, covered ).
+
+:- true pred flat(X,Y)
+   : ( gnd(X), var(Y) )
+   => ( gnd(X), non_empty_list(Y),
+        size_lb(length,Y,1),
+        size_ub(length,Y,inf) )
+   + ( steps_lb(1), steps_ub(inf) ).
+
+flat(X,[X]) :-
+    atomic(X),
+    !.
+flat(X,[F|List]) :-
+    functor(X,F,N),
+    flat_(N,X,List).
+
+:- trust comp flat_(X,Y,Z)
+   + ( head_cost(ub,res_steps,1),
+       head_cost(lb,res_steps,1) ).
+
+:- true pred flat_(X,Y,Z)
+   : ( term(X), term(Y), term(Z) )
+   => ( num(X), term(Y), list(Z) ).
+
+:- true pred flat_(X,Y,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([X,Y]) )
+   => ground([X,Y,Z]).
+
+:- true pred flat_(X,Y,Z)
+   : ( gnd(X), gnd(Y), var(Z) )
+   => ( num(X), gnd(Y), list(Z) )
+   + ( possibly_fails, covered ).
+
+:- true pred flat_(X,Y,Z)
+   : ( gnd(X), gnd(Y), var(Z) )
+   => ( num(X), gnd(Y), list(Z),
+        size_lb(length,Z,int(X)),
+        size_ub(length,Z,inf) )
+   + ( steps_lb(1), steps_ub(inf) ).
+
+flat_(0,_1,[]).
+flat_(N,X,List) :-
+    N>0,
+    arg(N,X,Arg),
+    flat(Arg,List1),
+    N1 is N-1,
+    flat_(N1,X,List2),
+    append(List1,List2,List).
+
+:- trust comp append(X,Y,Z)
+   + ( head_cost(ub,res_steps,1),
+       head_cost(lb,res_steps,1) ).
+
+:- true pred append(X,Y,Z)
+   : ( list(X), list(Y), term(Z) )
+   => ( list(X), list(Y), list(Z) ).
+
+:- true pred append(X,Y,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([X,Y]) )
+   => ground([X,Y,Z]).
+
+:- true pred append(X,Y,Z)
+   : ( list(X), list(Y), var(Z) )
+   => ( list(X), list(Y), list(Z) )
+   + ( not_fails, covered ).
+
+:- true pred append(X,Y,Z)
+   : ( list(X), list(Y), var(Z) )
+   => ( list(X), list(Y), list(Z),
+        size_lb(length,Z,length(Y)+length(X)),
+        size_ub(length,Z,length(Y)+length(X)) )
+   + ( steps_lb(length(X)+1), steps_ub(length(X)+1) ).
+
+append([],L,L).
+append([H|L],L1,[H|R]) :-
+    append(L,L1,R).
+
+:- redefining(append/3).
+
+

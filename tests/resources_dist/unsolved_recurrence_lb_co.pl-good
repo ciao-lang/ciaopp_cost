@@ -1,0 +1,137 @@
+:- module(_V1,[c/2,r/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry c(A,B)
+   : ( list(A), ground(A), list(B), ground(B) ).
+
+:- true pred c(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) ).
+
+:- true pred c(A,B)
+   : ground([A,B])
+   => ground([A,B]).
+
+:- true pred c(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(26), [not_fails,covered] ).
+
+:- true pred c(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(27), [not_fails,covered] ).
+
+:- true pred c(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(35), [is_det,mut_exclusive] ).
+
+:- true pred c(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(36), [is_det,mut_exclusive] ).
+
+:- true pred c(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(lb,steps,0).
+
+:- true pred c(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(ub,steps,inf).
+
+c([],_V1).
+c([_V1|T],L) :-
+    c(L,T).
+
+:- entry r(N,Z)
+   : ( nnegint(N), var(Z) ).
+
+:- true pred r(N,Z)
+   : ( num(N), term(Z) )
+   => ( num(N), nnegint(Z) ).
+
+:- true pred r(N,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([N]) )
+   => ground([N,Z]).
+
+:- true pred r(N,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([N]), nnegint(N), term(Z) )
+   => ( ground([N,Z]), nnegint(N), nnegint(Z) )
+   + ( version_id(28), [possibly_fails,possibly_not_covered] ).
+
+:- true pred r(N,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([N]), num(N), term(Z) )
+   => ( ground([N,Z]), num(N), nnegint(Z) )
+   + ( version_id(30), [possibly_fails,possibly_not_covered] ).
+
+:- true pred r(N,Z)
+   : ( (N=0),
+       mshare([[Z]]),
+       var(Z), term(Z) )
+   => ( ground([Z]), nnegint(Z) )
+   + ( version_id(29), [possibly_fails,covered] ).
+
+:- true pred r(N,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([N]), nnegint(N), term(Z) )
+   => ( ground([N,Z]), nnegint(N), nnegint(Z) )
+   + ( version_id(37), [possibly_nondet,mut_exclusive] ).
+
+:- true pred r(N,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([N]), num(N), term(Z) )
+   => ( ground([N,Z]), num(N), nnegint(Z) )
+   + ( version_id(39), [possibly_nondet,possibly_not_mut_exclusive] ).
+
+:- true pred r(N,Z)
+   : ( (N=0),
+       mshare([[Z]]),
+       var(Z), term(Z) )
+   => ( ground([Z]), nnegint(Z) )
+   + ( version_id(38), [possibly_nondet,mut_exclusive] ).
+
+:- true pred r(N,Z)
+   : ( num(N), var(Z) )
+   => ( num(N), nnegint(Z),
+        size(lb,int,Z,0) )
+   + cost(lb,steps,0).
+
+:- true pred r(N,Z)
+   : ( num(N), var(Z) )
+   => ( num(N), nnegint(Z),
+        size(ub,int,Z,inf) )
+   + cost(ub,steps,inf).
+
+r(0,0).
+r(1,Z) :-
+    r(0,Z).
+r(N,Z) :-
+    N>1,
+    N1 is N-1,
+    r(N1,Z).
+
+
+:- regtype rt29/1.
+rt29([]).
+rt29([A|B]) :-
+    term(A),
+    list(B).
+
+:- regtype rt33/1.
+rt33([]).
+rt33([A|B]) :-
+    term(A),
+    list(B).
+
+:- regtype rt47/1.
+rt47(A) :-
+    nnegint(A).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

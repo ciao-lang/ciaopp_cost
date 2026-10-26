@@ -1,0 +1,155 @@
+:- module(_1,_2,[assertions,regtypes,resdefs,library(resdefs/resources_decl),nativeprops,basicmodes]).
+
+:- load_resource_module(ciaopp_tests(resources_examples/pqr_rt)).
+
+:- resource res_steps.
+
+:- resource res_steps2.
+
+:- head_cost(ub,res_steps,'pqr:f_res_steps_delta').
+
+:- literal_cost(ub,res_steps,0).
+
+:- head_cost(ub,res_steps2,'pqr:f_res_steps2_delta').
+
+:- literal_cost(ub,res_steps2,0).
+
+:- head_cost(lb,res_steps,0).
+
+:- literal_cost(lb,res_steps,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,inf).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- head_cost(lb,res_steps2,0).
+
+:- literal_cost(lb,res_steps2,0).
+
+:- default_cost(ub,res_steps2,inf).
+
+:- default_cost(lb,res_steps2,0).
+
+:- trust_default+cost(ub,res_steps2,inf).
+
+:- trust_default+cost(lb,res_steps2,0).
+
+:- entry p(X,Y)
+   : ( gnd(X), gnd(Y) ).
+
+:- true pred p(X,Y)
+   : ( gnd(X), gnd(Y) )
+   => ( gnd(X), gnd(Y) ).
+
+:- true pred p(X,Y)
+   : ground([X,Y])
+   => ground([X,Y]).
+
+:- true pred p(X,Y)
+   : ( gnd(X), gnd(Y) )
+   => ( gnd(X), gnd(Y) )
+   + ( not_fails, covered ).
+
+:- true pred p(X,Y)
+   : ( gnd(X), gnd(Y) )
+   => ( gnd(X), gnd(Y) )
+   + ( cost(lb,res_steps,0),
+       cost(lb,res_steps2,0) ).
+
+:- true pred p(X,Y)
+   : ( gnd(X), gnd(Y) )
+   => ( gnd(X), gnd(Y) )
+   + ( cost(ub,res_steps,12),
+       cost(ub,res_steps2,24) ).
+
+:- true pred p(X,Y)
+   : ( gnd(X), gnd(Y) )
+   => ( gnd(X), gnd(Y) )
+   + ( steps_lb(3), steps_ub(3) ).
+
+p(X,Y) :-
+    q(X),
+    r(Y).
+
+:- trust comp q(X)
+   : gnd(X)
+   + ( cost(ub,res_steps,6),
+       cost(ub,res_steps2,12) ).
+
+:- true pred q(X)
+   : term(X)
+   => term(X).
+
+:- true pred q(X)
+   : mshare([[X]])
+   => mshare([[X]]).
+
+:- true pred q(X)
+   : term(X)
+   => term(X)
+   + ( not_fails, covered ).
+
+:- true pred q(X)
+   : term(X)
+   => term(X)
+   + ( cost(lb,res_steps,0),
+       cost(lb,res_steps2,0) ).
+
+:- true pred q(X)
+   : term(X)
+   => term(X)
+   + ( cost(ub,res_steps,inf),
+       cost(ub,res_steps2,inf) ).
+
+:- true pred q(X)
+   : term(X)
+   => term(X)
+   + ( steps_lb(1), steps_ub(1) ).
+
+q(_1).
+
+:- trust comp r(X)
+   : gnd(X)
+   + ( cost(ub,res_steps,5),
+       cost(ub,res_steps2,10) ).
+
+:- true pred r(X)
+   : term(X)
+   => term(X).
+
+:- true pred r(X)
+   : mshare([[X]])
+   => mshare([[X]]).
+
+:- true pred r(X)
+   : term(X)
+   => term(X)
+   + ( not_fails, covered ).
+
+:- true pred r(X)
+   : term(X)
+   => term(X)
+   + ( cost(lb,res_steps,0),
+       cost(lb,res_steps2,0) ).
+
+:- true pred r(X)
+   : term(X)
+   => term(X)
+   + ( cost(ub,res_steps,inf),
+       cost(ub,res_steps2,inf) ).
+
+:- true pred r(X)
+   : term(X)
+   => term(X)
+   + ( steps_lb(1), steps_ub(1) ).
+
+r(_1).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

@@ -1,0 +1,95 @@
+:- module(_1,[p/0],[assertions,resdefs,predefres(res_steps),nativeprops,basicmodes,regtypes]).
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"The cost of p must not be infinite (in fact is 8).
+    If you like to see the behavior supposing that get_list/1 is
+    implemented, uncomment get_list/1 implementation and comment
+    out the trust and impl_defined declaration.").
+
+:- doc(bug,"Here we wrote 5 as size of the first argument,
+    but... What happen if it is a global constant?.  We can have a
+    parametric cost analysis!. -- EMM").
+
+:- impl_defined([get_list/1]).
+
+:- entry p.
+
+:- true pred p.
+
+:- true pred p.
+
+:- true pred p
+   + ( not_fails, covered ).
+
+:- true pred p
+   + cost(lb,steps,8).
+
+:- true pred p
+   + cost(ub,steps,8).
+
+p :-
+    get_list(L),
+    q(L).
+
+:- true pred q(_A)
+   : list(_A)
+   => list(_A).
+
+:- true pred q(_A)
+   : mshare([[_A]])
+   => mshare([[_A]]).
+
+:- true pred q(_A)
+   : list(_A)
+   => list(_A)
+   + ( not_fails, covered ).
+
+:- true pred q(_A)
+   : list(_A)
+   => list(_A)
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred q(_A)
+   : list(_A)
+   => list(_A)
+   + cost(ub,steps,length(_A)+1).
+
+q([]).
+q([_1|L]) :-
+    q(L).
+
+%% %% :- trust pred get_list(_1)
+%% %%    : var(_1)
+%% %%    => ( list(_1), size(_1,5) )
+%% %%    + ( cost(ub,steps,1),
+%% %%        cost(lb,steps,1),
+%% %%        is_det, not_fails, relations(inf) ).
+
+:- check calls get_list(_1)
+   : var(_1).
+
+:- trust success get_list(_1)
+   : var(_1)
+   => ( list(_1), size(_1,5) ).
+
+:- trust comp get_list(_1)
+   : var(_1)
+   + ( cost(ub,steps,1),
+       cost(lb,steps,1),
+       is_det, not_fails, relations(inf) ).
+
+:- true pred get_list(_1)
+   : term(_1)
+   => list(_1).
+
+:- true pred get_list(_1)
+   : ( mshare([[_1]]),
+       var(_1) )
+   => mshare([[_1]]).
+
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

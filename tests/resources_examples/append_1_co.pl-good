@@ -1,0 +1,144 @@
+:- module(_1,[append/3],[assertions,nativeprops,regtypes,resdefs,predefres(res_all),basicmodes]).
+
+:- redefining(append/3).
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"This program appends two lists.").
+
+:- resource res_steps.
+
+:- resource calls_to_append_by_3.
+
+:- resource res_steps_2.
+
+:- use_module(library(numlists),[numlist/1]).
+
+:- head_cost(ub,res_steps,1).
+
+:- literal_cost(ub,res_steps,0).
+
+:- head_cost(lb,res_steps,1).
+
+:- literal_cost(lb,res_steps,0).
+
+:- head_cost(ub,calls_to_append_by_3,3).
+
+:- literal_cost(ub,calls_to_append_by_3,3).
+
+:- head_cost(ub,res_steps_2,1).
+
+:- literal_cost(ub,res_steps_2,0).
+
+:- head_cost(lb,calls_to_append_by_3,0).
+
+:- literal_cost(lb,calls_to_append_by_3,0).
+
+:- default_cost(ub,calls_to_append_by_3,inf).
+
+:- default_cost(lb,calls_to_append_by_3,0).
+
+:- trust_default+cost(ub,calls_to_append_by_3,inf).
+
+:- trust_default+cost(lb,calls_to_append_by_3,0).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,inf).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- head_cost(lb,res_steps_2,0).
+
+:- literal_cost(lb,res_steps_2,0).
+
+:- default_cost(ub,res_steps_2,inf).
+
+:- default_cost(lb,res_steps_2,0).
+
+:- trust_default+cost(ub,res_steps_2,inf).
+
+:- trust_default+cost(lb,res_steps_2,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry append(Xs,Ys,Zs)
+   : ( numlist(Xs), numlist(Ys), var(Zs) ).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( numlist(Xs), numlist(Ys), term(Zs) )
+   => ( numlist(Xs), numlist(Ys), numlist(Zs) ).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( mshare([[Zs]]),
+       var(Zs), ground([Xs,Ys]) )
+   => ground([Xs,Ys,Zs]).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( numlist(Xs), numlist(Ys), var(Zs) )
+   => ( numlist(Xs), numlist(Ys), numlist(Zs) )
+   + ( not_fails, covered ).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( numlist(Xs), numlist(Ys), var(Zs) )
+   => ( numlist(Xs), numlist(Ys), numlist(Zs),
+        size(lb,length,Zs,length(Ys)+length(Xs)) )
+   + ( cost(lb,calls_to_append_by_3,0),
+       cost(lb,giunif,length(Xs)+1),
+       cost(lb,gounif,length(Xs)),
+       cost(lb,nargs,3*length(Xs)+3),
+       cost(lb,res_steps,length(Xs)+1),
+       cost(lb,res_steps_2,0),
+       cost(lb,steps,length(Xs)+1),
+       cost(lb,viunif,3*length(Xs)+1),
+       cost(lb,vounif,2*length(Xs)+1) ).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( numlist(Xs), numlist(Ys), var(Zs) )
+   => ( numlist(Xs), numlist(Ys), numlist(Zs),
+        size(ub,length,Zs,length(Ys)+length(Xs)) )
+   + ( cost(ub,calls_to_append_by_3,6*length(Xs)+3),
+       cost(ub,giunif,length(Xs)+1),
+       cost(ub,gounif,length(Xs)),
+       cost(ub,nargs,3*length(Xs)+3),
+       cost(ub,res_steps,length(Xs)+1),
+       cost(ub,res_steps_2,length(Xs)+1),
+       cost(ub,steps,length(Xs)+1),
+       cost(ub,viunif,3*length(Xs)+1),
+       cost(ub,vounif,2*length(Xs)+1) ).
+
+:- true pred append(Xs,Ys,Zs)
+   : ( numlist(Xs), numlist(Ys), var(Zs) )
+   => ( numlist(Xs), numlist(Ys), numlist(Zs),
+        size_lb(length,Zs,length(Ys)+length(Xs)),
+        size_ub(length,Zs,length(Ys)+length(Xs)) )
+   + ( steps_lb(length(Xs)+1), steps_ub(length(Xs)+1) ).
+
+append([],Y,Y).
+append([X|Xs],Ys,[X|Zs]) :-
+    append(Xs,Ys,Zs).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

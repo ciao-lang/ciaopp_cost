@@ -1,0 +1,101 @@
+:- module(_V1,[main/1],[assertions,resdefs,predefres(res_steps),nativeprops,basicmodes,regtypes]).
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"Of course, the trust assertion is wrong.  What we
+    are testing here is the warning messages that appears when
+    analyzing this program.  Also the analyzer must terminate.").
+
+:- entry main(_A)
+   : var(_A).
+
+:- true pred main(A)
+   : term(A)
+   => (numlists:intlist(A)).
+
+:- true pred main(A)
+   : ( mshare([[A]]),
+       var(A) )
+   => ground([A]).
+
+:- true pred main(A)
+   : ( mshare([[A]]),
+       var(A), term(A) )
+   => ( ground([A]), (numlists:intlist(A)) )
+   + ( version_id(17), [not_fails,covered] ).
+
+:- true pred main(A)
+   : ( mshare([[A]]),
+       var(A), term(A) )
+   => ( ground([A]), (numlists:intlist(A)) )
+   + ( version_id(23), [is_det,mut_exclusive] ).
+
+:- true pred main(A)
+   : var(A)
+   => ( (numlists:intlist(A)),
+        size(lb,length,A,0) )
+   + cost(lb,steps,2).
+
+:- true pred main(A)
+   : var(A)
+   => ( (numlists:intlist(A)),
+        size(ub,length,A,inf) )
+   + cost(ub,steps,2).
+
+main(A) :-
+    test1(A).
+
+%% %% :- trust pred test1(A)
+%% %%    + size_metric(A,length(A)).
+
+:- check calls test1(A).
+
+:- trust comp test1(A)
+   + size_metric(A,length(A)).
+
+:- true pred test1(A)
+   : term(A)
+   => (numlists:intlist(A)).
+
+:- true pred test1(A)
+   : ( mshare([[A]]),
+       var(A) )
+   => ground([A]).
+
+:- true pred test1(A)
+   : ( mshare([[A]]),
+       var(A), term(A) )
+   => ( ground([A]), (numlists:intlist(A)) )
+   + ( version_id(18), [not_fails,covered] ).
+
+:- true pred test1(A)
+   : ( mshare([[A]]),
+       var(A), term(A) )
+   => ( ground([A]), (numlists:intlist(A)) )
+   + ( version_id(24), [is_det,mut_exclusive] ).
+
+:- true pred test1(A)
+   : var(A)
+   => ( (numlists:intlist(A)),
+        size(lb,length,A,4) )
+   + cost(lb,steps,1).
+
+:- true pred test1(A)
+   : var(A)
+   => ( (numlists:intlist(A)),
+        size(ub,length,A,4) )
+   + cost(ub,steps,1).
+
+test1(A) :-
+    A=[1,2,3,4].
+
+
+:- regtype rt1/1.
+rt1([]).
+rt1([A|B]) :-
+    int(A),
+    numlists:intlist(B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

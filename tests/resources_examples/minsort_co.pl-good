@@ -1,0 +1,162 @@
+:- module(_1,[minsort/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- use_module(library(numlists),[numlist/1]).
+
+:- entry minsort(_A,_B)
+   : ( numlist(_A), var(_B) ).
+
+:- true pred minsort(L,S)
+   : ( numlist(L), term(S) )
+   => ( numlist(L), numlist(S) ).
+
+:- true pred minsort(L,S)
+   : ( mshare([[S]]),
+       var(S), ground([L]) )
+   => ground([L,S]).
+
+:- true pred minsort(L,S)
+   : ( numlist(L), var(S) )
+   => ( numlist(L), numlist(S) )
+   + ( possibly_fails, covered ).
+
+:- true pred minsort(L,S)
+   : ( numlist(L), var(S) )
+   => ( numlist(L), numlist(S),
+        size(lb,length,S,0) )
+   + cost(lb,steps,1).
+
+:- true pred minsort(L,S)
+   : ( numlist(L), var(S) )
+   => ( numlist(L), numlist(S),
+        size(ub,length,S,inf) )
+   + cost(ub,steps,length(L)**2+4.0*length(L)+3).
+
+:- true pred minsort(L,S)
+   : ( numlist(L), var(S) )
+   => ( numlist(L), numlist(S),
+        size_lb(length,S,0),
+        size_ub(length,S,inf) )
+   + ( steps_lb(1), steps_ub(inf) ).
+
+minsort(L,S) :-
+    findMin(L,M),
+    minsort_aux(M,S).
+
+:- true pred minsort_aux(_A,_B)
+   : ( numlist(_A), term(_B) )
+   => ( numlist(_A), numlist(_B) ).
+
+:- true pred minsort_aux(_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A]) )
+   => ground([_A,_B]).
+
+:- true pred minsort_aux(_A,_B)
+   : ( numlist(_A), var(_B) )
+   => ( numlist(_A), numlist(_B) )
+   + ( possibly_fails, covered ).
+
+:- true pred minsort_aux(_A,_B)
+   : ( numlist(_A), var(_B) )
+   => ( numlist(_A), numlist(_B),
+        size(lb,length,_B,0) )
+   + cost(lb,steps,1).
+
+:- true pred minsort_aux(_A,_B)
+   : ( numlist(_A), var(_B) )
+   => ( numlist(_A), numlist(_B),
+        size(ub,length,_B,inf) )
+   + cost(ub,steps,(length(_A)-1)**2+4.0*length(_A)).
+
+:- true pred minsort_aux(_A,_B)
+   : ( numlist(_A), var(_B) )
+   => ( numlist(_A), numlist(_B),
+        size_lb(length,_B,0),
+        size_ub(length,_B,inf) )
+   + ( steps_lb(1), steps_ub(inf) ).
+
+minsort_aux([],[]).
+minsort_aux([X|Xs],[X|Zs]) :-
+    minsort(Xs,Zs).
+
+:- true pred findMin(_A,Zs)
+   : ( numlist(_A), term(Zs) )
+   => ( numlist(_A), numlist(Zs) ).
+
+:- true pred findMin(_A,Zs)
+   : ( mshare([[Zs]]),
+       var(Zs), ground([_A]) )
+   => ground([_A,Zs]).
+
+:- true pred findMin(_A,Zs)
+   : ( numlist(_A), var(Zs) )
+   => ( numlist(_A), numlist(Zs) )
+   + ( possibly_fails, covered ).
+
+:- true pred findMin(_A,Zs)
+   : ( numlist(_A), var(Zs) )
+   => ( numlist(_A), numlist(Zs),
+        size(lb,length,Zs,0) )
+   + cost(lb,steps,1).
+
+:- true pred findMin(_A,Zs)
+   : ( numlist(_A), var(Zs) )
+   => ( numlist(_A), numlist(Zs),
+        size(ub,length,Zs,length(_A)) )
+   + cost(ub,steps,2*length(_A)+1).
+
+:- true pred findMin(_A,Zs)
+   : ( numlist(_A), var(Zs) )
+   => ( numlist(_A), numlist(Zs),
+        size_lb(length,Zs,0),
+        size_ub(length,Zs,inf) )
+   + ( steps_lb(1), steps_ub(exp(2,length(_A)+1)+length(_A)-1.0) ).
+
+findMin([],[]).
+findMin([X|Xs],Zs) :-
+    findMin(Xs,Ys),
+    findMin_aux(X,Ys,Zs).
+
+:- true pred findMin_aux(X,_A,_B)
+   : ( num(X), numlist(_A), term(_B) )
+   => ( num(X), numlist(_A), gndstr(_B) ).
+
+:- true pred findMin_aux(X,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([X,_A]) )
+   => ground([X,_A,_B]).
+
+:- true pred findMin_aux(X,_A,_B)
+   : ( num(X), numlist(_A), var(_B) )
+   => ( num(X), numlist(_A), gndstr(_B) )
+   + ( possibly_fails, covered ).
+
+:- true pred findMin_aux(X,_A,_B)
+   : ( num(X), numlist(_A), var(_B) )
+   => ( num(X), numlist(_A), gndstr(_B),
+        size(lb,length,_B,1) )
+   + cost(lb,steps,1).
+
+:- true pred findMin_aux(X,_A,_B)
+   : ( num(X), numlist(_A), var(_B) )
+   => ( num(X), numlist(_A), gndstr(_B),
+        size(ub,length,_B,length(_A)+1) )
+   + cost(ub,steps,1).
+
+:- true pred findMin_aux(X,_A,_B)
+   : ( num(X), numlist(_A), var(_B) )
+   => ( num(X), numlist(_A), gndstr(_B),
+        size_lb(length,_B,0),
+        size_ub(length,_B,inf) )
+   + ( steps_lb(1), steps_ub(2) ).
+
+findMin_aux(X,[],[X]).
+findMin_aux(X,[Y|Ys],[X,Y|Ys]) :-
+    X<Y.
+findMin_aux(X,[Y|Ys],[Y,X|Ys]) :-
+    X>=Y.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

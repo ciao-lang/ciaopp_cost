@@ -1,0 +1,150 @@
+:- module(_1,[qsort/2],[assertions,resdefs,predefres(res_steps),nativeprops,basicmodes,regtypes]).
+
+:- use_module(library(numlists),[numlist/1]).
+
+%% %% :- trust pred qsort(A,B)
+%% %%    : ( numlist(A), var(B) )
+%% %%    => ( numlist(A), numlist(B), size(A,length(A)), size(B,exp(2,length(A))-1.0) )
+%% %%    + cost(ub,steps,10*length(A)*length(A)+20).
+
+:- entry qsort(A,B)
+   : ( numlist(A), var(B) ).
+
+:- check calls qsort(A,B)
+   : ( numlist(A), var(B) ).
+
+:- trust success qsort(A,B)
+   : ( numlist(A), var(B) )
+   => ( numlist(A), numlist(B), size(A,length(A)), size(B,exp(2,length(A))-1.0) ).
+
+:- trust comp qsort(A,B)
+   : ( numlist(A), var(B) )
+   + cost(ub,steps,10*length(A)*length(A)+20).
+
+:- true pred qsort(A,B)
+   : ( numlist(A), term(B) )
+   => ( numlist(A), numlist(B) ).
+
+:- true pred qsort(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]) )
+   => ground([A,B]).
+
+:- true pred qsort(A,B)
+   : ( numlist(A), var(B) )
+   => ( numlist(A), numlist(B) )
+   + ( possibly_fails, covered ).
+
+:- true pred qsort(A,B)
+   : ( numlist(A), var(B) )
+   => ( numlist(A), numlist(B),
+        size(lb,length,B,2**length(A)-1.0) )
+   + cost(lb,steps,1).
+
+:- true pred qsort(A,B)
+   : ( numlist(A), var(B) )
+   => ( numlist(A), numlist(B),
+        size(ub,length,B,2**length(A)-1.0) )
+   + cost(ub,steps,10*length(A)**2+20).
+
+:- true pred qsort(A,B)
+   : ( numlist(A), var(B) )
+   => ( numlist(A), numlist(B),
+        size_lb(length,B,1),
+        size_ub(length,B,exp(2,length(A))-1.0) )
+   + ( steps_lb(1), steps_ub(sum($(j),1,length(A),exp(2,length(A)- $(j))* $(j))+exp(2,length(A)-1)*length(A)+2.0*exp(2,length(A))-1.0) ).
+
+qsort([X|L],R) :-
+    partition(L,X,L1,L2),
+    qsort(L2,R2),
+    qsort(L1,R1),
+    append(R1,[X|R2],R).
+qsort([],[]).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( numlist(_A), num(_1), term(Left), term(Right) )
+   => ( numlist(_A), num(_1), numlist(Left), numlist(Right) ).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( mshare([[Left],[Right]]),
+       var(Left), var(Right), ground([_A,_1]) )
+   => ground([_A,_1,Left,Right]).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( numlist(_A), num(_1), var(Left), var(Right) )
+   => ( numlist(_A), num(_1), numlist(Left), numlist(Right) )
+   + ( possibly_fails, covered ).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( numlist(_A), num(_1), var(Left), var(Right) )
+   => ( numlist(_A), num(_1), numlist(Left), numlist(Right),
+        size(lb,length,Left,0),
+        size(lb,length,Right,0) )
+   + cost(lb,steps,1).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( numlist(_A), num(_1), var(Left), var(Right) )
+   => ( numlist(_A), num(_1), numlist(Left), numlist(Right),
+        size(ub,length,Left,length(_A)),
+        size(ub,length,Right,length(_A)) )
+   + cost(ub,steps,length(_A)+1).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( numlist(_A), num(_1), var(Left), var(Right) )
+   => ( numlist(_A), num(_1), numlist(Left), numlist(Right),
+        size_lb(length,Left,0),
+        size_lb(length,Right,0),
+        size_ub(length,Left,length(_A)),
+        size_ub(length,Right,length(_A)) )
+   + ( steps_lb(1), steps_ub(length(_A)+1) ).
+
+partition([],_1,[],[]).
+partition([E|R],C,[E|Left1],Right) :-
+    E<C,
+    !,
+    partition(R,C,Left1,Right).
+partition([E|R],C,Left,[E|Right1]) :-
+    E>=C,
+    partition(R,C,Left,Right1).
+
+:- true pred append(_A,X,_B)
+   : ( numlist(_A), gndstr(X), term(_B) )
+   => ( numlist(_A), gndstr(X), gndstr(_B) ).
+
+:- true pred append(_A,X,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A,X]) )
+   => ground([_A,X,_B]).
+
+:- true pred append(_A,X,_B)
+   : ( numlist(_A), gndstr(X), var(_B) )
+   => ( numlist(_A), gndstr(X), gndstr(_B) )
+   + ( not_fails, covered ).
+
+:- true pred append(_A,X,_B)
+   : ( numlist(_A), gndstr(X), var(_B) )
+   => ( numlist(_A), gndstr(X), gndstr(_B),
+        size(lb,length,_B,length(X)+length(_A)) )
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred append(_A,X,_B)
+   : ( numlist(_A), gndstr(X), var(_B) )
+   => ( numlist(_A), gndstr(X), gndstr(_B),
+        size(ub,length,_B,length(X)+length(_A)) )
+   + cost(ub,steps,length(_A)+1).
+
+:- true pred append(_A,X,_B)
+   : ( numlist(_A), gndstr(X), var(_B) )
+   => ( numlist(_A), gndstr(X), gndstr(_B),
+        size_lb(length,_B,length(X)+length(_A)),
+        size_ub(length,_B,length(X)+length(_A)) )
+   + ( steps_lb(length(_A)+1), steps_ub(length(_A)+1) ).
+
+append([],X,X).
+append([H|X],Y,[H|Z]) :-
+    append(X,Y,Z).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

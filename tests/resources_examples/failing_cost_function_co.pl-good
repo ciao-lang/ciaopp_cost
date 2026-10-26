@@ -1,0 +1,93 @@
+:- module(_1,[p/1,r/1],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- resource r2.
+
+:- head_cost(ub,r2,'failing_cost_function:f_not_p').
+
+:- head_cost(lb,r2,'failing_cost_function:f_not_p').
+
+:- literal_cost(ub,r2,0).
+
+:- literal_cost(lb,r2,0).
+
+:- load_resource_module(ciaopp_tests(resources_examples/failing_cost_function_rt)).
+
+:- default_cost(ub,r2,inf).
+
+:- default_cost(lb,r2,0).
+
+:- trust_default+cost(ub,r2,inf).
+
+:- trust_default+cost(lb,r2,0).
+
+:- entry p(X)
+   : var(X).
+
+:- true pred p(X)
+   : term(X)
+   => atm(X).
+
+:- true pred p(X)
+   : ( mshare([[X]]),
+       var(X) )
+   => ground([X]).
+
+:- true pred p(X)
+   : var(X)
+   => atm(X)
+   + ( not_fails, covered ).
+
+:- true pred p(X)
+   : var(X)
+   => ( atm(X),
+        size(lb,size,X,1) )
+   + ( cost(lb,r2,1),
+       cost(lb,steps,2) ).
+
+:- true pred p(X)
+   : var(X)
+   => ( atm(X),
+        size(ub,size,X,1) )
+   + ( cost(ub,r2,inf),
+       cost(ub,steps,2) ).
+
+p(X) :-
+    r(X).
+
+:- entry r(X)
+   : var(X).
+
+:- true pred r(X)
+   : term(X)
+   => atm(X).
+
+:- true pred r(X)
+   : ( mshare([[X]]),
+       var(X) )
+   => ground([X]).
+
+:- true pred r(X)
+   : var(X)
+   => atm(X)
+   + ( not_fails, covered ).
+
+:- true pred r(X)
+   : var(X)
+   => ( atm(X),
+        size(lb,size,X,1) )
+   + ( cost(lb,r2,1),
+       cost(lb,steps,1) ).
+
+:- true pred r(X)
+   : var(X)
+   => ( atm(X),
+        size(ub,size,X,1) )
+   + ( cost(ub,r2,1),
+       cost(ub,steps,1) ).
+
+r(a).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

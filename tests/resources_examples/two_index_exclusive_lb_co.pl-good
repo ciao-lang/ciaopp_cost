@@ -1,0 +1,118 @@
+:- module(_1,[e/3,c/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry e(Xs,Ys,R)
+   : ( list(num,Xs), list(num,Ys), var(R) ).
+
+:- true pred e(Xs,Ys,R)
+   : ( list(num,Xs), list(num,Ys), term(R) )
+   => ( (numlists:numlist(Xs)), list(num,Ys), list(num,R) ).
+
+:- true pred e(Xs,Ys,R)
+   : ( mshare([[R]]),
+       var(R), ground([Xs,Ys]) )
+   => ground([Xs,Ys,R]).
+
+:- true pred e(Xs,Ys,R)
+   : ( list(num,Xs), list(num,Ys), var(R) )
+   => ( (numlists:numlist(Xs)), list(num,Ys), list(num,R) )
+   + ( not_fails, covered ).
+
+:- true pred e(Xs,Ys,R)
+   : ( list(num,Xs), list(num,Ys), var(R) )
+   => ( (numlists:numlist(Xs)), list(num,Ys), list(num,R),
+        size(lb,length,R,0) )
+   + cost(lb,steps,0).
+
+:- true pred e(Xs,Ys,R)
+   : ( list(num,Xs), list(num,Ys), var(R) )
+   => ( (numlists:numlist(Xs)), list(num,Ys), list(num,R),
+        size(ub,length,R,length(Ys)+length(Xs)+1) )
+   + cost(ub,steps,length(Ys)+length(Xs)+2).
+
+:- true pred e(Xs,Ys,R)
+   : ( list(num,Xs), list(num,Ys), var(R) )
+   => ( (numlists:numlist(Xs)), list(num,Ys), list(num,R),
+        size_lb(length,R,0),
+        size_ub(length,R,length(Ys)+length(Xs)+1) )
+   + ( steps_lb(0), steps_ub(length(Ys)+length(Xs)+2) ).
+
+e([],Ys,Ys).
+e([X|Xs],[],[X,X|Xs]).
+e([X|Xs],[_1|Ys],[X|R]) :-
+    e(Xs,Ys,R).
+
+:- entry c(Xs,Ys)
+   : ( list(num,Xs), list(num,Ys) ).
+
+:- true pred c(Xs,Ys)
+   : ( list(num,Xs), list(num,Ys) )
+   => ( (numlists:numlist(Xs)), (numlists:numlist(Ys)) ).
+
+:- true pred c(Xs,Ys)
+   : ground([Xs,Ys])
+   => ground([Xs,Ys]).
+
+:- true pred c(Xs,Ys)
+   : ( list(num,Xs), list(num,Ys) )
+   => ( (numlists:numlist(Xs)), (numlists:numlist(Ys)) )
+   + ( not_fails, covered ).
+
+:- true pred c(Xs,Ys)
+   : ( list(num,Xs), list(num,Ys) )
+   => ( (numlists:numlist(Xs)), (numlists:numlist(Ys)) )
+   + cost(lb,steps,0).
+
+:- true pred c(Xs,Ys)
+   : ( list(num,Xs), list(num,Ys) )
+   => ( (numlists:numlist(Xs)), (numlists:numlist(Ys)) )
+   + cost(ub,steps,length(Ys)+2*length(Xs)+3).
+
+:- true pred c(Xs,Ys)
+   : ( list(num,Xs), list(num,Ys) )
+   => ( (numlists:numlist(Xs)), (numlists:numlist(Ys)) )
+   + ( steps_lb(0), steps_ub(length(Ys)+2*length(Xs)+3) ).
+
+c([],Ys) :-
+    len(Ys).
+c([X|Xs],[]) :-
+    len([X|Xs]),
+    len([X|Xs]).
+c([_1|Xs],[_2|Ys]) :-
+    c(Xs,Ys).
+
+:- true pred len(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A)).
+
+:- true pred len(_A)
+   : ground([_A])
+   => ground([_A]).
+
+:- true pred len(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + ( not_fails, covered ).
+
+:- true pred len(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred len(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + cost(ub,steps,length(_A)+1).
+
+:- true pred len(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + ( steps_lb(length(_A)+1), steps_ub(length(_A)+1) ).
+
+len([]).
+len([_1|T]) :-
+    len(T).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

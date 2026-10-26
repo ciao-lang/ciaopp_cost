@@ -1,0 +1,95 @@
+:- module(_V1,[walk/1],[assertions,resdefs,nativeprops,basicmodes,regtypes]).
+
+:- resource r1.
+
+:- head_cost(lb,r1,1).
+
+:- head_cost(ub,r1,inf).
+
+:- resource r2.
+
+:- literal_cost(lb,r2,1).
+
+:- literal_cost(ub,r2,inf).
+
+:- literal_cost(ub,r1,0).
+
+:- literal_cost(lb,r1,0).
+
+:- default_cost(ub,r1,inf).
+
+:- default_cost(lb,r1,0).
+
+:- trust_default+cost(ub,r1,inf).
+
+:- trust_default+cost(lb,r1,0).
+
+:- head_cost(ub,r2,0).
+
+:- head_cost(lb,r2,0).
+
+:- default_cost(ub,r2,inf).
+
+:- default_cost(lb,r2,0).
+
+:- trust_default+cost(ub,r2,inf).
+
+:- trust_default+cost(lb,r2,0).
+
+:- entry walk(A)
+   : ( list(A), ground(A) ).
+
+:- true pred walk(A)
+   : list(A)
+   => list(A).
+
+:- true pred walk(A)
+   : ground([A])
+   => ground([A]).
+
+:- true pred walk(A)
+   : ( ground([A]), list(A) )
+   => ( ground([A]), list(A) )
+   + ( version_id(15), [not_fails,covered] ).
+
+:- true pred walk(A)
+   : ( ground([A]), list(A) )
+   => ( ground([A]), list(A) )
+   + ( version_id(16), [not_fails,covered] ).
+
+:- true pred walk(A)
+   : ( ground([A]), list(A) )
+   => ( ground([A]), list(A) )
+   + ( version_id(21), [is_det,mut_exclusive] ).
+
+:- true pred walk(A)
+   : ( ground([A]), list(A) )
+   => ( ground([A]), list(A) )
+   + ( version_id(22), [is_det,mut_exclusive] ).
+
+:- true pred walk(A)
+   : list(A)
+   => list(A)
+   + ( cost(lb,r1,length(A)+1),
+       cost(lb,r2,length(A)) ).
+
+:- true pred walk(A)
+   : list(A)
+   => list(A)
+   + ( cost(ub,r1,inf),
+       cost(ub,r2,inf) ).
+
+walk([]).
+walk([_V1|T]) :-
+    walk(T).
+
+
+:- regtype rt12/1.
+rt12([]).
+rt12([A|B]) :-
+    term(A),
+    list(B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

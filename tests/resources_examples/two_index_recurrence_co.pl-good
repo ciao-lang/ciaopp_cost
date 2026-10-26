@@ -1,0 +1,159 @@
+:- module(_1,[p/2,p2/2,p3/2,a/3],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry p(A,B)
+   : ( list(A), list(B), ground(A), ground(B) ).
+
+:- true pred p(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) ).
+
+:- true pred p(A,B)
+   : ground([A,B])
+   => ground([A,B]).
+
+:- true pred p(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred p(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(lb,steps,0).
+
+:- true pred p(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(ub,steps,inf).
+
+p([_1|L],[_2,_3|M]) :-
+    p(L,M).
+p(L,[]) :-
+    len(L).
+
+:- entry p2(A,B)
+   : ( list(A), list(B), ground(A), ground(B) ).
+
+:- true pred p2(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) ).
+
+:- true pred p2(A,B)
+   : ground([A,B])
+   => ground([A,B]).
+
+:- true pred p2(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred p2(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(lb,steps,0).
+
+:- true pred p2(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(ub,steps,inf).
+
+p2([],M) :-
+    len(M).
+p2([_1|L],[_2,_3|M]) :-
+    p2(L,M).
+
+:- entry p3(A,B)
+   : ( list(A), list(B), ground(A), ground(B) ).
+
+:- true pred p3(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) ).
+
+:- true pred p3(A,B)
+   : ground([A,B])
+   => ground([A,B]).
+
+:- true pred p3(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + ( not_fails, covered ).
+
+:- true pred p3(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(lb,steps,length(B)+3*length(A)+2).
+
+:- true pred p3(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(ub,steps,length(B)+3*length(A)+2).
+
+p3([],M) :-
+    len(M).
+p3([_1|L],M) :-
+    p3(L,[a,a|M]).
+
+:- entry a(A,B,C)
+   : ( list(A), list(B), ground(A), ground(B), var(C) ).
+
+:- true pred a(A,B,C)
+   : ( list(A), list(B), term(C) )
+   => ( list(A), list(B), list(C) ).
+
+:- true pred a(A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([A,B]) )
+   => ground([A,B,C]).
+
+:- true pred a(A,B,C)
+   : ( list(A), list(B), var(C) )
+   => ( list(A), list(B), list(C) )
+   + ( not_fails, covered ).
+
+:- true pred a(A,B,C)
+   : ( list(A), list(B), var(C) )
+   => ( list(A), list(B), list(C),
+        size(lb,length,C,length(B)+2*length(A)) )
+   + cost(lb,steps,length(A)+1).
+
+:- true pred a(A,B,C)
+   : ( list(A), list(B), var(C) )
+   => ( list(A), list(B), list(C),
+        size(ub,length,C,length(B)+2*length(A)) )
+   + cost(ub,steps,length(A)+1).
+
+a([],M,M).
+a([X|L],M,R) :-
+    a(L,[X,X|M],R).
+
+:- true pred len(_A)
+   : list(_A)
+   => list(_A).
+
+:- true pred len(_A)
+   : ground([_A])
+   => ground([_A]).
+
+:- true pred len(_A)
+   : list(_A)
+   => list(_A)
+   + ( not_fails, covered ).
+
+:- true pred len(_A)
+   : list(_A)
+   => list(_A)
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred len(_A)
+   : list(_A)
+   => list(_A)
+   + cost(ub,steps,length(_A)+1).
+
+len([]).
+len([_1|T]) :-
+    len(T).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

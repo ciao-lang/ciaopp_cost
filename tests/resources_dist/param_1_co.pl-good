@@ -1,0 +1,147 @@
+:- module(_V1,[p/0],[assertions,resdefs,predefres(res_steps),nativeprops,basicmodes,regtypes]).
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"The cost of p must not be infinite (in fact is 8).
+    If you like to see the behavior supposing that get_list/1 is
+    implemented, uncomment get_list/1 implementation and comment
+    out the trust and impl_defined declaration.").
+
+:- doc(bug,"Here we wrote 5 as size of the first argument,
+    but... What happen if it is a global constant?.  We can have a
+    parametric cost analysis!. -- EMM").
+
+:- impl_defined([get_list/1]).
+
+:- entry p.
+
+:- true pred p.
+
+:- true pred p.
+
+:- true pred p
+   + ( version_id(19), [not_fails,covered] ).
+
+:- true pred p
+   + ( version_id(27), [possibly_nondet,mut_exclusive] ).
+
+:- true pred p
+   + cost(lb,steps,8).
+
+:- true pred p
+   + cost(ub,steps,8).
+
+p :-
+    get_list(L),
+    q(L).
+
+:- true pred q(_A)
+   : list(_A)
+   => list(_A).
+
+:- true pred q(_A)
+   : mshare([[_A]])
+   => mshare([[_A]]).
+
+:- true pred q(_A)
+   : ( mshare([[_A]]),
+       list(_A) )
+   => ( mshare([[_A]]),
+        list(_A) )
+   + ( version_id(21), [not_fails,covered] ).
+
+:- true pred q(_A)
+   : ( mshare([[_A]]),
+       list(_A) )
+   => ( mshare([[_A]]),
+        list(_A) )
+   + ( version_id(22), [not_fails,covered] ).
+
+:- true pred q(_A)
+   : ( mshare([[_A]]),
+       list(_A) )
+   => ( mshare([[_A]]),
+        list(_A) )
+   + ( version_id(29), [possibly_nondet,possibly_not_mut_exclusive] ).
+
+:- true pred q(_A)
+   : ( mshare([[_A]]),
+       list(_A) )
+   => ( mshare([[_A]]),
+        list(_A) )
+   + ( version_id(30), [possibly_nondet,possibly_not_mut_exclusive] ).
+
+:- true pred q(_A)
+   : list(_A)
+   => list(_A)
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred q(_A)
+   : list(_A)
+   => list(_A)
+   + cost(ub,steps,length(_A)+1).
+
+q([]).
+q([_V1|L]) :-
+    q(L).
+
+%% %% :- trust pred get_list(_V1)
+%% %%    : var(_V1)
+%% %%    => ( list(_V1), size(_V1,5) )
+%% %%    + ( cost(ub,steps,1),
+%% %%        cost(lb,steps,1),
+%% %%        is_det, not_fails, relations(inf) ).
+
+:- check calls get_list(_V1)
+   : var(_V1).
+
+:- trust success get_list(_V1)
+   : var(_V1)
+   => ( list(_V1), size(_V1,5) ).
+
+:- trust comp get_list(_V1)
+   : var(_V1)
+   + ( cost(ub,steps,1),
+       cost(lb,steps,1),
+       is_det, not_fails, relations(inf) ).
+
+:- true pred get_list(_V1)
+   : term(_V1)
+   => list(_V1).
+
+:- true pred get_list(_V1)
+   : ( mshare([[_V1]]),
+       var(_V1) )
+   => mshare([[_V1]]).
+
+:- true pred get_list(_V1)
+   : ( mshare([[_V1]]),
+       var(_V1), term(_V1) )
+   => ( mshare([[_V1]]),
+        list(_V1) )
+   + ( version_id(20), [not_fails,possibly_not_covered] ).
+
+:- true pred get_list(_V1)
+   : ( mshare([[_V1]]),
+       var(_V1), term(_V1) )
+   => ( mshare([[_V1]]),
+        list(_V1) )
+   + ( version_id(28), [is_det,possibly_not_mut_exclusive] ).
+
+
+
+:- regtype rt10/1.
+rt10([]).
+rt10([A|B]) :-
+    term(A),
+    list(B).
+
+:- regtype rt16/1.
+rt16([]).
+rt16([A|B]) :-
+    term(A),
+    list(B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

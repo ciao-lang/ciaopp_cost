@@ -1,0 +1,61 @@
+:- module(_1,[q/2],[assertions,regtypes,nativeprops,resdefs,basicmodes]).
+
+:- resource nocost.
+
+:- head_cost(ub,nocost,0).
+
+:- head_cost(lb,nocost,0).
+
+:- literal_cost(ub,nocost,0).
+
+:- literal_cost(lb,nocost,0).
+
+:- trust_default+cost(ub,nocost,0).
+
+:- trust_default+cost(lb,nocost,0).
+
+:- default_cost(ub,nocost,inf).
+
+:- default_cost(lb,nocost,0).
+
+:- entry q(N,R)
+   : ( num(N), var(R) ).
+
+:- true pred q(N,R)
+   : ( num(N), term(R) )
+   => ( num(N), num(R) ).
+
+:- true pred q(N,R)
+   : ( mshare([[R]]),
+       var(R), ground([N]) )
+   => ground([N,R]).
+
+:- true pred q(N,R)
+   : ( num(N), var(R) )
+   => ( num(N), num(R) )
+   + ( possibly_fails, covered ).
+
+:- true pred q(N,R)
+   : ( num(N), var(R) )
+   => ( num(N), num(R),
+        size(lb,int,R,0.75*(int(N)+1)**1.5849625007211563-0.5*abs(1.5*(int(N)+1)**1.5849625007211563-1.5)+0.25) )
+   + cost(lb,nocost,0).
+
+:- true pred q(N,R)
+   : ( num(N), var(R) )
+   => ( num(N), num(R),
+        size(ub,int,R,1.5*(int(N)+1)**1.5849625007211563+0.5) )
+   + cost(ub,nocost,0).
+
+q(N,1) :-
+    N=:=0.
+q(N,R) :-
+    N>0,
+    M is(N-1)/2,
+    q(M,R1),
+    R is 3*R1+1.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

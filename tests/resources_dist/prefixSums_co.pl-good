@@ -1,0 +1,168 @@
+:- module(_V1,[prefixSum/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- doc(title,"Sum of prefixes of a list of numbers").
+
+:- doc(author,"Maximiliano Klemen").
+
+:- doc(module,"
+    For a given list [a_1,...,a_n], where a_i is a term of type num,
+    prefixSum returns [s_1,...,s_n], where s_i is a_1+...+a_i.  
+  ").
+
+:- use_module(library(numlists),[numlist/1]).
+
+:- entry prefixSum(_A,_B)
+   : ( numlist(_A), var(_B) ).
+
+:- true pred prefixSum(_A,_B)
+   : ( numlist(_A), term(_B) )
+   => ( numlist(_A), numlist(_B) ).
+
+:- true pred prefixSum(_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A]) )
+   => ground([_A,_B]).
+
+:- true pred prefixSum(_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A]), numlist(_A), term(_B) )
+   => ( ground([_A,_B]), numlist(_A), numlist(_B) )
+   + ( version_id(20), [not_fails,covered] ).
+
+:- true pred prefixSum(_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A]), numlist(_A), term(_B) )
+   => ( ground([_A,_B]), numlist(_A), numlist(_B) )
+   + ( version_id(21), [not_fails,covered] ).
+
+:- true pred prefixSum(_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A]), numlist(_A), term(_B) )
+   => ( ground([_A,_B]), numlist(_A), numlist(_B) )
+   + ( version_id(31), [is_det,mut_exclusive] ).
+
+:- true pred prefixSum(_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A]), numlist(_A), term(_B) )
+   => ( ground([_A,_B]), numlist(_A), numlist(_B) )
+   + ( version_id(32), [is_det,mut_exclusive] ).
+
+:- true pred prefixSum(_A,_B)
+   : ( numlist(_A), var(_B) )
+   => ( numlist(_A), numlist(_B),
+        size(lb,length,_B,length(_A)) )
+   + cost(lb,steps,0.5*length(_A)**2+1.5*length(_A)+1).
+
+:- true pred prefixSum(_A,_B)
+   : ( numlist(_A), var(_B) )
+   => ( numlist(_A), numlist(_B),
+        size(ub,length,_B,length(_A)) )
+   + cost(ub,steps,0.5*length(_A)**2+1.5*length(_A)+1).
+
+prefixSum([],[]).
+prefixSum([X|L],[X|LL]) :-
+    prefixSum(L,TLL),
+    add(X,TLL,LL).
+
+:- true pred add(_V1,_A,_B)
+   : ( num(_V1), numlist(_A), term(_B) )
+   => ( num(_V1), numlist(_A), numlist(_B) ).
+
+:- true pred add(_V1,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_V1,_A]) )
+   => ground([_V1,_A,_B]).
+
+:- true pred add(_V1,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_V1,_A]), num(_V1), numlist(_A), term(_B) )
+   => ( ground([_V1,_A,_B]), num(_V1), numlist(_A), numlist(_B) )
+   + ( version_id(26), [not_fails,covered] ).
+
+:- true pred add(_V1,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_V1,_A]), num(_V1), numlist(_A), term(_B) )
+   => ( ground([_V1,_A,_B]), num(_V1), numlist(_A), numlist(_B) )
+   + ( version_id(25), [not_fails,covered] ).
+
+:- true pred add(_V1,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_V1,_A]), num(_V1), numlist(_A), term(_B) )
+   => ( ground([_V1,_A,_B]), num(_V1), numlist(_A), numlist(_B) )
+   + ( version_id(23), [not_fails,covered] ).
+
+:- true pred add(_V1,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_V1,_A]), num(_V1), (terms_check:unifier(_A)), term(_B) )
+   => ( ground([_V1,_A,_B]), num(_V1), (terms_check:unifier(_A)), (terms_check:unifier(_B)) )
+   + ( version_id(24), [not_fails,covered] ).
+
+:- true pred add(_V1,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_V1,_A]), num(_V1), (terms_check:unifier(_A)), term(_B) )
+   => ( ground([_V1,_A,_B]), num(_V1), (terms_check:unifier(_A)), (terms_check:unifier(_B)) )
+   + ( version_id(22), [not_fails,covered] ).
+
+:- true pred add(_V1,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_V1,_A]), num(_V1), numlist(_A), term(_B) )
+   => ( ground([_V1,_A,_B]), num(_V1), numlist(_A), numlist(_B) )
+   + ( version_id(35), [is_det,mut_exclusive] ).
+
+:- true pred add(_V1,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_V1,_A]), num(_V1), numlist(_A), term(_B) )
+   => ( ground([_V1,_A,_B]), num(_V1), numlist(_A), numlist(_B) )
+   + ( version_id(36), [is_det,mut_exclusive] ).
+
+:- true pred add(_V1,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_V1,_A]), num(_V1), numlist(_A), term(_B) )
+   => ( ground([_V1,_A,_B]), num(_V1), numlist(_A), numlist(_B) )
+   + ( version_id(34), [is_det,mut_exclusive] ).
+
+:- true pred add(_V1,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_V1,_A]), num(_V1), (terms_check:unifier(_A)), term(_B) )
+   => ( ground([_V1,_A,_B]), num(_V1), (terms_check:unifier(_A)), (terms_check:unifier(_B)) )
+   + ( version_id(33), [is_det,mut_exclusive] ).
+
+:- true pred add(_V1,_A,_B)
+   : ( num(_V1), numlist(_A), var(_B) )
+   => ( num(_V1), numlist(_A), numlist(_B),
+        size(lb,length,_B,length(_A)) )
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred add(_V1,_A,_B)
+   : ( num(_V1), numlist(_A), var(_B) )
+   => ( num(_V1), numlist(_A), numlist(_B),
+        size(ub,length,_B,length(_A)) )
+   + cost(ub,steps,length(_A)+1).
+
+add(_V1,[],[]).
+add(X,[T|L],[TT|LL]) :-
+    TT is X+T,
+    add(X,L,LL).
+
+
+:- regtype rt85/1.
+rt85([]).
+rt85([A|B]) :-
+    num(A),
+    numlist(B).
+
+:- regtype rt83/1.
+rt83([]).
+rt83([A|B]) :-
+    num(A),
+    numlist(B).
+
+:- regtype rt49/1.
+rt49([]).
+rt49([A|B]) :-
+    num(A),
+    numlist(B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

@@ -1,0 +1,207 @@
+:- module(_1,[schedule/1,legal_schedule/7],[assertions,resdefs,predefres(res_all),nativeprops,basicmodes,regtypes]).
+
+:- doc(author,"Nai-Wei Lin").
+
+:- doc(author,"Edison Mera").
+
+:- use_module(library(aggregates)).
+
+:- use_package(ciaopp_tests(resources_examples/schedule_res)).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,inf).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry schedule(_A)
+   : var(_A).
+
+:- true pred schedule(MinTime)
+   : term(MinTime)
+   + fails.
+
+:- true pred schedule(MinTime)
+   : ( mshare([[MinTime]]),
+       var(MinTime) )
+   => ground([MinTime]).
+
+:- true pred schedule(MinTime)
+   : var(MinTime)
+   => gnd(MinTime)
+   + ( possibly_fails, covered ).
+
+schedule(MinTime) :-
+    findall(G,legal_schedule(_A,_B,_C,_D,_E,_F,G),Time),
+    earliest_completion(Time,MinTime).
+
+:- true pred legal_schedule(A,B,C,D,E,F,G)
+   : ( term(A), term(B), term(C), term(D), term(E), term(F), term(G) )
+   => ( num(A), num(B), num(C), num(D), num(E), num(F), num(G) ).
+
+:- true pred legal_schedule(A,B,C,D,E,F,G)
+   : mshare([[A],[A,B],[A,B,C],[A,B,C,D],[A,B,C,D,E],[A,B,C,D,E,F],[A,B,C,D,E,F,G],[A,B,C,D,E,G],[A,B,C,D,F],[A,B,C,D,F,G],[A,B,C,D,G],[A,B,C,E],[A,B,C,E,F],[A,B,C,E,F,G],[A,B,C,E,G],[A,B,C,F],[A,B,C,F,G],[A,B,C,G],[A,B,D],[A,B,D,E],[A,B,D,E,F],[A,B,D,E,F,G],[A,B,D,E,G],[A,B,D,F],[A,B,D,F,G],[A,B,D,G],[A,B,E],[A,B,E,F],[A,B,E,F,G],[A,B,E,G],[A,B,F],[A,B,F,G],[A,B,G],[A,C],[A,C,D],[A,C,D,E],[A,C,D,E,F],[A,C,D,E,F,G],[A,C,D,E,G],[A,C,D,F],[A,C,D,F,G],[A,C,D,G],[A,C,E],[A,C,E,F],[A,C,E,F,G],[A,C,E,G],[A,C,F],[A,C,F,G],[A,C,G],[A,D],[A,D,E],[A,D,E,F],[A,D,E,F,G],[A,D,E,G],[A,D,F],[A,D,F,G],[A,D,G],[A,E],[A,E,F],[A,E,F,G],[A,E,G],[A,F],[A,F,G],[A,G],[B],[B,C],[B,C,D],[B,C,D,E],[B,C,D,E,F],[B,C,D,E,F,G],[B,C,D,E,G],[B,C,D,F],[B,C,D,F,G],[B,C,D,G],[B,C,E],[B,C,E,F],[B,C,E,F,G],[B,C,E,G],[B,C,F],[B,C,F,G],[B,C,G],[B,D],[B,D,E],[B,D,E,F],[B,D,E,F,G],[B,D,E,G],[B,D,F],[B,D,F,G],[B,D,G],[B,E],[B,E,F],[B,E,F,G],[B,E,G],[B,F],[B,F,G],[B,G],[C],[C,D],[C,D,E],[C,D,E,F],[C,D,E,F,G],[C,D,E,G],[C,D,F],[C,D,F,G],[C,D,G],[C,E],[C,E,F],[C,E,F,G],[C,E,G],[C,F],[C,F,G],[C,G],[D],[D,E],[D,E,F],[D,E,F,G],[D,E,G],[D,F],[D,F,G],[D,G],[E],[E,F],[E,F,G],[E,G],[F],[F,G],[G]])
+   => ground([A,B,C,D,E,F,G]).
+
+:- true pred legal_schedule(A,B,C,D,E,F,G)
+   : ( term(A), term(B), term(C), term(D), term(E), term(F), term(G) )
+   => ( num(A), num(B), num(C), num(D), num(E), num(F), num(G) )
+   + ( possibly_fails, covered ).
+
+legal_schedule(A,B,C,D,E,F,G) :-
+    generator(7,10,[A,B,C,D,E,F,G]),
+    schedule_constraints(A,B,C,D,E,F,G).
+
+:- true pred schedule_constraints(A,B,C,D,E,F,G)
+   : ( num(A), num(B), num(C), num(D), num(E), num(F), num(G) )
+   => ( num(A), num(B), num(C), num(D), num(E), num(F), num(G) ).
+
+:- true pred schedule_constraints(A,B,C,D,E,F,G)
+   : ground([A,B,C,D,E,F,G])
+   => ground([A,B,C,D,E,F,G]).
+
+:- true pred schedule_constraints(A,B,C,D,E,F,G)
+   : ( num(A), num(B), num(C), num(D), num(E), num(F), num(G) )
+   => ( num(A), num(B), num(C), num(D), num(E), num(F), num(G) )
+   + ( possibly_fails, covered ).
+
+schedule_constraints(A,B,C,D,E,F,G) :-
+    precedence_constraints(A,B,C,D,E,F,G),
+    distance_constraints(B,C,D).
+
+:- true pred precedence_constraints(A,B,C,D,E,F,G)
+   : ( num(A), num(B), num(C), num(D), num(E), num(F), num(G) )
+   => ( num(A), num(B), num(C), num(D), num(E), num(F), num(G) ).
+
+:- true pred precedence_constraints(A,B,C,D,E,F,G)
+   : ground([A,B,C,D,E,F,G])
+   => ground([A,B,C,D,E,F,G]).
+
+:- true pred precedence_constraints(A,B,C,D,E,F,G)
+   : ( num(A), num(B), num(C), num(D), num(E), num(F), num(G) )
+   => ( num(A), num(B), num(C), num(D), num(E), num(F), num(G) )
+   + ( possibly_fails, covered ).
+
+precedence_constraints(A,B,C,D,E,F,G) :-
+    B>=A+1,
+    C>=A+1,
+    D>=A+1,
+    E>=B+5,
+    E>=C+3,
+    F>=D+5,
+    F>=E+2,
+    G>=F+1.
+
+:- true pred distance_constraints(B,C,_D)
+   : ( num(B), num(C), num(_D) )
+   => ( num(B), num(C), num(_D) ).
+
+:- true pred distance_constraints(B,C,_D)
+   : ground([B,C,_D])
+   => ground([B,C,_D]).
+
+:- true pred distance_constraints(B,C,_D)
+   : ( num(B), num(C), num(_D) )
+   => ( num(B), num(C), num(_D) )
+   + ( possibly_fails, covered ).
+
+distance_constraints(B,C,_D) :-
+    C>=B+1.
+distance_constraints(_B,C,D) :-
+    D>=C+1.
+
+:- true pred generator(M,_1,_A)
+   : ( num(M), nnegint(_1), list(_A) )
+   => ( num(M), nnegint(_1), numlist(_A) ).
+
+:- true pred generator(M,_1,_A)
+   : ( mshare([[_A]]),
+       ground([M,_1]) )
+   => ground([M,_1,_A]).
+
+:- true pred generator(M,_1,_A)
+   : ( num(M), nnegint(_1), list(_A) )
+   => ( num(M), nnegint(_1), numlist(_A) )
+   + ( possibly_fails, not_covered ).
+
+generator(0,_1,[]).
+generator(M,N,[Q|L]) :-
+    M>0,
+    choose(N,Q),
+    M1 is M-1,
+    generator(M1,N,L).
+
+:- true pred choose(N,M)
+   : ( num(N), term(M) )
+   => ( num(N), num(M) ).
+
+:- true pred choose(N,M)
+   : ( mshare([[M]]),
+       ground([N]) )
+   => ground([N,M]).
+
+:- true pred choose(N,M)
+   : ( num(N), term(M) )
+   => ( num(N), num(M) )
+   + ( possibly_fails, covered ).
+
+choose(N,N) :-
+    N>0.
+choose(N,M) :-
+    N>0,
+    N1 is N-1,
+    choose(N1,M).
+
+:- true pred earliest_completion(_A,MinTime)
+   : ( mshare([[MinTime]]),
+       var(MinTime), ground([_A]) )
+   => ground([_A,MinTime]).
+
+:- true pred earliest_completion(_A,MinTime)
+   : ( gnd(_A), var(MinTime) )
+   => ( gnd(_A), gnd(MinTime) )
+   + ( possibly_fails, not_covered ).
+
+earliest_completion([],10000).
+earliest_completion([T|Time],MinTime) :-
+    earliest_completion(Time,MTime),
+    min(T,MTime,MinTime).
+
+:- true pred min(X,Y,_A)
+   : ( mshare([[_A]]),
+       var(_A), ground([X,Y]) )
+   => ground([X,Y,_A]).
+
+:- true pred min(X,Y,_A)
+   : ( gnd(X), gnd(Y), var(_A) )
+   => ( gnd(X), gnd(Y), gnd(_A) )
+   + ( possibly_fails, covered ).
+
+min(X,Y,X) :-
+    X=<Y.
+min(X,Y,Y) :-
+    X>Y.
+
+

@@ -1,0 +1,71 @@
+:- module(_1,[reverse/2],[assertions,regtypes,nativeprops,resdefs,predefres(res_steps),basicmodes]).
+
+:- use_module(library(lists),[append/3]).
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"This program shows an example of an assertion
+    about a predicate, @pred{append/3}, that is defined in other
+    module. Note that there is not lower bound assertion for
+    append/3, just to test the warning message").
+
+:- use_module(library(numlists),[numlist/1]).
+
+:- resource steps_2.
+
+:- head_cost(ub,steps_2,2).
+
+:- head_cost(lb,steps_2,2).
+
+:- literal_cost(ub,steps_2,0).
+
+:- literal_cost(lb,steps_2,0).
+
+:- trust_default+cost(ub,steps_2,0).
+
+:- trust_default+cost(lb,steps_2,0).
+
+:- default_cost(ub,steps_2,inf).
+
+:- default_cost(lb,steps_2,0).
+
+:- entry reverse(X,Y)
+   : ( var(Y), numlist(X) ).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), term(Y) )
+   => ( numlist(X), list(Y) ).
+
+:- true pred reverse(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), var(Y) )
+   => ( numlist(X), list(Y) )
+   + ( not_fails, covered ).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), var(Y) )
+   => ( numlist(X), list(Y),
+        size(lb,length,Y,length(X)) )
+   + ( cost(lb,steps,0.5*length(X)**2+1.5*length(X)+1),
+       cost(lb,steps_2,2*length(X)+2) ).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), var(Y) )
+   => ( numlist(X), list(Y),
+        size(ub,length,Y,length(X)) )
+   + ( cost(ub,steps,0.5*length(X)**2+1.5*length(X)+1),
+       cost(ub,steps_2,length(X)**2+3.0*length(X)+2) ).
+
+reverse([],[]).
+reverse([X|T],L) :-
+    reverse(T,L1),
+    append(L1,[X],L).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

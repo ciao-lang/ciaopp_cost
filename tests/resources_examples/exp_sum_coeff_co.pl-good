@@ -1,0 +1,108 @@
+:- module(_1,[p/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry p(T,K)
+   : ( list(num,T), list(num,K) ).
+
+:- true pred p(T,K)
+   : ( list(num,T), list(num,K) )
+   => ( (numlists:numlist(T)), list(num,K) ).
+
+:- true pred p(T,K)
+   : ground([T,K])
+   => ground([T,K]).
+
+:- true pred p(T,K)
+   : ( list(num,T), list(num,K) )
+   => ( (numlists:numlist(T)), list(num,K) )
+   + ( not_fails, covered ).
+
+:- true pred p(T,K)
+   : ( list(num,T), list(num,K) )
+   => ( (numlists:numlist(T)), list(num,K) )
+   + cost(lb,steps,-length(K)**2+2**length(T)*length(K)**2+3.0*2**length(T)+2.0*(length(K)*2**length(T))-2.0*length(K)-2.0).
+
+:- true pred p(T,K)
+   : ( list(num,T), list(num,K) )
+   => ( (numlists:numlist(T)), list(num,K) )
+   + cost(ub,steps,-length(K)**2+2**length(T)*length(K)**2+3.0*2**length(T)+2.0*(length(K)*2**length(T))-2.0*length(K)-2.0).
+
+:- true pred p(T,K)
+   : ( list(num,T), list(num,K) )
+   => ( (numlists:numlist(T)), list(num,K) )
+   + ( steps_lb(exp(length(K),2)*exp(2,length(T))-exp(length(K),2)+2.0*(exp(2,length(T))*length(K))+3.0*exp(2,length(T))-2.0*length(K)-2.0), steps_ub(exp(length(K),2)*exp(2,length(T))-exp(length(K),2)+2.0*(exp(2,length(T))*length(K))+3.0*exp(2,length(T))-2.0*length(K)-2.0) ).
+
+p([],_1).
+p([_1|T],K) :-
+    q(K,K),
+    p(T,K),
+    p(T,K).
+
+:- true pred q(_A,_1)
+   : ( list(num,_A), (numlists:numlist(_1)) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_1)) ).
+
+:- true pred q(_A,_1)
+   : ground([_A,_1])
+   => ground([_A,_1]).
+
+:- true pred q(_A,_1)
+   : ( list(num,_A), list(num,_1) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_1)) )
+   + ( not_fails, covered ).
+
+:- true pred q(_A,_1)
+   : ( list(num,_A), list(num,_1) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_1)) )
+   + cost(lb,steps,length(_A)*length(_1)+2*length(_A)+1).
+
+:- true pred q(_A,_1)
+   : ( list(num,_A), list(num,_1) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_1)) )
+   + cost(ub,steps,length(_A)*length(_1)+2*length(_A)+1).
+
+:- true pred q(_A,_1)
+   : ( list(num,_A), list(num,_1) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_1)) )
+   + ( steps_lb(length(_1)*length(_A)+2*length(_A)+1), steps_ub(length(_1)*length(_A)+2*length(_A)+1) ).
+
+q([],_1).
+q([_1|T],K) :-
+    s(K),
+    q(T,K).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A)).
+
+:- true pred s(_A)
+   : ground([_A])
+   => ground([_A]).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + ( not_fails, covered ).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + cost(ub,steps,length(_A)+1).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + ( steps_lb(length(_A)+1), steps_ub(length(_A)+1) ).
+
+s([]).
+s([_1|T]) :-
+    s(T).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

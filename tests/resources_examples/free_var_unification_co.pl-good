@@ -1,0 +1,104 @@
+:- module(_1,[g2/2,g9/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry g2(L,R)
+   : ( list(num,L), var(R) ).
+
+:- true pred g2(L,R)
+   : ( list(num,L), term(R) )
+   => ( (numlists:numlist(L)), term(R) ).
+
+:- true pred g2(L,R)
+   : ( mshare([[R]]),
+       var(R), ground([L]) )
+   => ground([L,R]).
+
+:- true pred g2(L,R)
+   : ( list(num,L), var(R) )
+   => ( (numlists:numlist(L)), gnd(R) )
+   + ( not_fails, covered ).
+
+:- true pred g2(L,R)
+   : ( list(num,L), var(R) )
+   => ( (numlists:numlist(L)), gnd(R),
+        size(lb,size,R,0) )
+   + cost(lb,steps,length(L)+2).
+
+:- true pred g2(L,R)
+   : ( list(num,L), var(R) )
+   => ( (numlists:numlist(L)), gnd(R),
+        size(ub,size,R,inf) )
+   + cost(ub,steps,length(L)+2).
+
+g2(L,R) :-
+    R=S,
+    S=T,
+    app(L,L,T).
+
+:- entry g9(N,R)
+   : ( int(N), var(R) ).
+
+:- true pred g9(N,R)
+   : ( int(N), term(R) )
+   => ( int(N), term(R) ).
+
+:- true pred g9(N,R)
+   : ( mshare([[R]]),
+       var(R), ground([N]) )
+   => ground([N,R]).
+
+:- true pred g9(N,R)
+   : ( int(N), var(R) )
+   => ( int(N), gnd(R) )
+   + ( not_fails, covered ).
+
+:- true pred g9(N,R)
+   : ( int(N), var(R) )
+   => ( int(N), gnd(R),
+        size(lb,size,R,0) )
+   + cost(lb,steps,1).
+
+:- true pred g9(N,R)
+   : ( int(N), var(R) )
+   => ( int(N), gnd(R),
+        size(ub,size,R,inf) )
+   + cost(ub,steps,1).
+
+g9(N,R) :-
+    R=S,
+    S=M,
+    M is N+1.
+
+:- true pred app(_A,L,_B)
+   : ( list(num,_A), list(num,L), term(_B) )
+   => ( (numlists:numlist(_A)), list(num,L), list(num,_B) ).
+
+:- true pred app(_A,L,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A,L]) )
+   => ground([_A,L,_B]).
+
+:- true pred app(_A,L,_B)
+   : ( list(num,_A), list(num,L), var(_B) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(L)), list(num,_B) )
+   + ( not_fails, covered ).
+
+:- true pred app(_A,L,_B)
+   : ( list(num,_A), list(num,L), var(_B) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(L)), list(num,_B),
+        size(lb,length,_B,length(L)+length(_A)) )
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred app(_A,L,_B)
+   : ( list(num,_A), list(num,L), var(_B) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(L)), list(num,_B),
+        size(ub,length,_B,length(L)+length(_A)) )
+   + cost(ub,steps,length(_A)+1).
+
+app([],L,L).
+app([H|T],L,[H|R]) :-
+    app(T,L,R).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

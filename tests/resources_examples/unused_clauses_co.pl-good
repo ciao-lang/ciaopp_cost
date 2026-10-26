@@ -1,0 +1,94 @@
+:- module(_1,[],[assertions,resdefs,predefres(res_steps),nativeprops,basicmodes,regtypes]).
+
+:- entry p(_A)
+   : list(num,_A).
+
+:- true pred p(X)
+   : list(num,X)
+   => (numlists:numlist(X)).
+
+:- true pred p(X)
+   : ground([X])
+   => ground([X]).
+
+:- true pred p(X)
+   : list(num,X)
+   => (numlists:numlist(X))
+   + ( not_fails, covered ).
+
+:- true pred p(X)
+   : list(num,X)
+   => (numlists:numlist(X))
+   + cost(lb,steps,length(X)+3).
+
+:- true pred p(X)
+   : list(num,X)
+   => (numlists:numlist(X))
+   + cost(ub,steps,2*length(X)+5).
+
+p(X) :-
+    s(X),
+    r(a,X).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A)).
+
+:- true pred s(_A)
+   : ground([_A])
+   => ground([_A]).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + ( not_fails, covered ).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + cost(ub,steps,length(_A)+1).
+
+s([]).
+s([_1|X]) :-
+    s(X).
+
+:- true pred r(_A,X)
+   : ( atm(_A), (numlists:numlist(X)) )
+   => ( atm(_A), (numlists:numlist(X)) ).
+
+:- true pred r(_A,X)
+   : ground([_A,X])
+   => ground([_A,X]).
+
+:- true pred r(_A,X)
+   : ( atm(_A), (numlists:numlist(X)) )
+   => ( atm(_A), (numlists:numlist(X)) )
+   + ( not_fails, covered ).
+
+:- true pred r(_A,X)
+   : ( atm(_A), (numlists:numlist(X)) )
+   => ( atm(_A), (numlists:numlist(X)) )
+   + cost(lb,steps,1).
+
+:- true pred r(_A,X)
+   : ( atm(_A), (numlists:numlist(X)) )
+   => ( atm(_A), (numlists:numlist(X)) )
+   + cost(ub,steps,length(X)+3).
+
+r(a,10) :-
+    s([1,2,3]).
+r(a,X) :-
+    s(X).
+r(b,[]).
+r(c,X) :-
+    s(X).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

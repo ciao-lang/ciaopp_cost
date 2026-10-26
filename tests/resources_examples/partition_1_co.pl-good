@@ -1,0 +1,156 @@
+:- module(_1,[dummy/3],[assertions,nativeprops,resdefs,predefres(res_all),basicmodes,regtypes]).
+
+:- doc(author,"Edison Mera").
+
+:- resource res_steps.
+
+:- head_cost(ub,res_steps,1).
+
+:- literal_cost(ub,res_steps,0).
+
+:- head_cost(lb,res_steps,1).
+
+:- literal_cost(lb,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,0).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry dummy(A,B,C)
+   : ( list(num,A), num(B), var(C) ).
+
+:- true pred dummy(A,B,C)
+   : ( list(num,A), num(B), term(C) )
+   => ( (numlists:numlist(A)), num(B), gndstr(C) ).
+
+:- true pred dummy(A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([A,B]) )
+   => ground([A,B,C]).
+
+:- true pred dummy(A,B,C)
+   : ( list(num,A), num(B), var(C) )
+   => ( (numlists:numlist(A)), num(B), gndstr(C) )
+   + ( possibly_fails, covered ).
+
+:- true pred dummy(A,B,C)
+   : ( list(num,A), num(B), var(C) )
+   => ( (numlists:numlist(A)), num(B), gndstr(C),
+        size(lb,size,C,1) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,3),
+       cost(lb,res_steps,1),
+       cost(lb,steps,1),
+       cost(lb,viunif,2),
+       cost(lb,vounif,1) ).
+
+:- true pred dummy(A,B,C)
+   : ( list(num,A), num(B), var(C) )
+   => ( (numlists:numlist(A)), num(B), gndstr(C),
+        size(ub,size,C,inf) )
+   + ( cost(ub,giunif,length(A)+2),
+       cost(ub,gounif,length(A)+2),
+       cost(ub,nargs,4*length(A)+7),
+       cost(ub,res_steps,length(A)+2),
+       cost(ub,steps,length(A)+2),
+       cost(ub,viunif,3*length(A)+3),
+       cost(ub,vounif,3*length(A)+1) ).
+
+:- true pred dummy(A,B,C)
+   : ( list(num,A), num(B), var(C) )
+   => ( (numlists:numlist(A)), num(B), gndstr(C),
+        size_lb(size,C,0),
+        size_ub(size,C,inf) )
+   + ( steps_lb(1), steps_ub(length(A)+2) ).
+
+dummy(A,B,R) :-
+    partition(A,B,C,D),
+    R=(C,D).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( list(num,_A), num(_1), term(Left), term(Right) )
+   => ( (numlists:numlist(_A)), num(_1), (numlists:numlist(Left)), (numlists:numlist(Right)) ).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( mshare([[Left],[Right]]),
+       var(Left), var(Right), ground([_A,_1]) )
+   => ground([_A,_1,Left,Right]).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( list(num,_A), num(_1), var(Left), var(Right) )
+   => ( (numlists:numlist(_A)), num(_1), (numlists:numlist(Left)), (numlists:numlist(Right)) )
+   + ( possibly_fails, covered ).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( list(num,_A), num(_1), var(Left), var(Right) )
+   => ( (numlists:numlist(_A)), num(_1), (numlists:numlist(Left)), (numlists:numlist(Right)),
+        size(lb,length,Left,0),
+        size(lb,length,Right,0) )
+   + ( cost(lb,giunif,1),
+       cost(lb,gounif,1),
+       cost(lb,nargs,4),
+       cost(lb,res_steps,1),
+       cost(lb,steps,1),
+       cost(lb,viunif,1),
+       cost(lb,vounif,0) ).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( list(num,_A), num(_1), var(Left), var(Right) )
+   => ( (numlists:numlist(_A)), num(_1), (numlists:numlist(Left)), (numlists:numlist(Right)),
+        size(ub,length,Left,length(_A)),
+        size(ub,length,Right,length(_A)) )
+   + ( cost(ub,giunif,length(_A)+1),
+       cost(ub,gounif,length(_A)+2),
+       cost(ub,nargs,4*length(_A)+4),
+       cost(ub,res_steps,length(_A)+1),
+       cost(ub,steps,length(_A)+1),
+       cost(ub,viunif,3*length(_A)+1),
+       cost(ub,vounif,3*length(_A)) ).
+
+:- true pred partition(_A,_1,Left,Right)
+   : ( list(num,_A), num(_1), var(Left), var(Right) )
+   => ( (numlists:numlist(_A)), num(_1), (numlists:numlist(Left)), (numlists:numlist(Right)),
+        size_lb(length,Left,0),
+        size_lb(length,Right,0),
+        size_ub(length,Left,length(_A)),
+        size_ub(length,Right,length(_A)) )
+   + ( steps_lb(1), steps_ub(length(_A)+1) ).
+
+partition([],_1,[],[]).
+partition([E|R],C,[E|Left1],Right) :-
+    E<C,
+    !,
+    partition(R,C,Left1,Right).
+partition([E|R],C,Left,[E|Right1]) :-
+    E>=C,
+    partition(R,C,Left,Right1).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

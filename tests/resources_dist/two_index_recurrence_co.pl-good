@@ -1,0 +1,277 @@
+:- module(_V1,[p/2,p2/2,p3/2,a/3],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry p(A,B)
+   : ( list(A), list(B), ground(A), ground(B) ).
+
+:- true pred p(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) ).
+
+:- true pred p(A,B)
+   : ground([A,B])
+   => ground([A,B]).
+
+:- true pred p(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(27), [possibly_fails,possibly_not_covered] ).
+
+:- true pred p(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(29), [possibly_fails,possibly_not_covered] ).
+
+:- true pred p(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(40), [is_det,mut_exclusive] ).
+
+:- true pred p(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(42), [is_det,mut_exclusive] ).
+
+:- true pred p(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(lb,steps,0).
+
+:- true pred p(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(ub,steps,inf).
+
+p([_V1|L],[_V2,_V3|M]) :-
+    p(L,M).
+p(L,[]) :-
+    len(L).
+
+:- entry p2(A,B)
+   : ( list(A), list(B), ground(A), ground(B) ).
+
+:- true pred p2(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) ).
+
+:- true pred p2(A,B)
+   : ground([A,B])
+   => ground([A,B]).
+
+:- true pred p2(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(30), [possibly_fails,possibly_not_covered] ).
+
+:- true pred p2(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(31), [possibly_fails,possibly_not_covered] ).
+
+:- true pred p2(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(43), [is_det,mut_exclusive] ).
+
+:- true pred p2(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(44), [is_det,mut_exclusive] ).
+
+:- true pred p2(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(lb,steps,0).
+
+:- true pred p2(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(ub,steps,inf).
+
+p2([],M) :-
+    len(M).
+p2([_V1|L],[_V2,_V3|M]) :-
+    p2(L,M).
+
+:- entry p3(A,B)
+   : ( list(A), list(B), ground(A), ground(B) ).
+
+:- true pred p3(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) ).
+
+:- true pred p3(A,B)
+   : ground([A,B])
+   => ground([A,B]).
+
+:- true pred p3(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(32), [not_fails,covered] ).
+
+:- true pred p3(A,B)
+   : ( (B=[a,a|_A]), ground([A,_A]), list(A), list(_A) )
+   => ( ground([A,_A]), list(A), list(_A) )
+   + ( version_id(33), [not_fails,covered] ).
+
+:- true pred p3(A,B)
+   : ( ground([A,B]), list(A), list(B) )
+   => ( ground([A,B]), list(A), list(B) )
+   + ( version_id(45), [is_det,mut_exclusive] ).
+
+:- true pred p3(A,B)
+   : ( (B=[a,a|_A]), ground([A,_A]), list(A), list(_A) )
+   => ( ground([A,_A]), list(A), list(_A) )
+   + ( version_id(46), [is_det,mut_exclusive] ).
+
+:- true pred p3(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(lb,steps,length(B)+3*length(A)+2).
+
+:- true pred p3(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(ub,steps,length(B)+3*length(A)+2).
+
+p3([],M) :-
+    len(M).
+p3([_V1|L],M) :-
+    p3(L,[a,a|M]).
+
+:- entry a(A,B,C)
+   : ( list(A), list(B), ground(A), ground(B), var(C) ).
+
+:- true pred a(A,B,C)
+   : ( list(A), list(B), term(C) )
+   => ( list(A), list(B), list(C) ).
+
+:- true pred a(A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([A,B]) )
+   => ground([A,B,C]).
+
+:- true pred a(A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([A,B]), list(A), list(B), term(C) )
+   => ( ground([A,B,C]), list(A), list(B), list(C) )
+   + ( version_id(34), [not_fails,covered] ).
+
+:- true pred a(A,B,C)
+   : ( (B=[_A,_A|_B]),
+       mshare([[C]]),
+       var(C), ground([A,_A,_B]), list(A), term(C), term(_A), list(_B) )
+   => ( ground([A,C,_A,_B]), list(A), non_empty_list(C), term(_A), list(_B) )
+   + ( version_id(35), [not_fails,covered] ).
+
+:- true pred a(A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([A,B]), list(A), list(B), term(C) )
+   => ( ground([A,B,C]), list(A), list(B), list(C) )
+   + ( version_id(47), [is_det,mut_exclusive] ).
+
+:- true pred a(A,B,C)
+   : ( (B=[_A,_A|_B]),
+       mshare([[C]]),
+       var(C), ground([A,_A,_B]), list(A), term(C), term(_A), list(_B) )
+   => ( ground([A,C,_A,_B]), list(A), non_empty_list(C), term(_A), list(_B) )
+   + ( version_id(48), [is_det,mut_exclusive] ).
+
+:- true pred a(A,B,C)
+   : ( list(A), list(B), var(C) )
+   => ( list(A), list(B), list(C),
+        size(lb,length,C,length(B)+2*length(A)) )
+   + cost(lb,steps,length(A)+1).
+
+:- true pred a(A,B,C)
+   : ( list(A), list(B), var(C) )
+   => ( list(A), list(B), list(C),
+        size(ub,length,C,length(B)+2*length(A)) )
+   + cost(ub,steps,length(A)+1).
+
+a([],M,M).
+a([X|L],M,R) :-
+    a(L,[X,X|M],R).
+
+:- true pred len(_A)
+   : list(_A)
+   => list(_A).
+
+:- true pred len(_A)
+   : ground([_A])
+   => ground([_A]).
+
+:- true pred len(_A)
+   : ( ground([_A]), list(_A) )
+   => ( ground([_A]), list(_A) )
+   + ( version_id(28), [not_fails,covered] ).
+
+:- true pred len(_A)
+   : ( ground([_A]), list(_A) )
+   => ( ground([_A]), list(_A) )
+   + ( version_id(41), [is_det,mut_exclusive] ).
+
+:- true pred len(_A)
+   : list(_A)
+   => list(_A)
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred len(_A)
+   : list(_A)
+   => list(_A)
+   + cost(ub,steps,length(_A)+1).
+
+len([]).
+len([_V1|T]) :-
+    len(T).
+
+
+:- regtype rt79/1.
+rt79([]).
+rt79([A|B]) :-
+    term(A),
+    list(B).
+
+:- regtype rt88/1.
+rt88([]).
+rt88([A|B]) :-
+    term(A),
+    list(B).
+
+:- regtype rt105/1.
+rt105([]).
+rt105([A|B]) :-
+    term(A),
+    list(B).
+
+:- regtype rt126/1.
+rt126([]).
+rt126([A|B]) :-
+    term(A),
+    list(B).
+
+:- regtype rt127/1.
+rt127([]).
+rt127([A|B]) :-
+    term(A),
+    list(B).
+
+:- regtype rt148/1.
+rt148([]).
+rt148([A|B]) :-
+    term(A),
+    list(B).
+
+:- regtype rt149/1.
+rt149([A|B]) :-
+    term(A),
+    list(B).
+
+:- regtype rt151/1.
+rt151([]).
+rt151([A|B]) :-
+    term(A),
+    list(B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

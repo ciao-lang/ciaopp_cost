@@ -1,0 +1,261 @@
+:- module(_1,[color_map/5],[assertions,regtypes,nativeprops,resdefs,predefres(res_steps),predefres(res_all),basicmodes]).
+
+:- resource compound0.
+
+:- compound_resource(compound0,steps+2*vounif).
+
+:- resource compound1.
+
+:- compound_resource(compound1,compound0/nargs).
+
+:- prop color/1+regtype.
+
+:- head_cost(ub,compound0,0).
+
+:- head_cost(lb,compound0,0).
+
+:- literal_cost(ub,compound0,0).
+
+:- literal_cost(lb,compound0,0).
+
+:- default_cost(ub,compound0,inf).
+
+:- default_cost(lb,compound0,0).
+
+:- trust_default+cost(ub,compound0,inf).
+
+:- trust_default+cost(lb,compound0,0).
+
+:- head_cost(ub,compound1,0).
+
+:- head_cost(lb,compound1,0).
+
+:- literal_cost(ub,compound1,0).
+
+:- literal_cost(lb,compound1,0).
+
+:- default_cost(ub,compound1,inf).
+
+:- default_cost(lb,compound1,0).
+
+:- trust_default+cost(ub,compound1,inf).
+
+:- trust_default+cost(lb,compound1,0).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry color_map(_A,_B,_C,_D,_E)
+   : ( var(_A), var(_B), var(_C), var(_D), var(_E) ).
+
+:- true pred color_map(A,B,C,D,E)
+   : ( term(A), term(B), term(C), term(D), term(E) )
+   => ( color(A), color(B), color(C), color(D), color(E) ).
+
+:- true pred color_map(A,B,C,D,E)
+   : ( mshare([[A],[A,B],[A,B,C],[A,B,C,D],[A,B,C,D,E],[A,B,C,E],[A,B,D],[A,B,D,E],[A,B,E],[A,C],[A,C,D],[A,C,D,E],[A,C,E],[A,D],[A,D,E],[A,E],[B],[B,C],[B,C,D],[B,C,D,E],[B,C,E],[B,D],[B,D,E],[B,E],[C],[C,D],[C,D,E],[C,E],[D],[D,E],[E]]),
+       var(A), var(B), var(C), var(D), var(E) )
+   => ground([A,B,C,D,E]).
+
+:- true pred color_map(A,B,C,D,E)
+   : ( var(A), var(B), var(C), var(D), var(E) )
+   => ( color(A), color(B), color(C), color(D), color(E) )
+   + ( possibly_fails, covered ).
+
+:- true pred color_map(A,B,C,D,E)
+   : ( var(A), var(B), var(C), var(D), var(E) )
+   => ( color(A), color(B), color(C), color(D), color(E),
+        size(lb,size,A,1),
+        size(lb,size,B,1),
+        size(lb,size,C,1),
+        size(lb,size,D,1),
+        size(lb,size,E,1) )
+   + ( cost(lb,compound0,11),
+       cost(lb,compound1,2.2),
+       cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,5),
+       cost(lb,steps,1),
+       cost(lb,viunif,0),
+       cost(lb,vounif,5) ).
+
+:- true pred color_map(A,B,C,D,E)
+   : ( var(A), var(B), var(C), var(D), var(E) )
+   => ( color(A), color(B), color(C), color(D), color(E),
+        size(ub,size,A,1),
+        size(ub,size,B,1),
+        size(ub,size,C,1),
+        size(ub,size,D,1),
+        size(ub,size,E,1) )
+   + ( cost(ub,compound0,10166),
+       cost(ub,compound1,0.3516430300933933),
+       cost(ub,giunif,0),
+       cost(ub,gounif,3905),
+       cost(ub,nargs,28910),
+       cost(ub,steps,10156),
+       cost(ub,viunif,25000),
+       cost(ub,vounif,5) ).
+
+color_map(A,B,C,D,E) :-
+    color(A),
+    color(B),
+    color(C),
+    color(D),
+    color(E),
+    legal_coloring(A,B,C,D,E).
+
+:- true pred legal_coloring(A,B,C,D,E)
+   : ( color(A), color(B), color(C), color(D), color(E) )
+   => ( color(A), color(B), color(C), color(D), color(E) ).
+
+:- true pred legal_coloring(A,B,C,D,E)
+   : ground([A,B,C,D,E])
+   => ground([A,B,C,D,E]).
+
+:- true pred legal_coloring(A,B,C,D,E)
+   : ( color(A), color(B), color(C), color(D), color(E) )
+   => ( color(A), color(B), color(C), color(D), color(E) )
+   + ( possibly_fails, covered ).
+
+:- true pred legal_coloring(A,B,C,D,E)
+   : ( color(A), color(B), color(C), color(D), color(E) )
+   => ( color(A), color(B), color(C), color(D), color(E) )
+   + ( cost(lb,compound0,1),
+       cost(lb,compound1,0.2),
+       cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,5),
+       cost(lb,steps,1),
+       cost(lb,viunif,5),
+       cost(lb,vounif,0) ).
+
+:- true pred legal_coloring(A,B,C,D,E)
+   : ( color(A), color(B), color(C), color(D), color(E) )
+   => ( color(A), color(B), color(C), color(D), color(E) )
+   + ( cost(ub,compound0,2),
+       cost(ub,compound1,0.25),
+       cost(ub,giunif,0),
+       cost(ub,gounif,0),
+       cost(ub,nargs,8),
+       cost(ub,steps,2),
+       cost(ub,viunif,8),
+       cost(ub,vounif,0) ).
+
+legal_coloring(A,B,C,D,E) :-
+    A\==B,
+    A\==C,
+    A\==D,
+    A\==E,
+    c(B,C,D),
+    C\==E.
+
+:- true pred c(X,Y,Z)
+   : ( color(X), color(Y), color(Z) )
+   => ( color(X), color(Y), color(Z) ).
+
+:- true pred c(X,Y,Z)
+   : ground([X,Y,Z])
+   => ground([X,Y,Z]).
+
+:- true pred c(X,Y,Z)
+   : ( color(X), color(Y), color(Z) )
+   => ( color(X), color(Y), color(Z) )
+   + ( possibly_fails, covered ).
+
+:- true pred c(X,Y,Z)
+   : ( color(X), color(Y), color(Z) )
+   => ( color(X), color(Y), color(Z) )
+   + ( cost(lb,compound0,1),
+       cost(lb,compound1,0.3333333333333333),
+       cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,3),
+       cost(lb,steps,1),
+       cost(lb,viunif,3),
+       cost(lb,vounif,0) ).
+
+:- true pred c(X,Y,Z)
+   : ( color(X), color(Y), color(Z) )
+   => ( color(X), color(Y), color(Z) )
+   + ( cost(ub,compound0,1),
+       cost(ub,compound1,0.3333333333333333),
+       cost(ub,giunif,0),
+       cost(ub,gounif,0),
+       cost(ub,nargs,3),
+       cost(ub,steps,1),
+       cost(ub,viunif,3),
+       cost(ub,vounif,0) ).
+
+c(X,Y,Z) :-
+    X\==Y,
+    X\==Z.
+
+:- prop color(_A)
+   + regtype.
+
+:- true pred color(_A)
+   : term(_A)
+   => color(_A).
+
+:- true pred color(_A)
+   : mshare([[_A]])
+   => ground([_A]).
+
+:- true pred color(_A)
+   : term(_A)
+   => color(_A)
+   + ( possibly_fails, not_covered ).
+
+:- true pred color(_A)
+   : term(_A)
+   => ( color(_A),
+        size(lb,size,_A,1) )
+   + ( cost(lb,compound0,0),
+       cost(lb,compound1,0),
+       cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,0),
+       cost(lb,steps,0),
+       cost(lb,viunif,0),
+       cost(lb,vounif,0) ).
+
+:- true pred color(_A)
+   : term(_A)
+   => ( color(_A),
+        size(ub,size,_A,1) )
+   + ( cost(ub,compound0,5),
+       cost(ub,compound1,1.0),
+       cost(ub,giunif,0),
+       cost(ub,gounif,5),
+       cost(ub,nargs,5),
+       cost(ub,steps,5),
+       cost(ub,viunif,0),
+       cost(ub,vounif,0) ).
+
+color(blue).
+color(green).
+color(orange).
+color(red).
+color(yellow).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

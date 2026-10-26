@@ -1,0 +1,177 @@
+:- module(_1,[reverse/2],[assertions,regtypes,resdefs,predefres(res_all),nativeprops,basicmodes]).
+
+:- load_resource_module(ciaopp_tests(resources_examples/reverse_2_rt)).
+
+:- resource res_steps.
+
+:- resource res_steps_1.
+
+:- use_module(library(numlists),[numlist/1]).
+
+:- head_cost(ub,res_steps,'reverse_2:f_res_steps').
+
+:- literal_cost(ub,res_steps,0).
+
+:- head_cost(ub,res_steps_1,'reverse_2:f_res_steps_1').
+
+:- literal_cost(ub,res_steps_1,0).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- head_cost(lb,res_steps,0).
+
+:- literal_cost(lb,res_steps,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,inf).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- head_cost(lb,res_steps_1,0).
+
+:- literal_cost(lb,res_steps_1,0).
+
+:- default_cost(ub,res_steps_1,inf).
+
+:- default_cost(lb,res_steps_1,0).
+
+:- trust_default+cost(ub,res_steps_1,inf).
+
+:- trust_default+cost(lb,res_steps_1,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry reverse(X,Y)
+   : ( var(Y), numlist(X) ).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), term(Y) )
+   => ( numlist(X), numlist(Y) ).
+
+:- true pred reverse(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), var(Y) )
+   => ( numlist(X), numlist(Y) )
+   + ( not_fails, covered ).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), var(Y) )
+   => ( numlist(X), numlist(Y),
+        size(lb,length,Y,length(X)) )
+   + ( cost(lb,giunif,0.5*length(X)**2+3.5*length(X)+1),
+       cost(lb,gounif,0.5*length(X)**2-0.5*length(X)+1),
+       cost(lb,nargs,1.5*length(X)**2+3.5*length(X)+2),
+       cost(lb,res_steps,0),
+       cost(lb,res_steps_1,0),
+       cost(lb,steps,0.5*length(X)**2+1.5*length(X)+1),
+       cost(lb,viunif,1.5*length(X)**2+1.5*length(X)),
+       cost(lb,vounif,length(X)**2+length(X)) ).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), var(Y) )
+   => ( numlist(X), numlist(Y),
+        size(ub,length,Y,length(X)) )
+   + ( cost(ub,giunif,0.5*length(X)**2+3.5*length(X)+1),
+       cost(ub,gounif,0.5*length(X)**2-0.5*length(X)+1),
+       cost(ub,nargs,1.5*length(X)**2+3.5*length(X)+2),
+       cost(ub,res_steps,0.5*length(X)**2+1.5*length(X)+1),
+       cost(ub,res_steps_1,0.5*length(X)**2+1.5*length(X)+1),
+       cost(ub,steps,0.5*length(X)**2+1.5*length(X)+1),
+       cost(ub,viunif,1.5*length(X)**2+1.5*length(X)),
+       cost(ub,vounif,length(X)**2+length(X)) ).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), var(Y) )
+   => ( numlist(X), numlist(Y),
+        size_lb(length,Y,length(X)),
+        size_ub(length,Y,length(X)) )
+   + ( steps_lb(0.5*exp(length(X),2)+1.5*length(X)+1), steps_ub(0.5*exp(length(X),2)+1.5*length(X)+1) ).
+
+reverse([],[]).
+reverse([X|T],L) :-
+    reverse(T,L1),
+    concat(L1,[X],L).
+
+:- trust comp concat(X,Y,Z)
+   + cost(ub,res_steps,length(X)+1).
+
+:- trust comp concat(X,Y,Z)
+   + cost(ub,res_steps_1,length(X)+1).
+
+:- true pred concat(X,Y,Z)
+   : ( numlist(X), arithexpression(Y), term(Z) )
+   => ( numlist(X), numlist(Y), numlist(Z) ).
+
+:- true pred concat(X,Y,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([X,Y]) )
+   => ground([X,Y,Z]).
+
+:- true pred concat(X,Y,Z)
+   : ( numlist(X), arithexpression(Y), var(Z) )
+   => ( numlist(X), numlist(Y), numlist(Z) )
+   + ( not_fails, covered ).
+
+:- true pred concat(X,Y,Z)
+   : ( numlist(X), arithexpression(Y), var(Z) )
+   => ( numlist(X), numlist(Y), numlist(Z),
+        size(lb,length,Z,length(Y)+length(X)) )
+   + ( cost(lb,giunif,length(X)+1),
+       cost(lb,gounif,length(X)),
+       cost(lb,nargs,3*length(X)+3),
+       cost(lb,res_steps,0),
+       cost(lb,res_steps_1,0),
+       cost(lb,steps,length(X)+1),
+       cost(lb,viunif,3*length(X)+1),
+       cost(lb,vounif,2*length(X)+1) ).
+
+:- true pred concat(X,Y,Z)
+   : ( numlist(X), arithexpression(Y), var(Z) )
+   => ( numlist(X), numlist(Y), numlist(Z),
+        size(ub,length,Z,length(Y)+length(X)) )
+   + ( cost(ub,giunif,length(X)+1),
+       cost(ub,gounif,length(X)),
+       cost(ub,nargs,3*length(X)+3),
+       cost(ub,res_steps,length(X)+1),
+       cost(ub,res_steps_1,length(X)+1),
+       cost(ub,steps,length(X)+1),
+       cost(ub,viunif,3*length(X)+1),
+       cost(ub,vounif,2*length(X)+1) ).
+
+:- true pred concat(X,Y,Z)
+   : ( numlist(X), arithexpression(Y), var(Z) )
+   => ( numlist(X), numlist(Y), numlist(Z),
+        size_lb(length,Z,length(Y)+length(X)),
+        size_ub(length,Z,length(Y)+length(X)) )
+   + ( steps_lb(length(X)+1), steps_ub(length(X)+1) ).
+
+concat([],Y,Y).
+concat([X|Xs],Ys,[X|Zs]) :-
+    concat(Xs,Ys,Zs).
+
+:- redefining(reverse/2).
+
+

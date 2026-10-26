@@ -1,0 +1,146 @@
+:- module(_1,[intersect/3],[assertions,nativeprops,resdefs,predefres(res_all),basicmodes,regtypes]).
+
+:- doc(author,"Edison Mera").
+
+:- resource res_steps.
+
+:- head_cost(ub,res_steps,1).
+
+:- head_cost(lb,res_steps,1).
+
+:- literal_cost(ub,res_steps,0).
+
+:- literal_cost(lb,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,0).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry intersect(_A,_B,_C)
+   : ( list(gnd,_A), list(gnd,_B), var(_C) ).
+
+:- true pred intersect(_A,_L,L3)
+   : ( list(gnd,_A), list(gnd,_L), term(L3) )
+   => ( list(gnd,_A), list(gnd,_L), list(gnd,L3) ).
+
+:- true pred intersect(_A,_L,L3)
+   : ( mshare([[L3]]),
+       var(L3), ground([_A,_L]) )
+   => ground([_A,_L,L3]).
+
+:- true pred intersect(_A,_L,L3)
+   : ( list(gnd,_A), list(gnd,_L), var(L3) )
+   => ( list(gnd,_A), list(gnd,_L), list(gnd,L3) )
+   + ( not_fails, covered ).
+
+:- true pred intersect(_A,_L,L3)
+   : ( list(gnd,_A), list(gnd,_L), var(L3) )
+   => ( list(gnd,_A), list(gnd,_L), list(gnd,L3),
+        size(lb,length,L3,0) )
+   + ( cost(lb,giunif,length(_A)+1),
+       cost(lb,gounif,1),
+       cost(lb,nargs,3*length(_A)+3),
+       cost(lb,res_steps,length(_A)+1),
+       cost(lb,steps,length(_A)+1),
+       cost(lb,viunif,3*length(_A)+1),
+       cost(lb,vounif,length(_A)) ).
+
+:- true pred intersect(_A,_L,L3)
+   : ( list(gnd,_A), list(gnd,_L), var(L3) )
+   => ( list(gnd,_A), list(gnd,_L), list(gnd,L3),
+        size(ub,length,L3,length(_A)) )
+   + ( cost(ub,giunif,length(_A)*length(_L)+2*length(_A)+1),
+       cost(ub,gounif,length(_A)+1),
+       cost(ub,nargs,2*(length(_A)*length(_L))+5*length(_A)+3),
+       cost(ub,res_steps,length(_A)*length(_L)+2*length(_A)+1),
+       cost(ub,steps,length(_A)*length(_L)+2*length(_A)+1),
+       cost(ub,viunif,3*(length(_A)*length(_L))+6*length(_A)+1),
+       cost(ub,vounif,2*length(_A)) ).
+
+:- true pred intersect(_A,_L,L3)
+   : ( list(gnd,_A), list(gnd,_L), var(L3) )
+   => ( list(gnd,_A), list(gnd,_L), list(gnd,L3),
+        size_lb(length,L3,0),
+        size_ub(length,L3,length(_A)) )
+   + ( steps_lb(length(_A)+1), steps_ub(length(_L)*length(_A)+2*length(_A)+1) ).
+
+intersect([],_L,[]).
+intersect([H|L1],L2,[H|L3]) :-
+    memberchk(H,L2),
+    !,
+    intersect(L1,L2,L3).
+intersect([_H|L1],L2,L3) :-
+    intersect(L1,L2,L3).
+
+:- true pred memberchk(X,_A)
+   : ( gnd(X), list(gnd,_A) )
+   => ( gnd(X), list(gnd,_A) ).
+
+:- true pred memberchk(X,_A)
+   : ground([X,_A])
+   => ground([X,_A]).
+
+:- true pred memberchk(X,_A)
+   : ( gnd(X), list(gnd,_A) )
+   => ( gnd(X), list(gnd,_A) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred memberchk(X,_A)
+   : ( gnd(X), list(gnd,_A) )
+   => ( gnd(X), list(gnd,_A) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,0),
+       cost(lb,res_steps,0),
+       cost(lb,steps,0),
+       cost(lb,viunif,0),
+       cost(lb,vounif,0) ).
+
+:- true pred memberchk(X,_A)
+   : ( gnd(X), list(gnd,_A) )
+   => ( gnd(X), list(gnd,_A) )
+   + ( cost(ub,giunif,length(_A)+1),
+       cost(ub,gounif,0),
+       cost(ub,nargs,2*length(_A)+2),
+       cost(ub,res_steps,length(_A)+1),
+       cost(ub,steps,length(_A)+1),
+       cost(ub,viunif,3*length(_A)+3),
+       cost(ub,vounif,0) ).
+
+:- true pred memberchk(X,_A)
+   : ( gnd(X), list(gnd,_A) )
+   => ( gnd(X), list(gnd,_A) )
+   + ( steps_lb(0), steps_ub(length(_A)+1) ).
+
+memberchk(X,[X|_1]) :- !.
+memberchk(X,[_1|L]) :-
+    memberchk(X,L).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

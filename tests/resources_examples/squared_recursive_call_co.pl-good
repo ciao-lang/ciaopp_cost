@@ -1,0 +1,48 @@
+:- module(_1,[q/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry q(L,M)
+   : ( list(num,L), var(M) ).
+
+:- true pred q(L,M)
+   : ( list(num,L), term(M) )
+   => ( (numlists:numlist(L)), num(M) ).
+
+:- true pred q(L,M)
+   : ( mshare([[M]]),
+       var(M), ground([L]) )
+   => ground([L,M]).
+
+:- true pred q(L,M)
+   : ( list(num,L), var(M) )
+   => ( (numlists:numlist(L)), num(M) )
+   + ( not_fails, covered ).
+
+:- true pred q(L,M)
+   : ( list(num,L), var(M) )
+   => ( (numlists:numlist(L)), num(M),
+        size(lb,int,M,0) )
+   + cost(lb,steps,2.0*2**length(L)-1.0).
+
+:- true pred q(L,M)
+   : ( list(num,L), var(M) )
+   => ( (numlists:numlist(L)), num(M),
+        size(ub,int,M,inf) )
+   + cost(ub,steps,2.0*2**length(L)-1.0).
+
+:- true pred q(L,M)
+   : ( list(num,L), var(M) )
+   => ( (numlists:numlist(L)), num(M),
+        size_lb(int,M,0),
+        size_ub(int,M,inf) )
+   + ( steps_lb(2.0*exp(2,length(L))-1.0), steps_ub(2.0*exp(2,length(L))-1.0) ).
+
+q([],2).
+q([_1|T],M) :-
+    q(T,A),
+    q(T,B),
+    M is A*B.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

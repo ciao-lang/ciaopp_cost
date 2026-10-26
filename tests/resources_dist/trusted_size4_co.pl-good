@@ -1,0 +1,328 @@
+:- module(_V1,[m3/2,m4/2,m5/2],[assertions,nativeprops,resdefs,predefres(res_steps),basicmodes,regtypes]).
+
+:- impl_defined([e3/2,e4/2,e5/2]).
+
+:- entry m3(A,R)
+   : ( list(int,A), var(R) ).
+
+:- true pred m3(A,R)
+   : ( list(int,A), term(R) )
+   => ( list(int,A), num(R) ).
+
+:- true pred m3(A,R)
+   : ( mshare([[R]]),
+       var(R), ground([A]) )
+   => ground([A,R]).
+
+:- true pred m3(A,R)
+   : ( mshare([[R]]),
+       var(R), ground([A]), list(int,A), term(R) )
+   => ( ground([A,R]), list(int,A), num(R) )
+   + ( version_id(29), [not_fails,covered] ).
+
+:- true pred m3(A,R)
+   : ( mshare([[R]]),
+       var(R), ground([A]), list(int,A), term(R) )
+   => ( ground([A,R]), list(int,A), num(R) )
+   + ( version_id(41), [is_det,mut_exclusive] ).
+
+:- true pred m3(A,R)
+   : ( list(int,A), var(R) )
+   => ( list(int,A), num(R),
+        size(lb,int,R,length(A)) )
+   + cost(lb,steps,length(A)+3).
+
+:- true pred m3(A,R)
+   : ( list(int,A), var(R) )
+   => ( list(int,A), num(R),
+        size(ub,int,R,length(A)) )
+   + cost(ub,steps,length(A)+3).
+
+m3(A,R) :-
+    e3(A,B),
+    len(B,R).
+
+:- entry m4(A,R)
+   : ( list(int,A), var(R) ).
+
+:- true pred m4(A,R)
+   : ( list(int,A), term(R) )
+   => ( list(int,A), num(R) ).
+
+:- true pred m4(A,R)
+   : ( mshare([[R]]),
+       var(R), ground([A]) )
+   => ground([A,R]).
+
+:- true pred m4(A,R)
+   : ( mshare([[R]]),
+       var(R), ground([A]), list(int,A), term(R) )
+   => ( ground([A,R]), list(int,A), num(R) )
+   + ( version_id(33), [not_fails,covered] ).
+
+:- true pred m4(A,R)
+   : ( mshare([[R]]),
+       var(R), ground([A]), list(int,A), term(R) )
+   => ( ground([A,R]), list(int,A), num(R) )
+   + ( version_id(45), [is_det,mut_exclusive] ).
+
+:- true pred m4(A,R)
+   : ( list(int,A), var(R) )
+   => ( list(int,A), num(R),
+        size(lb,int,R,length(A)) )
+   + cost(lb,steps,length(A)+3).
+
+:- true pred m4(A,R)
+   : ( list(int,A), var(R) )
+   => ( list(int,A), num(R),
+        size(ub,int,R,length(A)) )
+   + cost(ub,steps,length(A)+3).
+
+m4(A,R) :-
+    e4(A,B),
+    len(B,R).
+
+:- entry m5(A,R)
+   : ( list(int,A), var(R) ).
+
+:- true pred m5(A,R)
+   : ( list(int,A), term(R) )
+   => ( list(int,A), num(R) ).
+
+:- true pred m5(A,R)
+   : ( mshare([[R]]),
+       var(R), ground([A]) )
+   => ground([A,R]).
+
+:- true pred m5(A,R)
+   : ( mshare([[R]]),
+       var(R), ground([A]), list(int,A), term(R) )
+   => ( ground([A,R]), list(int,A), num(R) )
+   + ( version_id(35), [not_fails,covered] ).
+
+:- true pred m5(A,R)
+   : ( mshare([[R]]),
+       var(R), ground([A]), list(int,A), term(R) )
+   => ( ground([A,R]), list(int,A), num(R) )
+   + ( version_id(47), [is_det,mut_exclusive] ).
+
+:- true pred m5(A,R)
+   : ( list(int,A), var(R) )
+   => ( list(int,A), num(R),
+        size(lb,int,R,0) )
+   + cost(lb,steps,3).
+
+:- true pred m5(A,R)
+   : ( list(int,A), var(R) )
+   => ( list(int,A), num(R),
+        size(ub,int,R,inf) )
+   + cost(ub,steps,inf).
+
+m5(A,R) :-
+    e5(A,B),
+    len(B,R).
+
+:- true pred len(_A,N)
+   : ( list(int,_A), term(N) )
+   => ( (numlists:intlist(_A)), num(N) ).
+
+:- true pred len(_A,N)
+   : ( mshare([[N]]),
+       var(N), ground([_A]) )
+   => ground([_A,N]).
+
+:- true pred len(_A,N)
+   : ( mshare([[N]]),
+       var(N), ground([_A]), list(int,_A), term(N) )
+   => ( ground([_A,N]), (numlists:intlist(_A)), num(N) )
+   + ( version_id(31), [not_fails,covered] ).
+
+:- true pred len(_A,N)
+   : ( mshare([[N]]),
+       var(N), ground([_A]), list(int,_A), term(N) )
+   => ( ground([_A,N]), (numlists:intlist(_A)), num(N) )
+   + ( version_id(32), [not_fails,covered] ).
+
+:- true pred len(_A,N)
+   : ( mshare([[N]]),
+       var(N), ground([_A]), list(int,_A), term(N) )
+   => ( ground([_A,N]), (numlists:intlist(_A)), num(N) )
+   + ( version_id(43), [is_det,mut_exclusive] ).
+
+:- true pred len(_A,N)
+   : ( mshare([[N]]),
+       var(N), ground([_A]), list(int,_A), term(N) )
+   => ( ground([_A,N]), (numlists:intlist(_A)), num(N) )
+   + ( version_id(44), [is_det,mut_exclusive] ).
+
+:- true pred len(_A,N)
+   : ( list(int,_A), var(N) )
+   => ( (numlists:intlist(_A)), num(N),
+        size(lb,int,N,length(_A)) )
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred len(_A,N)
+   : ( list(int,_A), var(N) )
+   => ( (numlists:intlist(_A)), num(N),
+        size(ub,int,N,length(_A)) )
+   + cost(ub,steps,length(_A)+1).
+
+len([],0).
+len([_V1|L],N) :-
+    len(L,N0),
+    N is N0+1.
+
+%% %% :- trust pred e3(A,B)
+%% %%    : ( list(int,A), var(B) )
+%% %%    => ( list(int,B),
+%% %%         size(ub,B,length(A)),
+%% %%         size(lb,B,length(A)) )
+%% %%    + ( not_fails, is_det,
+%% %%        cost(ub,steps,1),
+%% %%        cost(lb,steps,1) ).
+
+:- check calls e3(A,B)
+   : ( list(int,A), var(B) ).
+
+:- trust success e3(A,B)
+   : ( list(int,A), var(B) )
+   => ( list(int,B),
+        size(ub,B,length(A)),
+        size(lb,B,length(A)) ).
+
+:- trust comp e3(A,B)
+   : ( list(int,A), var(B) )
+   + ( not_fails, is_det,
+       cost(ub,steps,1),
+       cost(lb,steps,1) ).
+
+:- true pred e3(A,B)
+   : ( list(int,A), term(B) )
+   => ( list(int,A), list(int,B) ).
+
+:- true pred e3(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]) )
+   => ground([A,B]).
+
+:- true pred e3(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]), list(int,A), term(B) )
+   => ( ground([A,B]), list(int,A), list(int,B) )
+   + ( version_id(30), [not_fails,possibly_not_covered] ).
+
+:- true pred e3(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]), list(int,A), term(B) )
+   => ( ground([A,B]), list(int,A), list(int,B) )
+   + ( version_id(42), [is_det,possibly_not_mut_exclusive] ).
+
+
+%% %% :- trust pred e4(A,B)
+%% %%    : ( list(int,A), var(B) )
+%% %%    => ( list(int,B),
+%% %%         size(ub,length,B,length(A)),
+%% %%         size(lb,length,B,length(A)) )
+%% %%    + ( not_fails, is_det,
+%% %%        cost(ub,steps,1),
+%% %%        cost(lb,steps,1) ).
+
+:- check calls e4(A,B)
+   : ( list(int,A), var(B) ).
+
+:- trust success e4(A,B)
+   : ( list(int,A), var(B) )
+   => ( list(int,B),
+        size(ub,length,B,length(A)),
+        size(lb,length,B,length(A)) ).
+
+:- trust comp e4(A,B)
+   : ( list(int,A), var(B) )
+   + ( not_fails, is_det,
+       cost(ub,steps,1),
+       cost(lb,steps,1) ).
+
+:- true pred e4(A,B)
+   : ( list(int,A), term(B) )
+   => ( list(int,A), list(int,B) ).
+
+:- true pred e4(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]) )
+   => ground([A,B]).
+
+:- true pred e4(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]), list(int,A), term(B) )
+   => ( ground([A,B]), list(int,A), list(int,B) )
+   + ( version_id(34), [not_fails,possibly_not_covered] ).
+
+:- true pred e4(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]), list(int,A), term(B) )
+   => ( ground([A,B]), list(int,A), list(int,B) )
+   + ( version_id(46), [is_det,possibly_not_mut_exclusive] ).
+
+
+%% %% :- trust pred e5(A,B)
+%% %%    : ( list(int,A), var(B) )
+%% %%    => ( list(int,B),
+%% %%         size(ub,size,B,length(A)),
+%% %%         size(lb,size,B,length(A)) )
+%% %%    + ( not_fails, is_det,
+%% %%        cost(ub,steps,1),
+%% %%        cost(lb,steps,1) ).
+
+:- check calls e5(A,B)
+   : ( list(int,A), var(B) ).
+
+:- trust success e5(A,B)
+   : ( list(int,A), var(B) )
+   => ( list(int,B),
+        size(ub,size,B,length(A)),
+        size(lb,size,B,length(A)) ).
+
+:- trust comp e5(A,B)
+   : ( list(int,A), var(B) )
+   + ( not_fails, is_det,
+       cost(ub,steps,1),
+       cost(lb,steps,1) ).
+
+:- true pred e5(A,B)
+   : ( list(int,A), term(B) )
+   => ( list(int,A), list(int,B) ).
+
+:- true pred e5(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]) )
+   => ground([A,B]).
+
+:- true pred e5(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]), list(int,A), term(B) )
+   => ( ground([A,B]), list(int,A), list(int,B) )
+   + ( version_id(36), [not_fails,possibly_not_covered] ).
+
+:- true pred e5(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]), list(int,A), term(B) )
+   => ( ground([A,B]), list(int,A), list(int,B) )
+   + ( version_id(48), [is_det,possibly_not_mut_exclusive] ).
+
+
+
+:- regtype rt13/1.
+rt13([]).
+rt13([A|B]) :-
+    int(A),
+    numlists:intlist(B).
+
+:- regtype rt18/1.
+rt18([]).
+rt18([A|B]) :-
+    int(A),
+    numlists:intlist(B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

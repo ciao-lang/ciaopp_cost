@@ -1,0 +1,136 @@
+:- module(_V1,[t/1,len/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- impl_defined(w/1).
+
+:- entry t(X)
+   : ( int(X), ground(X) ).
+
+:- true pred t(X)
+   : int(X)
+   => int(X).
+
+:- true pred t(X)
+   : ground([X])
+   => ground([X]).
+
+:- true pred t(X)
+   : ( ground([X]), int(X) )
+   => ( ground([X]), int(X) )
+   + ( version_id(22), [not_fails,covered] ).
+
+:- true pred t(X)
+   : ( ground([X]), int(X) )
+   => ( ground([X]), int(X) )
+   + ( version_id(30), [is_det,mut_exclusive] ).
+
+:- true pred t(X)
+   : int(X)
+   => int(X)
+   + cost(lb,steps,0).
+
+:- true pred t(X)
+   : int(X)
+   => int(X)
+   + cost(ub,steps,inf).
+
+t(X) :-
+    N is X mod 7,
+    w(N).
+
+:- entry len(L,N)
+   : ( list(L), ground(L), var(N) ).
+
+:- true pred len(L,N)
+   : ( list(L), term(N) )
+   => ( list(L), num(N) ).
+
+:- true pred len(L,N)
+   : ( mshare([[N]]),
+       var(N), ground([L]) )
+   => ground([L,N]).
+
+:- true pred len(L,N)
+   : ( mshare([[N]]),
+       var(N), ground([L]), list(L), term(N) )
+   => ( ground([L,N]), list(L), num(N) )
+   + ( version_id(24), [not_fails,covered] ).
+
+:- true pred len(L,N)
+   : ( mshare([[N]]),
+       var(N), ground([L]), list(L), term(N) )
+   => ( ground([L,N]), list(L), num(N) )
+   + ( version_id(25), [not_fails,covered] ).
+
+:- true pred len(L,N)
+   : ( mshare([[N]]),
+       var(N), ground([L]), list(L), term(N) )
+   => ( ground([L,N]), list(L), num(N) )
+   + ( version_id(32), [is_det,mut_exclusive] ).
+
+:- true pred len(L,N)
+   : ( mshare([[N]]),
+       var(N), ground([L]), list(L), term(N) )
+   => ( ground([L,N]), list(L), num(N) )
+   + ( version_id(33), [is_det,mut_exclusive] ).
+
+:- true pred len(L,N)
+   : ( list(L), var(N) )
+   => ( list(L), num(N),
+        size(lb,int,N,length(L)) )
+   + cost(lb,steps,length(L)+1).
+
+:- true pred len(L,N)
+   : ( list(L), var(N) )
+   => ( list(L), num(N),
+        size(ub,int,N,length(L)) )
+   + cost(ub,steps,length(L)+1).
+
+len([],0).
+len([_V1|T],N) :-
+    len(T,N0),
+    N is N0+1.
+
+%% %% :- trust pred w(N)
+%% %%    : num(N)
+%% %%    + ( not_fails, is_det,
+%% %%        cost(ub,steps,int(N)+1),
+%% %%        cost(lb,steps,int(N)+1) ).
+
+:- check calls w(N)
+   : num(N).
+
+:- trust comp w(N)
+   : num(N)
+   + ( not_fails, is_det,
+       cost(ub,steps,int(N)+1),
+       cost(lb,steps,int(N)+1) ).
+
+:- true pred w(N)
+   : num(N)
+   => num(N).
+
+:- true pred w(N)
+   : ground([N])
+   => ground([N]).
+
+:- true pred w(N)
+   : ( ground([N]), num(N) )
+   => ( ground([N]), num(N) )
+   + ( version_id(23), [not_fails,possibly_not_covered] ).
+
+:- true pred w(N)
+   : ( ground([N]), num(N) )
+   => ( ground([N]), num(N) )
+   + ( version_id(31), [is_det,possibly_not_mut_exclusive] ).
+
+
+
+:- regtype rt15/1.
+rt15([]).
+rt15([A|B]) :-
+    term(A),
+    list(B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

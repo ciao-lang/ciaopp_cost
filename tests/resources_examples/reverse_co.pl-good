@@ -1,0 +1,94 @@
+:- module(_1,[reverse/2],[assertions,regtypes,resdefs,predefres(res_steps),nativeprops,basicmodes]).
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"This tests reverse2/3, which have a cumulative
+    parameter.  To allow the analysis can work, we ignore it in
+    the size analysis by the usage of the void keywork in the
+    @pred{size_metric/2} property.").
+
+:- use_module(library(numlists),[numlist/1]).
+
+:- entry reverse(X,Y)
+   : ( var(Y), numlist(X) ).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), term(Y) )
+   => ( numlist(X), numlist(Y) ).
+
+:- true pred reverse(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), var(Y) )
+   => ( numlist(X), numlist(Y) )
+   + ( not_fails, covered ).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), var(Y) )
+   => ( numlist(X), numlist(Y),
+        size(lb,length,Y,0) )
+   + cost(lb,steps,length(X)+2).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), var(Y) )
+   => ( numlist(X), numlist(Y),
+        size(ub,length,Y,inf) )
+   + cost(ub,steps,length(X)+2).
+
+:- true pred reverse(X,Y)
+   : ( numlist(X), var(Y) )
+   => ( numlist(X), numlist(Y),
+        size_lb(length,Y,0),
+        size_ub(length,Y,inf) )
+   + ( steps_lb(length(X)+2), steps_ub(length(X)+2) ).
+
+reverse(X,Y) :-
+    reverse2(X,[],Y).
+
+:- trust comp reverse2(A,B,C)
+   + size_metric(B,void).
+
+:- true pred reverse2(A,B,C)
+   : ( numlist(A), numlist(B), term(C) )
+   => ( numlist(A), numlist(B), numlist(C) ).
+
+:- true pred reverse2(A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([A,B]) )
+   => ground([A,B,C]).
+
+:- true pred reverse2(A,B,C)
+   : ( numlist(A), numlist(B), var(C) )
+   => ( numlist(A), numlist(B), numlist(C) )
+   + ( not_fails, covered ).
+
+:- true pred reverse2(A,B,C)
+   : ( numlist(A), numlist(B), var(C) )
+   => ( numlist(A), numlist(B), numlist(C),
+        size(lb,length,C,0) )
+   + cost(lb,steps,length(A)+1).
+
+:- true pred reverse2(A,B,C)
+   : ( numlist(A), numlist(B), var(C) )
+   => ( numlist(A), numlist(B), numlist(C),
+        size(ub,length,C,inf) )
+   + cost(ub,steps,length(A)+1).
+
+:- true pred reverse2(A,B,C)
+   : ( numlist(A), numlist(B), var(C) )
+   => ( numlist(A), numlist(B), numlist(C),
+        size_lb(length,C,0),
+        size_ub(length,C,inf) )
+   + ( steps_lb(length(A)+1), steps_ub(length(A)+1) ).
+
+reverse2([],Y,Y).
+reverse2([X|L],Y0,Y) :-
+    reverse2(L,[X|Y0],Y).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

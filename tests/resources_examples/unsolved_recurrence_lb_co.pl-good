@@ -1,0 +1,85 @@
+:- module(_1,[c/2,r/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry c(A,B)
+   : ( list(A), ground(A), list(B), ground(B) ).
+
+:- true pred c(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) ).
+
+:- true pred c(A,B)
+   : ground([A,B])
+   => ground([A,B]).
+
+:- true pred c(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + ( not_fails, covered ).
+
+:- true pred c(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(lb,steps,0).
+
+:- true pred c(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + cost(ub,steps,inf).
+
+:- true pred c(A,B)
+   : ( list(A), list(B) )
+   => ( list(A), list(B) )
+   + ( steps_lb(0), steps_ub(inf) ).
+
+c([],_1).
+c([_1|T],L) :-
+    c(L,T).
+
+:- entry r(N,Z)
+   : ( nnegint(N), var(Z) ).
+
+:- true pred r(N,Z)
+   : ( num(N), term(Z) )
+   => ( num(N), nnegint(Z) ).
+
+:- true pred r(N,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([N]) )
+   => ground([N,Z]).
+
+:- true pred r(N,Z)
+   : ( num(N), var(Z) )
+   => ( num(N), nnegint(Z) )
+   + ( possibly_fails, covered ).
+
+:- true pred r(N,Z)
+   : ( num(N), var(Z) )
+   => ( num(N), nnegint(Z),
+        size(lb,int,Z,0) )
+   + cost(lb,steps,1).
+
+:- true pred r(N,Z)
+   : ( num(N), var(Z) )
+   => ( num(N), nnegint(Z),
+        size(ub,int,Z,inf) )
+   + cost(ub,steps,inf).
+
+:- true pred r(N,Z)
+   : ( num(N), var(Z) )
+   => ( num(N), nnegint(Z),
+        size_lb(int,Z,0),
+        size_ub(int,Z,inf) )
+   + ( steps_lb(1), steps_ub(inf) ).
+
+r(0,0).
+r(1,Z) :-
+    r(0,Z).
+r(N,Z) :-
+    N>1,
+    N1 is N-1,
+    r(N1,Z).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

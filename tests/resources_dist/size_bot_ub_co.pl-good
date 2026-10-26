@@ -1,0 +1,156 @@
+:- module(_V1,[p/2,upd/3],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry p(_A,_B)
+   : ( list(num,_A), var(_B) ).
+
+:- true pred p(L,S)
+   : ( list(num,L), term(S) )
+   => ( (numlists:numlist(L)), (numlists:numlist(S)) ).
+
+:- true pred p(L,S)
+   : ( mshare([[S]]),
+       var(S), ground([L]) )
+   => ground([L,S]).
+
+:- true pred p(L,S)
+   : ( mshare([[S]]),
+       var(S), ground([L]), list(num,L), term(S) )
+   => ( ground([L,S]), (numlists:numlist(L)), (numlists:numlist(S)) )
+   + ( version_id(21), [not_fails,covered] ).
+
+:- true pred p(L,S)
+   : ( mshare([[S]]),
+       var(S), ground([L]), list(num,L), term(S) )
+   => ( ground([L,S]), (numlists:numlist(L)), (numlists:numlist(S)) )
+   + ( version_id(19), [not_fails,covered] ).
+
+:- true pred p(L,S)
+   : ( mshare([[S]]),
+       var(S), ground([L]), list(num,L), term(S) )
+   => ( ground([L,S]), (numlists:numlist(L)), (numlists:numlist(S)) )
+   + ( version_id(29), [possibly_nondet,possibly_not_mut_exclusive] ).
+
+:- true pred p(L,S)
+   : ( mshare([[S]]),
+       var(S), ground([L]), list(num,L), term(S) )
+   => ( ground([L,S]), (numlists:numlist(L)), (numlists:numlist(S)) )
+   + ( version_id(27), [possibly_nondet,mut_exclusive] ).
+
+:- true pred p(L,S)
+   : ( list(num,L), var(S) )
+   => ( (numlists:numlist(L)), (numlists:numlist(S)),
+        size(lb,length,S,0) )
+   + cost(lb,steps,2).
+
+:- true pred p(L,S)
+   : ( list(num,L), var(S) )
+   => ( (numlists:numlist(L)), (numlists:numlist(S)),
+        size(ub,length,S,inf) )
+   + cost(ub,steps,2*length(L)+2).
+
+p(L,S) :-
+    q(L,S).
+
+:- true pred q(_A,_B)
+   : ( list(num,_A), term(_B) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_B)) ).
+
+:- true pred q(_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A]) )
+   => ground([_A,_B]).
+
+:- true pred q(_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A]), list(num,_A), term(_B) )
+   => ( ground([_A,_B]), (numlists:numlist(_A)), (numlists:numlist(_B)) )
+   + ( version_id(20), [not_fails,covered] ).
+
+:- true pred q(_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A]), list(num,_A), term(_B) )
+   => ( ground([_A,_B]), (numlists:numlist(_A)), (numlists:numlist(_B)) )
+   + ( version_id(28), [possibly_nondet,mut_exclusive] ).
+
+:- true pred q(_A,_B)
+   : ( list(num,_A), var(_B) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_B)),
+        size(lb,length,_B,0) )
+   + cost(lb,steps,1).
+
+:- true pred q(_A,_B)
+   : ( list(num,_A), var(_B) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_B)),
+        size(ub,length,_B,inf) )
+   + cost(ub,steps,2*length(_A)+1).
+
+q([],[]).
+q([X|Xs],[X|Zs]) :-
+    p(Xs,Zs).
+
+:- entry upd(S1,A,S2)
+   : ( gnd(S1), num(A), var(S2) ).
+
+:- true pred upd(S1,A,S2)
+   : ( gnd(S1), num(A), term(S2) )
+   => ( gndstr(S1), num(A), gndstr(S2) ).
+
+:- true pred upd(S1,A,S2)
+   : ( mshare([[S2]]),
+       var(S2), ground([S1,A]) )
+   => ground([S1,A,S2]).
+
+:- true pred upd(S1,A,S2)
+   : ( mshare([[S2]]),
+       var(S2), ground([S1,A]), gnd(S1), num(A), term(S2) )
+   => ( ground([S1,A,S2]), gndstr(S1), num(A), gndstr(S2) )
+   + ( version_id(22), [possibly_fails,possibly_not_covered] ).
+
+:- true pred upd(S1,A,S2)
+   : ( mshare([[S2]]),
+       var(S2), ground([S1,A]), gnd(S1), num(A), term(S2) )
+   => ( ground([S1,A,S2]), gndstr(S1), num(A), gndstr(S2) )
+   + ( version_id(30), [is_det,mut_exclusive] ).
+
+:- true pred upd(S1,A,S2)
+   : ( gnd(S1), num(A), var(S2) )
+   => ( gndstr(S1), num(A), gndstr(S2),
+        size(lb,size,S2,arg(size(S1),1)+1) )
+   + cost(lb,steps,0).
+
+:- true pred upd(S1,A,S2)
+   : ( gnd(S1), num(A), var(S2) )
+   => ( gndstr(S1), num(A), gndstr(S2),
+        size(ub,size,S2,inf) )
+   + cost(ub,steps,1).
+
+upd(st(B,_V1),A,st(B,A)).
+
+
+:- regtype rt38/1.
+rt38([]).
+rt38([A|B]) :-
+    num(A),
+    numlists:numlist(B).
+
+:- regtype rt40/1.
+rt40([]).
+rt40([A|B]) :-
+    num(A),
+    numlists:numlist(B).
+
+:- regtype rt30/1.
+rt30([]).
+rt30([A|B]) :-
+    num(A),
+    numlists:numlist(B).
+
+:- regtype rt32/1.
+rt32([]).
+rt32([A|B]) :-
+    num(A),
+    numlists:numlist(B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

@@ -1,0 +1,216 @@
+:- module(_V1,[p/2,q/2,r/2,s/3],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- trust comp p(T,N)
+   + size_metric(T,depth).
+
+:- entry p(T,N)
+   : ( gnd(T), var(N) ).
+
+:- true pred p(T,N)
+   : ( gnd(T), term(N) )
+   => ( gndstr(T), num(N) ).
+
+:- true pred p(T,N)
+   : ( mshare([[N]]),
+       var(N), ground([T]) )
+   => ground([T,N]).
+
+:- true pred p(T,N)
+   : ( mshare([[N]]),
+       var(N), ground([T]), gnd(T), term(N) )
+   => ( ground([T,N]), gndstr(T), num(N) )
+   + ( version_id(25), [possibly_fails,possibly_not_covered] ).
+
+:- true pred p(T,N)
+   : ( mshare([[N]]),
+       var(N), ground([T]), gnd(T), term(N) )
+   => ( ground([T,N]), gndstr(T), num(N) )
+   + ( version_id(34), [is_det,mut_exclusive] ).
+
+:- true pred p(T,N)
+   : ( gnd(T), var(N) )
+   => ( gndstr(T), num(N),
+        size(lb,int,N,depth(T)-1) )
+   + cost(lb,steps,0).
+
+:- true pred p(T,N)
+   : ( gnd(T), var(N) )
+   => ( gndstr(T), num(N),
+        size(ub,int,N,depth(T)-1) )
+   + cost(ub,steps,depth(T)+1).
+
+p(f(X,a),N) :-
+    d(X,N).
+
+:- trust comp d(T,N)
+   + size_metric(T,depth).
+
+:- true pred d(T,N)
+   : ( gnd(T), term(N) )
+   => ( gnd(T), num(N) ).
+
+:- true pred d(T,N)
+   : ( mshare([[N]]),
+       var(N), ground([T]) )
+   => ground([T,N]).
+
+:- true pred d(T,N)
+   : ( mshare([[N]]),
+       var(N), ground([T]), gnd(T), term(N) )
+   => ( ground([T,N]), gnd(T), num(N) )
+   + ( version_id(26), [possibly_fails,possibly_not_covered] ).
+
+:- true pred d(T,N)
+   : ( mshare([[N]]),
+       var(N), ground([T]), gnd(T), term(N) )
+   => ( ground([T,N]), gnd(T), num(N) )
+   + ( version_id(35), [is_det,mut_exclusive] ).
+
+:- true pred d(T,N)
+   : ( gnd(T), var(N) )
+   => ( gnd(T), num(N),
+        size(lb,int,N,depth(T)) )
+   + cost(lb,steps,0).
+
+:- true pred d(T,N)
+   : ( gnd(T), var(N) )
+   => ( gnd(T), num(N),
+        size(ub,int,N,depth(T)) )
+   + cost(ub,steps,depth(T)+1).
+
+d(b,0).
+d(f(X),N) :-
+    d(X,N1),
+    N is N1+1.
+
+:- trust comp q(X,T)
+   + ( size_metric(X,depth), size_metric(T,depth) ).
+
+:- entry q(X,T)
+   : ( gnd(X), var(T) ).
+
+:- true pred q(X,T)
+   : ( gnd(X), term(T) )
+   => ( gnd(X), gndstr(T) ).
+
+:- true pred q(X,T)
+   : ( mshare([[T]]),
+       var(T), ground([X]) )
+   => ground([X,T]).
+
+:- true pred q(X,T)
+   : ( mshare([[T]]),
+       var(T), ground([X]), gnd(X), term(T) )
+   => ( ground([X,T]), gnd(X), gndstr(T) )
+   + ( version_id(27), [not_fails,covered] ).
+
+:- true pred q(X,T)
+   : ( mshare([[T]]),
+       var(T), ground([X]), gnd(X), term(T) )
+   => ( ground([X,T]), gnd(X), gndstr(T) )
+   + ( version_id(36), [is_det,mut_exclusive] ).
+
+:- true pred q(X,T)
+   : ( gnd(X), var(T) )
+   => ( gnd(X), gndstr(T),
+        size(lb,depth,T,depth(X)+1) )
+   + cost(lb,steps,1).
+
+:- true pred q(X,T)
+   : ( gnd(X), var(T) )
+   => ( gnd(X), gndstr(T),
+        size(ub,depth,T,depth(X)+1) )
+   + cost(ub,steps,1).
+
+q(X,f(X,a)).
+
+:- trust comp r(X,T)
+   + ( size_metric(X,depth), size_metric(T,depth) ).
+
+:- entry r(X,T)
+   : ( gnd(X), var(T) ).
+
+:- true pred r(X,T)
+   : ( gnd(X), term(T) )
+   => ( gnd(X), gndstr(T) ).
+
+:- true pred r(X,T)
+   : ( mshare([[T]]),
+       var(T), ground([X]) )
+   => ground([X,T]).
+
+:- true pred r(X,T)
+   : ( mshare([[T]]),
+       var(T), ground([X]), gnd(X), term(T) )
+   => ( ground([X,T]), gnd(X), gndstr(T) )
+   + ( version_id(28), [not_fails,covered] ).
+
+:- true pred r(X,T)
+   : ( mshare([[T]]),
+       var(T), ground([X]), gnd(X), term(T) )
+   => ( ground([X,T]), gnd(X), gndstr(T) )
+   + ( version_id(37), [is_det,mut_exclusive] ).
+
+:- true pred r(X,T)
+   : ( gnd(X), var(T) )
+   => ( gnd(X), gndstr(T),
+        size(lb,depth,T,depth(X)+1) )
+   + cost(lb,steps,1).
+
+:- true pred r(X,T)
+   : ( gnd(X), var(T) )
+   => ( gnd(X), gndstr(T),
+        size(ub,depth,T,depth(X)+1) )
+   + cost(ub,steps,1).
+
+r(X,f(X)).
+
+:- trust comp s(X,Y,T)
+   + ( size_metric(X,depth), size_metric(Y,depth), size_metric(T,depth) ).
+
+:- entry s(X,Y,T)
+   : ( gnd(X), gnd(Y), var(T) ).
+
+:- true pred s(X,Y,T)
+   : ( gnd(X), gnd(Y), term(T) )
+   => ( gnd(X), gnd(Y), gndstr(T) ).
+
+:- true pred s(X,Y,T)
+   : ( mshare([[T]]),
+       var(T), ground([X,Y]) )
+   => ground([X,Y,T]).
+
+:- true pred s(X,Y,T)
+   : ( mshare([[T]]),
+       var(T), ground([X,Y]), gnd(X), gnd(Y), term(T) )
+   => ( ground([X,Y,T]), gnd(X), gnd(Y), gndstr(T) )
+   + ( version_id(29), [not_fails,covered] ).
+
+:- true pred s(X,Y,T)
+   : ( mshare([[T]]),
+       var(T), ground([X,Y]), gnd(X), gnd(Y), term(T) )
+   => ( ground([X,Y,T]), gnd(X), gnd(Y), gndstr(T) )
+   + ( version_id(38), [is_det,mut_exclusive] ).
+
+:- true pred s(X,Y,T)
+   : ( gnd(X), gnd(Y), var(T) )
+   => ( gnd(X), gnd(Y), gndstr(T),
+        size(lb,depth,T,depth(Y)+2) )
+   + cost(lb,steps,1).
+
+:- true pred s(X,Y,T)
+   : ( gnd(X), gnd(Y), var(T) )
+   => ( gnd(X), gnd(Y), gndstr(T),
+        size(ub,depth,T,depth(Y)+depth(X)+3) )
+   + cost(ub,steps,1).
+
+s(X,Y,g(h(X),h(Y),c)).
+
+
+:- regtype rt15/1.
+rt15(A) :-
+    gnd(A).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

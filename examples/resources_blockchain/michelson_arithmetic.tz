@@ -1,0 +1,11 @@
+parameter int ;
+storage int ;
+code { UNPAIR ;
+       DUP ;
+       MUL ;
+       DIP { PUSH int 2 ; MUL } ;
+       ADD ;
+       PUSH int 1 ;
+       ADD ;
+       NIL operation ;
+       PAIR }

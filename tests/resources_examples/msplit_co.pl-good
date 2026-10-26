@@ -1,0 +1,53 @@
+:- module(_1,[msplit/3],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- use_module(library(numlists),[numlist/1]).
+
+:- entry msplit(_A,_B,_C)
+   : ( numlist(_A), var(_B), var(_C) ).
+
+:- true pred msplit(_A,_B,_C)
+   : ( numlist(_A), term(_B), term(_C) )
+   => ( numlist(_A), numlist(_B), numlist(_C) ).
+
+:- true pred msplit(_A,_B,_C)
+   : ( mshare([[_B],[_B,_C],[_C]]),
+       ground([_A]) )
+   => ground([_A,_B,_C]).
+
+:- true pred msplit(_A,_B,_C)
+   : ( numlist(_A), term(_B), term(_C) )
+   => ( numlist(_A), numlist(_B), numlist(_C) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred msplit(_A,_B,_C)
+   : ( numlist(_A), term(_B), term(_C) )
+   => ( numlist(_A), numlist(_B), numlist(_C),
+        size(lb,length,_B,- (0.25* -1.0**length(_A))+0.5*length(_A)+0.25),
+        size(lb,length,_C,0.25* -1.0**length(_A)+0.5*length(_A)-0.25) )
+   + cost(lb,steps,0).
+
+:- true pred msplit(_A,_B,_C)
+   : ( numlist(_A), term(_B), term(_C) )
+   => ( numlist(_A), numlist(_B), numlist(_C),
+        size(ub,length,_B,- (0.25* -1.0**length(_A))+0.5*length(_A)+0.25),
+        size(ub,length,_C,0.25* -1.0**length(_A)+0.5*length(_A)-0.25) )
+   + cost(ub,steps,0.25* -1.0**length(_A)+0.5*length(_A)+0.75).
+
+:- true pred msplit(_A,_B,_C)
+   : ( numlist(_A), term(_B), term(_C) )
+   => ( numlist(_A), numlist(_B), numlist(_C),
+        size_lb(length,_B,- (0.25*exp(-1.0,length(_A)))+0.5*length(_A)+0.25),
+        size_lb(length,_C,0.25*exp(-1.0,length(_A))+0.5*length(_A)-0.25),
+        size_ub(length,_B,- (0.25*exp(-1.0,length(_A)))+0.5*length(_A)+0.25),
+        size_ub(length,_C,0.25*exp(-1.0,length(_A))+0.5*length(_A)-0.25) )
+   + ( steps_lb(0), steps_ub(0.25*exp(-1.0,length(_A))+0.5*length(_A)+0.75) ).
+
+msplit([],[],[]).
+msplit([X],[X],[]).
+msplit([X,Y|R],[X|R1],[Y|R2]) :-
+    msplit(R,R1,R2).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

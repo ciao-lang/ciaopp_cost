@@ -1,0 +1,118 @@
+:- module(_1,_2,[assertions,resdefs,predefres(res_steps),nativeprops,basicmodes,regtypes]).
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"This example tests the existence of strong
+    connected components that have bidirectional dependencies, in
+    this example, between mylist/1 and mylist2/1.").
+
+:- entry mylist(_A)
+   : gnd(_A).
+
+:- true pred mylist(_A)
+   : term(_A)
+   => list(_A).
+
+:- true pred mylist(_A)
+   : mshare([[_A]])
+   => mshare([[_A]]).
+
+:- true pred mylist(_A)
+   : term(_A)
+   => list(_A)
+   + ( possibly_fails, not_covered ).
+
+:- true pred mylist(_A)
+   : term(_A)
+   => list(_A)
+   + cost(lb,steps,0).
+
+:- true pred mylist(_A)
+   : term(_A)
+   => list(_A)
+   + cost(ub,steps,2*length(_A)+1).
+
+:- true pred mylist(_A)
+   : term(_A)
+   => list(_A)
+   + ( steps_lb(0), steps_ub(2*length(_A)+1) ).
+
+mylist([]).
+mylist([_1|Xs]) :-
+    mylist2(Xs).
+
+:- true pred mylist2(X)
+   : term(X)
+   => list(X).
+
+:- true pred mylist2(X)
+   : mshare([[X]])
+   => mshare([[X]]).
+
+:- true pred mylist2(X)
+   : term(X)
+   => list(X)
+   + ( possibly_fails, covered ).
+
+:- true pred mylist2(X)
+   : term(X)
+   => list(X)
+   + cost(lb,steps,1).
+
+:- true pred mylist2(X)
+   : term(X)
+   => list(X)
+   + cost(ub,steps,2*length(X)+2).
+
+:- true pred mylist2(X)
+   : term(X)
+   => list(X)
+   + ( steps_lb(1), steps_ub(2*length(X)+2) ).
+
+mylist2(X) :-
+    mylist(X).
+
+:- entry myappend(_A,_B,_C)
+   : ( list(gnd,_A), list(gnd,_B), var(_C) ).
+
+:- true pred myappend(_A,X,_B)
+   : ( list(gnd,_A), list(gnd,X), term(_B) )
+   => ( list(gnd,_A), list(gnd,X), list(gnd,_B) ).
+
+:- true pred myappend(_A,X,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A,X]) )
+   => ground([_A,X,_B]).
+
+:- true pred myappend(_A,X,_B)
+   : ( list(gnd,_A), list(gnd,X), var(_B) )
+   => ( list(gnd,_A), list(gnd,X), list(gnd,_B) )
+   + ( not_fails, covered ).
+
+:- true pred myappend(_A,X,_B)
+   : ( list(gnd,_A), list(gnd,X), var(_B) )
+   => ( list(gnd,_A), list(gnd,X), list(gnd,_B),
+        size(lb,length,_B,length(X)+length(_A)) )
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred myappend(_A,X,_B)
+   : ( list(gnd,_A), list(gnd,X), var(_B) )
+   => ( list(gnd,_A), list(gnd,X), list(gnd,_B),
+        size(ub,length,_B,length(X)+length(_A)) )
+   + cost(ub,steps,length(_A)+1).
+
+:- true pred myappend(_A,X,_B)
+   : ( list(gnd,_A), list(gnd,X), var(_B) )
+   => ( list(gnd,_A), list(gnd,X), list(gnd,_B),
+        size_lb(length,_B,length(X)+length(_A)),
+        size_ub(length,_B,length(X)+length(_A)) )
+   + ( steps_lb(length(_A)+1), steps_ub(length(_A)+1) ).
+
+myappend([],X,X).
+myappend([X|Xs],Y,[X|Zs]) :-
+    myappend(Xs,Y,Zs).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

@@ -1,0 +1,162 @@
+:- module(_V1,[p/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry p(T,K)
+   : ( list(num,T), list(num,K) ).
+
+:- true pred p(T,K)
+   : ( list(num,T), list(num,K) )
+   => ( (numlists:numlist(T)), list(num,K) ).
+
+:- true pred p(T,K)
+   : ground([T,K])
+   => ground([T,K]).
+
+:- true pred p(T,K)
+   : ( ground([T,K]), list(num,T), list(num,K) )
+   => ( ground([T,K]), (numlists:numlist(T)), (numlists:numlist(K)) )
+   + ( version_id(22), [not_fails,covered] ).
+
+:- true pred p(T,K)
+   : ( ground([T,K]), list(num,T), (numlists:numlist(K)) )
+   => ( ground([T,K]), (numlists:numlist(T)), (numlists:numlist(K)) )
+   + ( version_id(26), [not_fails,covered] ).
+
+:- true pred p(T,K)
+   : ( ground([T,K]), (terms_check:unifier(T)), (numlists:numlist(K)) )
+   => ( ground([T,K]), (terms_check:unifier(T)), (numlists:numlist(K)) )
+   + ( version_id(27), [not_fails,covered] ).
+
+:- true pred p(T,K)
+   : ( ground([T,K]), list(num,T), list(num,K) )
+   => ( ground([T,K]), (numlists:numlist(T)), (numlists:numlist(K)) )
+   + ( version_id(32), [is_det,mut_exclusive] ).
+
+:- true pred p(T,K)
+   : ( ground([T,K]), list(num,T), (numlists:numlist(K)) )
+   => ( ground([T,K]), (numlists:numlist(T)), (numlists:numlist(K)) )
+   + ( version_id(36), [is_det,mut_exclusive] ).
+
+:- true pred p(T,K)
+   : ( ground([T,K]), (terms_check:unifier(T)), (numlists:numlist(K)) )
+   => ( ground([T,K]), (terms_check:unifier(T)), (numlists:numlist(K)) )
+   + ( version_id(37), [is_det,mut_exclusive] ).
+
+:- true pred p(T,K)
+   : ( list(num,T), list(num,K) )
+   => ( (numlists:numlist(T)), list(num,K) )
+   + cost(lb,steps,-length(K)**2+2**length(T)*length(K)**2+3.0*2**length(T)+2.0*(length(K)*2**length(T))-2.0*length(K)-2.0).
+
+:- true pred p(T,K)
+   : ( list(num,T), list(num,K) )
+   => ( (numlists:numlist(T)), list(num,K) )
+   + cost(ub,steps,-length(K)**2+2**length(T)*length(K)**2+3.0*2**length(T)+2.0*(length(K)*2**length(T))-2.0*length(K)-2.0).
+
+p([],_V1).
+p([_V1|T],K) :-
+    q(K,K),
+    p(T,K),
+    p(T,K).
+
+:- true pred q(_A,_V1)
+   : ( list(num,_A), (numlists:numlist(_V1)) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_V1)) ).
+
+:- true pred q(_A,_V1)
+   : ground([_A,_V1])
+   => ground([_A,_V1]).
+
+:- true pred q(_A,_V1)
+   : ( (_A=_V1), ground([_A]), list(num,_A) )
+   => ( ground([_A]), (numlists:numlist(_A)) )
+   + ( version_id(23), [not_fails,covered] ).
+
+:- true pred q(_A,_V1)
+   : ( ground([_A,_V1]), list(num,_A), (numlists:numlist(_V1)) )
+   => ( ground([_A,_V1]), (numlists:numlist(_A)), (numlists:numlist(_V1)) )
+   + ( version_id(25), [not_fails,covered] ).
+
+:- true pred q(_A,_V1)
+   : ( (_A=_V1), ground([_A]), list(num,_A) )
+   => ( ground([_A]), (numlists:numlist(_A)) )
+   + ( version_id(33), [is_det,mut_exclusive] ).
+
+:- true pred q(_A,_V1)
+   : ( ground([_A,_V1]), list(num,_A), (numlists:numlist(_V1)) )
+   => ( ground([_A,_V1]), (numlists:numlist(_A)), (numlists:numlist(_V1)) )
+   + ( version_id(35), [is_det,mut_exclusive] ).
+
+:- true pred q(_A,_V1)
+   : ( list(num,_A), list(num,_V1) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_V1)) )
+   + cost(lb,steps,length(_A)*length(_V1)+2*length(_A)+1).
+
+:- true pred q(_A,_V1)
+   : ( list(num,_A), list(num,_V1) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(_V1)) )
+   + cost(ub,steps,length(_A)*length(_V1)+2*length(_A)+1).
+
+q([],_V1).
+q([_V1|T],K) :-
+    s(K),
+    q(T,K).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A)).
+
+:- true pred s(_A)
+   : ground([_A])
+   => ground([_A]).
+
+:- true pred s(_A)
+   : ( ground([_A]), list(num,_A) )
+   => ( ground([_A]), (numlists:numlist(_A)) )
+   + ( version_id(24), [not_fails,covered] ).
+
+:- true pred s(_A)
+   : ( ground([_A]), list(num,_A) )
+   => ( ground([_A]), (numlists:numlist(_A)) )
+   + ( version_id(34), [is_det,mut_exclusive] ).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred s(_A)
+   : list(num,_A)
+   => (numlists:numlist(_A))
+   + cost(ub,steps,length(_A)+1).
+
+s([]).
+s([_V1|T]) :-
+    s(T).
+
+
+:- regtype rt29/1.
+rt29([]).
+rt29([A|B]) :-
+    num(A),
+    numlists:numlist(B).
+
+:- regtype rt36/1.
+rt36([]).
+rt36([A|B]) :-
+    num(A),
+    numlists:numlist(B).
+
+:- regtype rt41/1.
+rt41([]).
+rt41([A|B]) :-
+    num(A),
+    numlists:numlist(B).
+
+:- regtype rt47/1.
+rt47([]).
+rt47([A|B]) :-
+    num(A),
+    numlists:numlist(B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

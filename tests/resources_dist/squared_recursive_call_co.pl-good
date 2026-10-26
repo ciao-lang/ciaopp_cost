@@ -1,0 +1,90 @@
+:- module(_V1,[q/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry q(L,M)
+   : ( list(num,L), var(M) ).
+
+:- true pred q(L,M)
+   : ( list(num,L), term(M) )
+   => ( (numlists:numlist(L)), num(M) ).
+
+:- true pred q(L,M)
+   : ( mshare([[M]]),
+       var(M), ground([L]) )
+   => ground([L,M]).
+
+:- true pred q(L,M)
+   : ( mshare([[M]]),
+       var(M), ground([L]), list(num,L), term(M) )
+   => ( ground([L,M]), (numlists:numlist(L)), num(M) )
+   + ( version_id(18), [not_fails,covered] ).
+
+:- true pred q(L,M)
+   : ( mshare([[M]]),
+       var(M), ground([L]), (numlists:numlist(L)), term(M) )
+   => ( ground([L,M]), (numlists:numlist(L)), num(M) )
+   + ( version_id(21), [not_fails,covered] ).
+
+:- true pred q(L,M)
+   : ( mshare([[M]]),
+       var(M), ground([L]), list(num,L), term(M) )
+   => ( ground([L,M]), (numlists:numlist(L)), num(M) )
+   + ( version_id(19), [not_fails,covered] ).
+
+:- true pred q(L,M)
+   : ( mshare([[M]]),
+       var(M), ground([L]), (terms_check:unifier(L)), term(M) )
+   => ( ground([L,M]), (terms_check:unifier(L)), nnegint(M) )
+   + ( version_id(20), [not_fails,covered] ).
+
+:- true pred q(L,M)
+   : ( mshare([[M]]),
+       var(M), ground([L]), list(num,L), term(M) )
+   => ( ground([L,M]), (numlists:numlist(L)), num(M) )
+   + ( version_id(27), [possibly_nondet,mut_exclusive] ).
+
+:- true pred q(L,M)
+   : ( mshare([[M]]),
+       var(M), ground([L]), (numlists:numlist(L)), term(M) )
+   => ( ground([L,M]), (numlists:numlist(L)), num(M) )
+   + ( version_id(30), [possibly_nondet,possibly_not_mut_exclusive] ).
+
+:- true pred q(L,M)
+   : ( mshare([[M]]),
+       var(M), ground([L]), list(num,L), term(M) )
+   => ( ground([L,M]), (numlists:numlist(L)), num(M) )
+   + ( version_id(28), [is_det,mut_exclusive] ).
+
+:- true pred q(L,M)
+   : ( mshare([[M]]),
+       var(M), ground([L]), (terms_check:unifier(L)), term(M) )
+   => ( ground([L,M]), (terms_check:unifier(L)), nnegint(M) )
+   + ( version_id(29), [is_det,mut_exclusive] ).
+
+:- true pred q(L,M)
+   : ( list(num,L), var(M) )
+   => ( (numlists:numlist(L)), num(M),
+        size(lb,int,M,0) )
+   + cost(lb,steps,2.0*2**length(L)-1.0).
+
+:- true pred q(L,M)
+   : ( list(num,L), var(M) )
+   => ( (numlists:numlist(L)), num(M),
+        size(ub,int,M,inf) )
+   + cost(ub,steps,2.0*2**length(L)-1.0).
+
+q([],2).
+q([_V1|T],M) :-
+    q(T,A),
+    q(T,B),
+    M is A*B.
+
+
+:- regtype rt23/1.
+rt23([]).
+rt23([A|B]) :-
+    num(A),
+    numlists:numlist(B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

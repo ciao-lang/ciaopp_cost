@@ -1,0 +1,71 @@
+:- module(_1,[len/2,mk/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry len(L,N)
+   : ( list(L), ground(L), var(N) ).
+
+:- true pred len(L,N)
+   : ( list(L), term(N) )
+   => ( list(L), num(N) ).
+
+:- true pred len(L,N)
+   : ( mshare([[N]]),
+       var(N), ground([L]) )
+   => ground([L,N]).
+
+:- true pred len(L,N)
+   : ( list(L), var(N) )
+   => ( list(L), num(N) )
+   + ( not_fails, covered ).
+
+:- true pred len(L,N)
+   : ( list(L), var(N) )
+   => ( list(L), num(N),
+        size(lb,int,N,length(L)) )
+   + cost(lb,steps,length(L)+1).
+
+:- true pred len(L,N)
+   : ( list(L), var(N) )
+   => ( list(L), num(N),
+        size(ub,int,N,length(L)) )
+   + cost(ub,steps,length(L)+1).
+
+len([],0).
+len([_1|L],N) :-
+    len(L,N0),
+    N is N0+1.
+
+:- entry mk(X,L)
+   : ( atm(X), var(L) ).
+
+:- true pred mk(X,L)
+   : ( atm(X), term(L) )
+   => ( atm(X), non_empty_list(L) ).
+
+:- true pred mk(X,L)
+   : ( mshare([[L]]),
+       var(L), ground([X]) )
+   => ( mshare([[L]]),
+        ground([X]) ).
+
+:- true pred mk(X,L)
+   : ( atm(X), var(L) )
+   => ( atm(X), non_empty_list(L) )
+   + ( not_fails, covered ).
+
+:- true pred mk(X,L)
+   : ( atm(X), var(L) )
+   => ( atm(X), non_empty_list(L) )
+   + cost(lb,steps,0).
+
+:- true pred mk(X,L)
+   : ( atm(X), var(L) )
+   => ( atm(X), non_empty_list(L) )
+   + cost(ub,steps,inf).
+
+mk(X,L) :-
+    L=[X,_1].
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

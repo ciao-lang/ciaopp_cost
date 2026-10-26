@@ -1,0 +1,7 @@
+parameter (list mutez) ;
+storage (set mutez) ;
+code { UNPAIR ;
+       ITER { DIP { DUP } ; DUP ; DIP { MEM ; NOT } ; UPDATE } ;
+       NIL operation ;
+       PAIR }
+       

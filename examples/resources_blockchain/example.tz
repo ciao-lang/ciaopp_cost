@@ -1,0 +1,8 @@
+parameter mutez ;
+storage (list mutez) ;
+code { UNPAIR ;
+       SWAP ;
+       MAP { DUP 2 ; ADD } ;
+       DIP { DROP } ;
+       NIL operation ;
+       PAIR }

@@ -1,0 +1,258 @@
+:- module(_1,[commit_fail/1,after_cut/1,test_after_cut/1,covered_before/1,before_cut/2,out_after_cut/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- prop ab/1+regtype.
+
+:- prop ab(_A)
+   + regtype.
+
+:- true pred ab(_A)
+   : term(_A)
+   => ab(_A).
+
+:- true pred ab(_A)
+   : mshare([[_A]])
+   => ground([_A]).
+
+:- true pred ab(_A)
+   : term(_A)
+   => ab(_A)
+   + ( possibly_fails, not_covered ).
+
+:- true pred ab(_A)
+   : term(_A)
+   => ( ab(_A),
+        size(lb,size,_A,1) )
+   + cost(lb,steps,0).
+
+:- true pred ab(_A)
+   : term(_A)
+   => ( ab(_A),
+        size(ub,size,_A,1) )
+   + cost(ub,steps,2).
+
+ab(a).
+ab(b).
+
+:- entry commit_fail(X)
+   : ab(X).
+
+:- true pred commit_fail(X)
+   : ab(X)
+   => ab(X).
+
+:- true pred commit_fail(X)
+   : ground([X])
+   => ground([X]).
+
+:- true pred commit_fail(X)
+   : ab(X)
+   => ab(X)
+   + ( possibly_fails, covered ).
+
+:- true pred commit_fail(X)
+   : ab(X)
+   => ab(X)
+   + cost(lb,steps,1).
+
+:- true pred commit_fail(X)
+   : ab(X)
+   => ab(X)
+   + cost(ub,steps,1).
+
+commit_fail(a) :-
+    !,
+    fail.
+commit_fail(_1).
+
+:- entry after_cut(X)
+   : ab(X).
+
+:- true pred after_cut(X)
+   : ab(X)
+   => ab(X).
+
+:- true pred after_cut(X)
+   : ground([X])
+   => ground([X]).
+
+:- true pred after_cut(X)
+   : ab(X)
+   => ab(X)
+   + ( possibly_fails, covered ).
+
+:- true pred after_cut(X)
+   : ab(X)
+   => ab(X)
+   + cost(lb,steps,1).
+
+:- true pred after_cut(X)
+   : ab(X)
+   => ab(X)
+   + cost(ub,steps,4).
+
+after_cut(X) :-
+    ab(X),
+    !,
+    r(X).
+after_cut(_1).
+
+:- true pred r(_A)
+   : ab(_A)
+   => ab(_A).
+
+:- true pred r(_A)
+   : ground([_A])
+   => ground([_A]).
+
+:- true pred r(_A)
+   : ab(_A)
+   => ab(_A)
+   + ( possibly_fails, not_covered ).
+
+:- true pred r(_A)
+   : ab(_A)
+   => ab(_A)
+   + cost(lb,steps,0).
+
+:- true pred r(_A)
+   : ab(_A)
+   => ab(_A)
+   + cost(ub,steps,1).
+
+r(a).
+
+:- entry test_after_cut(X)
+   : ab(X).
+
+:- true pred test_after_cut(X)
+   : ab(X)
+   => ab(X).
+
+:- true pred test_after_cut(X)
+   : ground([X])
+   => ground([X]).
+
+:- true pred test_after_cut(X)
+   : ab(X)
+   => ab(X)
+   + ( possibly_fails, covered ).
+
+:- true pred test_after_cut(X)
+   : ab(X)
+   => ab(X)
+   + cost(lb,steps,1).
+
+:- true pred test_after_cut(X)
+   : ab(X)
+   => ab(X)
+   + cost(ub,steps,1).
+
+test_after_cut(X) :-
+    !,
+    X=a.
+test_after_cut(_1).
+
+:- entry covered_before(X)
+   : ab(X).
+
+:- true pred covered_before(X)
+   : ab(X)
+   => ab(X).
+
+:- true pred covered_before(X)
+   : ground([X])
+   => ground([X]).
+
+:- true pred covered_before(X)
+   : ab(X)
+   => ab(X)
+   + ( not_fails, covered ).
+
+:- true pred covered_before(X)
+   : ab(X)
+   => ab(X)
+   + cost(lb,steps,1).
+
+:- true pred covered_before(X)
+   : ab(X)
+   => ab(X)
+   + cost(ub,steps,3).
+
+covered_before(_1).
+covered_before(X) :-
+    !,
+    r(X).
+
+:- entry before_cut(X,Y)
+   : ( ab(X), var(Y) ).
+
+:- true pred before_cut(X,Y)
+   : ( ab(X), term(Y) )
+   => ( ab(X), nnegint(Y) ).
+
+:- true pred before_cut(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred before_cut(X,Y)
+   : ( ab(X), var(Y) )
+   => ( ab(X), nnegint(Y) )
+   + ( not_fails, covered ).
+
+:- true pred before_cut(X,Y)
+   : ( ab(X), var(Y) )
+   => ( ab(X), nnegint(Y),
+        size(lb,int,Y,1) )
+   + cost(lb,steps,1).
+
+:- true pred before_cut(X,Y)
+   : ( ab(X), var(Y) )
+   => ( ab(X), nnegint(Y),
+        size(ub,int,Y,2) )
+   + cost(ub,steps,2).
+
+before_cut(X,Y) :-
+    r(X),
+    !,
+    Y=1.
+before_cut(_1,2).
+
+:- entry out_after_cut(X,Y)
+   : ( ab(X), var(Y) ).
+
+:- true pred out_after_cut(X,Y)
+   : ( ab(X), term(Y) )
+   => ( ab(X), nnegint(Y) ).
+
+:- true pred out_after_cut(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred out_after_cut(X,Y)
+   : ( ab(X), var(Y) )
+   => ( ab(X), nnegint(Y) )
+   + ( not_fails, covered ).
+
+:- true pred out_after_cut(X,Y)
+   : ( ab(X), var(Y) )
+   => ( ab(X), nnegint(Y),
+        size(lb,int,Y,1) )
+   + cost(lb,steps,1).
+
+:- true pred out_after_cut(X,Y)
+   : ( ab(X), var(Y) )
+   => ( ab(X), nnegint(Y),
+        size(ub,int,Y,2) )
+   + cost(ub,steps,1).
+
+out_after_cut(a,Y) :-
+    !,
+    Y=1.
+out_after_cut(_1,2).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

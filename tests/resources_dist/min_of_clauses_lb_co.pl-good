@@ -1,0 +1,201 @@
+:- module(_V1,[sel/4,q/3],[assertions,nativeprops,regtypes,predefres(res_steps),basicmodes]).
+
+:- prop abc/1+regtype.
+
+:- prop ab/1+regtype.
+
+:- prop abc(_A)
+   + regtype.
+
+:- true pred abc(_A)
+   : term(_A)
+   => abc(_A).
+
+:- true pred abc(_A)
+   : mshare([[_A]])
+   => ground([_A]).
+
+:- true pred abc(_A)
+   : ( mshare([[_A]]),
+       term(_A) )
+   => ( ground([_A]), abc(_A) )
+   + ( version_id(23), [possibly_fails,possibly_not_covered] ).
+
+:- true pred abc(_A)
+   : ( mshare([[_A]]),
+       term(_A) )
+   => ( ground([_A]), abc(_A) )
+   + ( version_id(32), [possibly_nondet,possibly_not_mut_exclusive] ).
+
+:- true pred abc(_A)
+   : term(_A)
+   => ( abc(_A),
+        size(lb,size,_A,1) )
+   + cost(lb,steps,0).
+
+:- true pred abc(_A)
+   : term(_A)
+   => ( abc(_A),
+        size(ub,size,_A,1) )
+   + cost(ub,steps,3).
+
+abc(a).
+abc(b).
+abc(c).
+
+:- entry sel(K,A,B,C)
+   : ( abc(K), int(A), int(B), var(C) ).
+
+:- true pred sel(K,A,B,C)
+   : ( abc(K), int(A), int(B), term(C) )
+   => ( abc(K), int(A), int(B), int(C) ).
+
+:- true pred sel(K,A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([K,A,B]) )
+   => ground([K,A,B,C]).
+
+:- true pred sel(K,A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([K,A,B]), abc(K), int(A), int(B), term(C) )
+   => ( ground([K,A,B,C]), abc(K), int(A), int(B), int(C) )
+   + ( version_id(25), [not_fails,covered] ).
+
+:- true pred sel(K,A,B,C)
+   : ( mshare([[C]]),
+       var(C), ground([K,A,B]), abc(K), int(A), int(B), term(C) )
+   => ( ground([K,A,B,C]), abc(K), int(A), int(B), int(C) )
+   + ( version_id(34), [is_det,mut_exclusive] ).
+
+:- true pred sel(K,A,B,C)
+   : ( abc(K), int(A), int(B), var(C) )
+   => ( abc(K), int(A), int(B), int(C),
+        size(lb,int,C,0.25*int(B)+0.75*int(A)-0.25*abs(int(B)-int(A))-0.5*abs(0.5*int(B)-0.5*int(A)-0.5*abs(int(B)-int(A)))) )
+   + cost(lb,steps,1).
+
+:- true pred sel(K,A,B,C)
+   : ( abc(K), int(A), int(B), var(C) )
+   => ( abc(K), int(A), int(B), int(C),
+        size(ub,int,C,int(B)+int(A)) )
+   + cost(ub,steps,1).
+
+sel(a,A,_V1,A).
+sel(b,A,_V1,A).
+sel(c,_V1,B,B).
+
+:- prop ab(_A)
+   + regtype.
+
+:- true pred ab(_A)
+   : term(_A)
+   => ab(_A).
+
+:- true pred ab(_A)
+   : mshare([[_A]])
+   => ground([_A]).
+
+:- true pred ab(_A)
+   : ( mshare([[_A]]),
+       term(_A) )
+   => ( ground([_A]), ab(_A) )
+   + ( version_id(24), [possibly_fails,possibly_not_covered] ).
+
+:- true pred ab(_A)
+   : ( mshare([[_A]]),
+       term(_A) )
+   => ( ground([_A]), ab(_A) )
+   + ( version_id(33), [possibly_nondet,possibly_not_mut_exclusive] ).
+
+:- true pred ab(_A)
+   : term(_A)
+   => ( ab(_A),
+        size(lb,size,_A,1) )
+   + cost(lb,steps,0).
+
+:- true pred ab(_A)
+   : term(_A)
+   => ( ab(_A),
+        size(ub,size,_A,1) )
+   + cost(ub,steps,2).
+
+ab(a).
+ab(b).
+
+:- entry q(K,X,Y)
+   : ( ab(K), list(atm,X), list(atm,Y) ).
+
+:- true pred q(K,X,Y)
+   : ( ab(K), list(atm,X), list(atm,Y) )
+   => ( ab(K), list(atm,X), list(atm,Y) ).
+
+:- true pred q(K,X,Y)
+   : ground([K,X,Y])
+   => ground([K,X,Y]).
+
+:- true pred q(K,X,Y)
+   : ( ground([K,X,Y]), ab(K), list(atm,X), list(atm,Y) )
+   => ( ground([K,X,Y]), ab(K), list(atm,X), list(atm,Y) )
+   + ( version_id(26), [not_fails,covered] ).
+
+:- true pred q(K,X,Y)
+   : ( ground([K,X,Y]), ab(K), list(atm,X), list(atm,Y) )
+   => ( ground([K,X,Y]), ab(K), list(atm,X), list(atm,Y) )
+   + ( version_id(35), [is_det,mut_exclusive] ).
+
+:- true pred q(K,X,Y)
+   : ( ab(K), list(atm,X), list(atm,Y) )
+   => ( ab(K), list(atm,X), list(atm,Y) )
+   + cost(lb,steps,0.5*length(Y)+0.5*length(X)-0.5*abs(length(Y)-length(X))+2.0).
+
+:- true pred q(K,X,Y)
+   : ( ab(K), list(atm,X), list(atm,Y) )
+   => ( ab(K), list(atm,X), list(atm,Y) )
+   + cost(ub,steps,length(Y)+length(X)+4).
+
+q(a,X,_V1) :-
+    len(X).
+q(b,_V1,Y) :-
+    len(Y).
+
+:- true pred len(_A)
+   : list(atm,_A)
+   => list(atm,_A).
+
+:- true pred len(_A)
+   : ground([_A])
+   => ground([_A]).
+
+:- true pred len(_A)
+   : ( ground([_A]), list(atm,_A) )
+   => ( ground([_A]), list(atm,_A) )
+   + ( version_id(27), [not_fails,covered] ).
+
+:- true pred len(_A)
+   : ( ground([_A]), list(atm,_A) )
+   => ( ground([_A]), list(atm,_A) )
+   + ( version_id(36), [is_det,mut_exclusive] ).
+
+:- true pred len(_A)
+   : list(atm,_A)
+   => list(atm,_A)
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred len(_A)
+   : list(atm,_A)
+   => list(atm,_A)
+   + cost(ub,steps,length(_A)+1).
+
+len([]).
+len([_V1|T]) :-
+    len(T).
+
+
+:- regtype rt39/1.
+rt39([]).
+rt39([A|B]) :-
+    atm(A),
+    list(atm,B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

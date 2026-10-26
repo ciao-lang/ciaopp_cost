@@ -1,0 +1,95 @@
+:- module(_1,[main/1],[assertions,resdefs,predefres(res_steps),nativeprops,basicmodes,regtypes]).
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"Of course, the trust assertion is wrong.  What we
+    are testing here is the warning messages that appears when
+    analyzing this program.  Also the analyzer must terminate.").
+
+:- entry main(_A)
+   : var(_A).
+
+:- true pred main(A)
+   : term(A)
+   => (numlists:intlist(A)).
+
+:- true pred main(A)
+   : ( mshare([[A]]),
+       var(A) )
+   => ground([A]).
+
+:- true pred main(A)
+   : var(A)
+   => (numlists:intlist(A))
+   + ( not_fails, covered ).
+
+:- true pred main(A)
+   : var(A)
+   => ( (numlists:intlist(A)),
+        size(lb,length,A,0) )
+   + cost(lb,steps,2).
+
+:- true pred main(A)
+   : var(A)
+   => ( (numlists:intlist(A)),
+        size(ub,length,A,inf) )
+   + cost(ub,steps,2).
+
+:- true pred main(A)
+   : var(A)
+   => ( (numlists:intlist(A)),
+        size_lb(length,A,4),
+        size_ub(length,A,4) )
+   + ( steps_lb(2), steps_ub(2) ).
+
+main(A) :-
+    test1(A).
+
+%% %% :- trust pred test1(A)
+%% %%    + size_metric(A,length(A)).
+
+:- check calls test1(A).
+
+:- trust comp test1(A)
+   + size_metric(A,length(A)).
+
+:- true pred test1(A)
+   : term(A)
+   => (numlists:intlist(A)).
+
+:- true pred test1(A)
+   : ( mshare([[A]]),
+       var(A) )
+   => ground([A]).
+
+:- true pred test1(A)
+   : var(A)
+   => (numlists:intlist(A))
+   + ( not_fails, covered ).
+
+:- true pred test1(A)
+   : var(A)
+   => ( (numlists:intlist(A)),
+        size(lb,length,A,4) )
+   + cost(lb,steps,1).
+
+:- true pred test1(A)
+   : var(A)
+   => ( (numlists:intlist(A)),
+        size(ub,length,A,4) )
+   + cost(ub,steps,1).
+
+:- true pred test1(A)
+   : var(A)
+   => ( (numlists:intlist(A)),
+        size_lb(length,A,4),
+        size_ub(length,A,4) )
+   + ( steps_lb(1), steps_ub(1) ).
+
+test1(A) :-
+    A=[1,2,3,4].
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

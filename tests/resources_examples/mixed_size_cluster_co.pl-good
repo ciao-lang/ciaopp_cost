@@ -1,0 +1,163 @@
+:- module(_1,[p/2,perm/2],[assertions,nativeprops,predefres(res_steps),basicmodes,regtypes]).
+
+:- entry p(X,Y)
+   : ( atm(X), ground(X), var(Y) ).
+
+:- true pred p(X,Y)
+   : ( atm(X), term(Y) )
+   => ( atm(X), atm(Y) ).
+
+:- true pred p(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred p(X,Y)
+   : ( atm(X), var(Y) )
+   => ( atm(X), atm(Y) )
+   + ( not_fails, covered ).
+
+:- true pred p(X,Y)
+   : ( atm(X), var(Y) )
+   => ( atm(X), atm(Y),
+        size(lb,size,Y,1) )
+   + cost(lb,steps,1).
+
+:- true pred p(X,Y)
+   : ( atm(X), var(Y) )
+   => ( atm(X), atm(Y),
+        size(ub,size,Y,1) )
+   + cost(ub,steps,3).
+
+:- true pred p(X,Y)
+   : ( atm(X), var(Y) )
+   => ( atm(X), atm(Y),
+        size_lb(size,Y,0),
+        size_ub(size,Y,inf) )
+   + ( steps_lb(1), steps_ub(3) ).
+
+p(a,Y) :-
+    q(Y).
+p(_1,b).
+
+:- true pred q(_A)
+   : term(_A)
+   => atm(_A).
+
+:- true pred q(_A)
+   : ( mshare([[_A]]),
+       var(_A) )
+   => ground([_A]).
+
+:- true pred q(_A)
+   : var(_A)
+   => atm(_A)
+   + ( not_fails, covered ).
+
+:- true pred q(_A)
+   : var(_A)
+   => ( atm(_A),
+        size(lb,size,_A,1) )
+   + cost(lb,steps,1).
+
+:- true pred q(_A)
+   : var(_A)
+   => ( atm(_A),
+        size(ub,size,_A,1) )
+   + cost(ub,steps,1).
+
+:- true pred q(_A)
+   : var(_A)
+   => ( atm(_A),
+        size_lb(size,_A,1),
+        size_ub(size,_A,1) )
+   + ( steps_lb(1), steps_ub(1) ).
+
+q(b).
+
+:- entry perm(L,R)
+   : ( list(L), ground(L), var(R) ).
+
+:- true pred perm(L,R)
+   : ( list(L), term(R) )
+   => ( list(L), list(R) ).
+
+:- true pred perm(L,R)
+   : ( mshare([[R]]),
+       var(R), ground([L]) )
+   => ground([L,R]).
+
+:- true pred perm(L,R)
+   : ( list(L), var(R) )
+   => ( list(L), list(R) )
+   + ( possibly_fails, covered ).
+
+:- true pred perm(L,R)
+   : ( list(L), var(R) )
+   => ( list(L), list(R),
+        size(lb,length,R,length(L)) )
+   + cost(lb,steps,1).
+
+:- true pred perm(L,R)
+   : ( list(L), var(R) )
+   => ( list(L), list(R),
+        size(ub,length,R,length(L)) )
+   + cost(ub,steps,sum($(j),1,length(L),fact(length(L))*fact($(j))** -1)+sum($(j),1,length(L),2*($(j)*fact(length(L))*fact($(j))** -1))+2.0*fact(length(L))).
+
+:- true pred perm(L,R)
+   : ( list(L), var(R) )
+   => ( list(L), list(R),
+        size_lb(length,R,length(L)),
+        size_ub(length,R,length(L)) )
+   + ( steps_lb(1), steps_ub(sum($(j),1,length(L),2*(exp(fact($(j)),-1)*fact(length(L))* $(j)))+sum($(j),1,length(L),exp(fact($(j)),-1)*fact(length(L)))+2.0*fact(length(L))) ).
+
+perm([],[]).
+perm(X,[R|Rs]) :-
+    select(R,X,Y),
+    perm(Y,Rs).
+
+:- true pred select(X,_A,Xs)
+   : ( term(X), list(_A), term(Xs) )
+   => ( term(X), non_empty_list(_A), list(Xs) ).
+
+:- true pred select(X,_A,Xs)
+   : ( mshare([[X],[Xs]]),
+       var(X), var(Xs), ground([_A]) )
+   => ground([X,_A,Xs]).
+
+:- true pred select(X,_A,Xs)
+   : ( var(X), list(_A), var(Xs) )
+   => ( gnd(X), non_empty_list(_A), list(Xs) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred select(X,_A,Xs)
+   : ( var(X), list(_A), var(Xs) )
+   => ( gnd(X), non_empty_list(_A), list(Xs),
+        size(lb,size,X,0),
+        size(lb,length,Xs,length(_A)-1) )
+   + cost(lb,steps,0).
+
+:- true pred select(X,_A,Xs)
+   : ( var(X), list(_A), var(Xs) )
+   => ( gnd(X), non_empty_list(_A), list(Xs),
+        size(ub,size,X,inf),
+        size(ub,length,Xs,length(_A)-1) )
+   + cost(ub,steps,2*length(_A)).
+
+:- true pred select(X,_A,Xs)
+   : ( var(X), list(_A), var(Xs) )
+   => ( gnd(X), non_empty_list(_A), list(Xs),
+        size_lb(size,X,0),
+        size_lb(length,Xs,length(_A)-1),
+        size_ub(size,X,inf),
+        size_ub(length,Xs,length(_A)-1) )
+   + ( steps_lb(0), steps_ub(2*length(_A)) ).
+
+select(X,[X|Xs],Xs).
+select(X,[Y|Ys],[Y|Zs]) :-
+    select(X,Ys,Zs).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

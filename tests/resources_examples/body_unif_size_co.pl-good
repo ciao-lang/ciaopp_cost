@@ -1,0 +1,260 @@
+:- module(_1,[top/2,top2/2,top3/3,mid/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry top(L,R)
+   : ( list(num,L), var(R) ).
+
+:- true pred top(L,R)
+   : ( list(num,L), term(R) )
+   => ( (numlists:numlist(L)), list(num,R) ).
+
+:- true pred top(L,R)
+   : ( mshare([[R]]),
+       var(R), ground([L]) )
+   => ground([L,R]).
+
+:- true pred top(L,R)
+   : ( list(num,L), var(R) )
+   => ( (numlists:numlist(L)), list(num,R) )
+   + ( not_fails, covered ).
+
+:- true pred top(L,R)
+   : ( list(num,L), var(R) )
+   => ( (numlists:numlist(L)), list(num,R),
+        size(lb,length,R,2*length(L)) )
+   + cost(lb,steps,length(L)+3).
+
+:- true pred top(L,R)
+   : ( list(num,L), var(R) )
+   => ( (numlists:numlist(L)), list(num,R),
+        size(ub,length,R,2*length(L)) )
+   + cost(ub,steps,length(L)+3).
+
+top(L,R) :-
+    p(L,R,[]).
+
+:- entry top2(L,N)
+   : ( list(num,L), var(N) ).
+
+:- true pred top2(L,N)
+   : ( list(num,L), term(N) )
+   => ( (numlists:numlist(L)), num(N) ).
+
+:- true pred top2(L,N)
+   : ( mshare([[N]]),
+       var(N), ground([L]) )
+   => ground([L,N]).
+
+:- true pred top2(L,N)
+   : ( list(num,L), var(N) )
+   => ( (numlists:numlist(L)), num(N) )
+   + ( not_fails, covered ).
+
+:- true pred top2(L,N)
+   : ( list(num,L), var(N) )
+   => ( (numlists:numlist(L)), num(N),
+        size(lb,int,N,2*length(L)) )
+   + cost(lb,steps,3*length(L)+4).
+
+:- true pred top2(L,N)
+   : ( list(num,L), var(N) )
+   => ( (numlists:numlist(L)), num(N),
+        size(ub,int,N,2*length(L)) )
+   + cost(ub,steps,3*length(L)+4).
+
+top2(L,N) :-
+    p(L,R,[]),
+    len(R,N).
+
+:- entry top3(L,K,N)
+   : ( list(num,L), list(num,K), var(N) ).
+
+:- true pred top3(L,K,N)
+   : ( list(num,L), list(num,K), term(N) )
+   => ( (numlists:numlist(L)), list(num,K), num(N) ).
+
+:- true pred top3(L,K,N)
+   : ( mshare([[N]]),
+       var(N), ground([L,K]) )
+   => ground([L,K,N]).
+
+:- true pred top3(L,K,N)
+   : ( list(num,L), list(num,K), var(N) )
+   => ( (numlists:numlist(L)), list(num,K), num(N) )
+   + ( not_fails, covered ).
+
+:- true pred top3(L,K,N)
+   : ( list(num,L), list(num,K), var(N) )
+   => ( (numlists:numlist(L)), list(num,K), num(N),
+        size(lb,int,N,2*length(L)) )
+   + cost(lb,steps,3*length(L)+4).
+
+:- true pred top3(L,K,N)
+   : ( list(num,L), list(num,K), var(N) )
+   => ( (numlists:numlist(L)), list(num,K), num(N),
+        size(ub,int,N,2*length(L)) )
+   + cost(ub,steps,3*length(L)+4).
+
+top3(L,K,N) :-
+    p(L,R,K),
+    len(R,N).
+
+:- true pred p(L,R,_K)
+   : ( list(num,L), term(R), list(num,_K) )
+   => ( (numlists:numlist(L)), list(num,R), list(num,_K) ).
+
+:- true pred p(L,R,_K)
+   : ( mshare([[R]]),
+       var(R), ground([L,_K]) )
+   => ground([L,R,_K]).
+
+:- true pred p(L,R,_K)
+   : ( list(num,L), var(R), list(num,_K) )
+   => ( (numlists:numlist(L)), list(num,R), list(num,_K) )
+   + ( not_fails, covered ).
+
+:- true pred p(L,R,_K)
+   : ( list(num,L), var(R), list(num,_K) )
+   => ( (numlists:numlist(L)), list(num,R), list(num,_K),
+        size(lb,length,R,2*length(L)) )
+   + cost(lb,steps,length(L)+2).
+
+:- true pred p(L,R,_K)
+   : ( list(num,L), var(R), list(num,_K) )
+   => ( (numlists:numlist(L)), list(num,R), list(num,_K),
+        size(ub,length,R,2*length(L)) )
+   + cost(ub,steps,length(L)+2).
+
+p(L,R,_K) :-
+    app(L,L,X),
+    R=X.
+
+:- entry mid(L0,X)
+   : ( list(num,L0), var(X) ).
+
+:- true pred mid(L0,X)
+   : ( list(num,L0), term(X) )
+   => ( (numlists:numlist(L0)), list(num,X) ).
+
+:- true pred mid(L0,X)
+   : ( mshare([[X]]),
+       var(X), ground([L0]) )
+   => ground([L0,X]).
+
+:- true pred mid(L0,X)
+   : ( list(num,L0), var(X) )
+   => ( (numlists:numlist(L0)), list(num,X) )
+   + ( not_fails, covered ).
+
+:- true pred mid(L0,X)
+   : ( list(num,L0), var(X) )
+   => ( (numlists:numlist(L0)), list(num,X),
+        size(lb,length,X,2*length(L0)) )
+   + cost(lb,steps,0.5*length(L0)**2+2.5*length(L0)+3).
+
+:- true pred mid(L0,X)
+   : ( list(num,L0), var(X) )
+   => ( (numlists:numlist(L0)), list(num,X),
+        size(ub,length,X,2*length(L0)) )
+   + cost(ub,steps,0.5*length(L0)**2+2.5*length(L0)+3).
+
+mid(L0,X) :-
+    nrev(L0,L1),
+    L1=L,
+    app(L,L,X).
+
+:- true pred nrev(_A,R)
+   : ( list(num,_A), term(R) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(R)) ).
+
+:- true pred nrev(_A,R)
+   : ( mshare([[R]]),
+       var(R), ground([_A]) )
+   => ground([_A,R]).
+
+:- true pred nrev(_A,R)
+   : ( list(num,_A), var(R) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(R)) )
+   + ( not_fails, covered ).
+
+:- true pred nrev(_A,R)
+   : ( list(num,_A), var(R) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(R)),
+        size(lb,length,R,length(_A)) )
+   + cost(lb,steps,0.5*length(_A)**2+1.5*length(_A)+1).
+
+:- true pred nrev(_A,R)
+   : ( list(num,_A), var(R) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(R)),
+        size(ub,length,R,length(_A)) )
+   + cost(ub,steps,0.5*length(_A)**2+1.5*length(_A)+1).
+
+nrev([],[]).
+nrev([H|T],R) :-
+    nrev(T,R0),
+    app(R0,[H],R).
+
+:- true pred app(_A,L,_B)
+   : ( list(num,_A), list(num,L), term(_B) )
+   => ( (numlists:numlist(_A)), list(num,L), list(num,_B) ).
+
+:- true pred app(_A,L,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A,L]) )
+   => ground([_A,L,_B]).
+
+:- true pred app(_A,L,_B)
+   : ( list(num,_A), list(num,L), var(_B) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(L)), list(num,_B) )
+   + ( not_fails, covered ).
+
+:- true pred app(_A,L,_B)
+   : ( list(num,_A), list(num,L), var(_B) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(L)), list(num,_B),
+        size(lb,length,_B,length(L)+length(_A)) )
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred app(_A,L,_B)
+   : ( list(num,_A), list(num,L), var(_B) )
+   => ( (numlists:numlist(_A)), (numlists:numlist(L)), list(num,_B),
+        size(ub,length,_B,length(L)+length(_A)) )
+   + cost(ub,steps,length(_A)+1).
+
+app([],L,L).
+app([H|T],L,[H|R]) :-
+    app(T,L,R).
+
+:- true pred len(_A,N)
+   : ( list(num,_A), term(N) )
+   => ( (numlists:numlist(_A)), num(N) ).
+
+:- true pred len(_A,N)
+   : ( mshare([[N]]),
+       var(N), ground([_A]) )
+   => ground([_A,N]).
+
+:- true pred len(_A,N)
+   : ( list(num,_A), var(N) )
+   => ( (numlists:numlist(_A)), num(N) )
+   + ( not_fails, covered ).
+
+:- true pred len(_A,N)
+   : ( list(num,_A), var(N) )
+   => ( (numlists:numlist(_A)), num(N),
+        size(lb,int,N,length(_A)) )
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred len(_A,N)
+   : ( list(num,_A), var(N) )
+   => ( (numlists:numlist(_A)), num(N),
+        size(ub,int,N,length(_A)) )
+   + cost(ub,steps,length(_A)+1).
+
+len([],0).
+len([_1|T],N) :-
+    len(T,M),
+    N is M+1.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

@@ -1,0 +1,334 @@
+:- module(_1,[fib/2],[assertions,regtypes,resdefs,nativeprops,basicmodes]).
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"This program calculate the N-th fibonacci number.").
+
+:- doc(summary,"This consider arithmetics operator by operator,
+    which is slower.").
+
+:- use_package(predefres(res_arith)).
+
+:- resource exectime_model4.
+
+:- compound_resource(exectime_model4,[arith,exectime_hlm_63]).
+
+:- trust_default+cost(ub,exectime_model4,0).
+
+:- trust_default+cost(lb,exectime_model4,0).
+
+:- default_cost(ub,arith,inf).
+
+:- default_cost(lb,arith,0).
+
+:- default_cost(ub,'arith_operator_#/2',inf).
+
+:- default_cost(lb,'arith_operator_#/2',0).
+
+:- default_cost(ub,'arith_operator_**/2',inf).
+
+:- default_cost(lb,'arith_operator_**/2',0).
+
+:- default_cost(ub,'arith_operator_*/2',inf).
+
+:- default_cost(lb,'arith_operator_*/2',0).
+
+:- default_cost(ub,'arith_operator_++/1',inf).
+
+:- default_cost(lb,'arith_operator_++/1',0).
+
+:- default_cost(ub,'arith_operator_+/1',inf).
+
+:- default_cost(lb,'arith_operator_+/1',0).
+
+:- default_cost(ub,'arith_operator_+/2',inf).
+
+:- default_cost(lb,'arith_operator_+/2',0).
+
+:- default_cost(ub,'arith_operator_--/1',inf).
+
+:- default_cost(lb,'arith_operator_--/1',0).
+
+:- default_cost(ub,'arith_operator_-/1',inf).
+
+:- default_cost(lb,'arith_operator_-/1',0).
+
+:- default_cost(ub,'arith_operator_-/2',inf).
+
+:- default_cost(lb,'arith_operator_-/2',0).
+
+:- default_cost(ub,'arith_operator_///2',inf).
+
+:- default_cost(lb,'arith_operator_///2',0).
+
+:- default_cost(ub,'arith_operator_//2',inf).
+
+:- default_cost(lb,'arith_operator_//2',0).
+
+:- default_cost(ub,'arith_operator_/\\/2',inf).
+
+:- default_cost(lb,'arith_operator_/\\/2',0).
+
+:- default_cost(ub,'arith_operator_<</2',inf).
+
+:- default_cost(lb,'arith_operator_<</2',0).
+
+:- default_cost(ub,'arith_operator_>>/2',inf).
+
+:- default_cost(lb,'arith_operator_>>/2',0).
+
+:- default_cost(ub,'arith_operator_\\//2',inf).
+
+:- default_cost(lb,'arith_operator_\\//2',0).
+
+:- default_cost(ub,'arith_operator_\\/1',inf).
+
+:- default_cost(lb,'arith_operator_\\/1',0).
+
+:- default_cost(ub,'arith_operator_abs/1',inf).
+
+:- default_cost(lb,'arith_operator_abs/1',0).
+
+:- default_cost(ub,'arith_operator_atan/1',inf).
+
+:- default_cost(lb,'arith_operator_atan/1',0).
+
+:- default_cost(ub,'arith_operator_ceiling/1',inf).
+
+:- default_cost(lb,'arith_operator_ceiling/1',0).
+
+:- default_cost(ub,'arith_operator_cos/1',inf).
+
+:- default_cost(lb,'arith_operator_cos/1',0).
+
+:- default_cost(ub,'arith_operator_exp/1',inf).
+
+:- default_cost(lb,'arith_operator_exp/1',0).
+
+:- default_cost(ub,'arith_operator_float/1',inf).
+
+:- default_cost(lb,'arith_operator_float/1',0).
+
+:- default_cost(ub,'arith_operator_float_fractional_part/1',inf).
+
+:- default_cost(lb,'arith_operator_float_fractional_part/1',0).
+
+:- default_cost(ub,'arith_operator_float_integer_part/1',inf).
+
+:- default_cost(lb,'arith_operator_float_integer_part/1',0).
+
+:- default_cost(ub,'arith_operator_floor/1',inf).
+
+:- default_cost(lb,'arith_operator_floor/1',0).
+
+:- default_cost(ub,'arith_operator_gcd/2',inf).
+
+:- default_cost(lb,'arith_operator_gcd/2',0).
+
+:- default_cost(ub,'arith_operator_integer/1',inf).
+
+:- default_cost(lb,'arith_operator_integer/1',0).
+
+:- default_cost(ub,'arith_operator_log/1',inf).
+
+:- default_cost(lb,'arith_operator_log/1',0).
+
+:- default_cost(ub,'arith_operator_mod/2',inf).
+
+:- default_cost(lb,'arith_operator_mod/2',0).
+
+:- default_cost(ub,'arith_operator_rem/2',inf).
+
+:- default_cost(lb,'arith_operator_rem/2',0).
+
+:- default_cost(ub,'arith_operator_round/1',inf).
+
+:- default_cost(lb,'arith_operator_round/1',0).
+
+:- default_cost(ub,'arith_operator_sign/1',inf).
+
+:- default_cost(lb,'arith_operator_sign/1',0).
+
+:- default_cost(ub,'arith_operator_sqrt/1',inf).
+
+:- default_cost(lb,'arith_operator_sqrt/1',0).
+
+:- default_cost(ub,'arith_operator_truncate/1',inf).
+
+:- default_cost(lb,'arith_operator_truncate/1',0).
+
+:- head_cost(ub,exectime_hlm_63,0).
+
+:- head_cost(lb,exectime_hlm_63,0).
+
+:- literal_cost(ub,exectime_hlm_63,0).
+
+:- literal_cost(lb,exectime_hlm_63,0).
+
+:- default_cost(ub,exectime_hlm_63,inf).
+
+:- default_cost(lb,exectime_hlm_63,0).
+
+:- head_cost(ub,exectime_model4,0).
+
+:- head_cost(lb,exectime_model4,0).
+
+:- literal_cost(ub,exectime_model4,0).
+
+:- literal_cost(lb,exectime_model4,0).
+
+:- default_cost(ub,exectime_model4,inf).
+
+:- default_cost(lb,exectime_model4,0).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry fib(X,Y)
+   : ( num(X), var(Y) ).
+
+:- true pred fib(X,Y)
+   : ( num(X), term(Y) )
+   => ( num(X), num(Y) ).
+
+:- true pred fib(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred fib(X,Y)
+   : ( num(X), var(Y) )
+   => ( num(X), num(Y) )
+   + ( possibly_fails, covered ).
+
+:- true pred fib(X,Y)
+   : ( num(X), var(Y) )
+   => ( num(X), num(Y),
+        size(lb,int,Y,0.4472135954999579*1.618033988749895**int(X)-0.4472135954999579* -0.6180339887498949**int(X)) )
+   + ( cost(lb,arith,0),
+       cost(lb,'arith_operator_#/2',0),
+       cost(lb,'arith_operator_**/2',0),
+       cost(lb,'arith_operator_*/2',0),
+       cost(lb,'arith_operator_++/1',0),
+       cost(lb,'arith_operator_+/1',0),
+       cost(lb,'arith_operator_+/2',0),
+       cost(lb,'arith_operator_--/1',0),
+       cost(lb,'arith_operator_-/1',0),
+       cost(lb,'arith_operator_-/2',0),
+       cost(lb,'arith_operator_///2',0),
+       cost(lb,'arith_operator_//2',0),
+       cost(lb,'arith_operator_/\\/2',0),
+       cost(lb,'arith_operator_<</2',0),
+       cost(lb,'arith_operator_>>/2',0),
+       cost(lb,'arith_operator_\\//2',0),
+       cost(lb,'arith_operator_\\/1',0),
+       cost(lb,'arith_operator_abs/1',0),
+       cost(lb,'arith_operator_atan/1',0),
+       cost(lb,'arith_operator_ceiling/1',0),
+       cost(lb,'arith_operator_cos/1',0),
+       cost(lb,'arith_operator_exp/1',0),
+       cost(lb,'arith_operator_float/1',0),
+       cost(lb,'arith_operator_float_fractional_part/1',0),
+       cost(lb,'arith_operator_float_integer_part/1',0),
+       cost(lb,'arith_operator_floor/1',0),
+       cost(lb,'arith_operator_gcd/2',0),
+       cost(lb,'arith_operator_integer/1',0),
+       cost(lb,'arith_operator_log/1',0),
+       cost(lb,'arith_operator_mod/2',0),
+       cost(lb,'arith_operator_rem/2',0),
+       cost(lb,'arith_operator_round/1',0),
+       cost(lb,'arith_operator_sign/1',0),
+       cost(lb,'arith_operator_sqrt/1',0),
+       cost(lb,'arith_operator_truncate/1',0),
+       cost(lb,exectime_hlm_63,223.97903499090546),
+       cost(lb,exectime_model4,223.97903499090546),
+       cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,2),
+       cost(lb,steps,1),
+       cost(lb,viunif,0),
+       cost(lb,vounif,0) ).
+
+:- true pred fib(X,Y)
+   : ( num(X), var(Y) )
+   => ( num(X), num(Y),
+        size(ub,int,Y,0.4472135954999579*1.618033988749895**int(X)-0.4472135954999579* -0.6180339887498949**int(X)) )
+   + ( cost(ub,arith,278.7574664383561*1.618033988749895**int(X)+106.47587756164397* -0.6180339887498949**int(X)-385.2333440000001),
+       cost(ub,'arith_operator_#/2',0),
+       cost(ub,'arith_operator_**/2',0),
+       cost(ub,'arith_operator_*/2',0),
+       cost(ub,'arith_operator_++/1',0),
+       cost(ub,'arith_operator_+/1',0),
+       cost(ub,'arith_operator_+/2',0.7236067977499789*1.618033988749895**int(X)+0.27639320225002106* -0.6180339887498949**int(X)-1.0),
+       cost(ub,'arith_operator_--/1',0.7236067977499789*1.618033988749895**int(X)+0.27639320225002106* -0.6180339887498949**int(X)-1.0),
+       cost(ub,'arith_operator_-/1',0),
+       cost(ub,'arith_operator_-/2',0.7236067977499789*1.618033988749895**int(X)+0.27639320225002106* -0.6180339887498949**int(X)-1.0),
+       cost(ub,'arith_operator_///2',0),
+       cost(ub,'arith_operator_//2',0),
+       cost(ub,'arith_operator_/\\/2',0),
+       cost(ub,'arith_operator_<</2',0),
+       cost(ub,'arith_operator_>>/2',0),
+       cost(ub,'arith_operator_\\//2',0),
+       cost(ub,'arith_operator_\\/1',0),
+       cost(ub,'arith_operator_abs/1',0),
+       cost(ub,'arith_operator_atan/1',0),
+       cost(ub,'arith_operator_ceiling/1',0),
+       cost(ub,'arith_operator_cos/1',0),
+       cost(ub,'arith_operator_exp/1',0),
+       cost(ub,'arith_operator_float/1',0),
+       cost(ub,'arith_operator_float_fractional_part/1',0),
+       cost(ub,'arith_operator_float_integer_part/1',0),
+       cost(ub,'arith_operator_floor/1',0),
+       cost(ub,'arith_operator_gcd/2',0),
+       cost(ub,'arith_operator_integer/1',0),
+       cost(ub,'arith_operator_log/1',0),
+       cost(ub,'arith_operator_mod/2',0),
+       cost(ub,'arith_operator_rem/2',0),
+       cost(ub,'arith_operator_round/1',0),
+       cost(ub,'arith_operator_sign/1',0),
+       cost(ub,'arith_operator_sqrt/1',0),
+       cost(ub,'arith_operator_truncate/1',0),
+       cost(ub,exectime_hlm_63,800.7920592787018*1.618033988749895**int(X)+305.8753487234435* -0.6180339887498949**int(X)-729.5335020554247),
+       cost(ub,exectime_model4,1079.5495257170578*1.618033988749895**int(X)+412.3512262850875* -0.6180339887498949**int(X)-1114.7668460554248),
+       cost(ub,giunif,5.065247584249853*1.618033988749895**int(X)+1.9347524157501472* -0.6180339887498949**int(X)-6.0),
+       cost(ub,gounif,0.7236067977499789*1.618033988749895**int(X)+0.27639320225002106* -0.6180339887498949**int(X)),
+       cost(ub,nargs,2.8944271909999157*1.618033988749895**int(X)+1.1055728090000843* -0.6180339887498949**int(X)-2.0),
+       cost(ub,steps,1.4472135954999579*1.618033988749895**int(X)+0.5527864045000421* -0.6180339887498949**int(X)-1.0),
+       cost(ub,viunif,0.7236067977499789*1.618033988749895**int(X)+0.27639320225002106* -0.6180339887498949**int(X)-1.0),
+       cost(ub,vounif,0.7236067977499789*1.618033988749895**int(X)+0.27639320225002106* -0.6180339887498949**int(X)-1.0) ).
+
+:- true pred fib(X,Y)
+   : ( num(X), var(Y) )
+   => ( num(X), num(Y),
+        size_lb(int,Y,0.4472135954999579*exp(1.618033988749895,int(X))-0.4472135954999579*exp(-0.6180339887498949,int(X))),
+        size_ub(int,Y,0.4472135954999579*exp(1.618033988749895,int(X))-0.4472135954999579*exp(-0.6180339887498949,int(X))) )
+   + ( steps_lb(1), steps_ub(1.4472135954999579*exp(1.618033988749895,int(X))+0.5527864045000421*exp(-0.6180339887498949,int(X))-1.0) ).
+
+fib(0,0) :- !.
+fib(1,1) :- !.
+fib(M,N) :-
+    M>1,
+    M1 is M-1,
+    M2 is M-2,
+    fib(M1,N1),
+    fib(M2,N2),
+    N is N1+N2.
+
+

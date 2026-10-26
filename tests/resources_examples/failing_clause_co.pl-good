@@ -1,0 +1,190 @@
+:- module(_1,[],[assertions,nativeprops,regtypes,resdefs,predefres(res_all),predefres(res_steps),basicmodes]).
+
+:- prop bool/1+regtype.
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- prop bool(_A)
+   + regtype.
+
+:- true pred bool(_A)
+   : term(_A)
+   => bool(_A).
+
+:- true pred bool(_A)
+   : mshare([[_A]])
+   => ground([_A]).
+
+:- true pred bool(_A)
+   : term(_A)
+   => bool(_A)
+   + ( possibly_fails, not_covered ).
+
+:- true pred bool(_A)
+   : term(_A)
+   => ( bool(_A),
+        size(lb,size,_A,1) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,0),
+       cost(lb,steps,0),
+       cost(lb,viunif,0),
+       cost(lb,vounif,0) ).
+
+:- true pred bool(_A)
+   : term(_A)
+   => ( bool(_A),
+        size(ub,size,_A,1) )
+   + ( cost(ub,giunif,0),
+       cost(ub,gounif,2),
+       cost(ub,nargs,2),
+       cost(ub,steps,2),
+       cost(ub,viunif,0),
+       cost(ub,vounif,0) ).
+
+bool(true).
+bool(false).
+
+:- entry p(A,B)
+   : ( bool(A), var(B) ).
+
+:- true pred p(A,B)
+   : ( bool(A), term(B) )
+   => ( bool(A), nnegint(B) ).
+
+:- true pred p(A,B)
+   : ( mshare([[B]]),
+       var(B), ground([A]) )
+   => ground([A,B]).
+
+:- true pred p(A,B)
+   : ( bool(A), var(B) )
+   => ( bool(A), nnegint(B) )
+   + ( possibly_fails, covered ).
+
+:- true pred p(A,B)
+   : ( bool(A), var(B) )
+   => ( bool(A), nnegint(B),
+        size(lb,int,B,0) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,2),
+       cost(lb,steps,1),
+       cost(lb,viunif,1),
+       cost(lb,vounif,1) ).
+
+:- true pred p(A,B)
+   : ( bool(A), var(B) )
+   => ( bool(A), nnegint(B),
+        size(ub,int,B,0) )
+   + ( cost(ub,giunif,2),
+       cost(ub,gounif,1),
+       cost(ub,nargs,5),
+       cost(ub,steps,3),
+       cost(ub,viunif,1),
+       cost(ub,vounif,1) ).
+
+p(A,B) :-
+    q(A,B),
+    r(B).
+
+:- true pred q(_A,_B)
+   : ( bool(_A), term(_B) )
+   => ( bool(_A), nnegint(_B) ).
+
+:- true pred q(_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A]) )
+   => ground([_A,_B]).
+
+:- true pred q(_A,_B)
+   : ( bool(_A), var(_B) )
+   => ( bool(_A), nnegint(_B) )
+   + ( possibly_fails, covered ).
+
+:- true pred q(_A,_B)
+   : ( bool(_A), var(_B) )
+   => ( bool(_A), nnegint(_B),
+        size(lb,int,_B,0) )
+   + ( cost(lb,giunif,1),
+       cost(lb,gounif,1),
+       cost(lb,nargs,2),
+       cost(lb,steps,1),
+       cost(lb,viunif,0),
+       cost(lb,vounif,0) ).
+
+:- true pred q(_A,_B)
+   : ( bool(_A), var(_B) )
+   => ( bool(_A), nnegint(_B),
+        size(ub,int,_B,0) )
+   + ( cost(ub,giunif,1),
+       cost(ub,gounif,1),
+       cost(ub,nargs,2),
+       cost(ub,steps,1),
+       cost(ub,viunif,0),
+       cost(ub,vounif,0) ).
+
+q(false,100) :-
+    fail.
+q(true,0).
+
+:- true pred r(A)
+   : num(A)
+   => num(A).
+
+:- true pred r(A)
+   : ground([A])
+   => ground([A]).
+
+:- true pred r(A)
+   : num(A)
+   => num(A)
+   + ( not_fails, covered ).
+
+:- true pred r(A)
+   : num(A)
+   => num(A)
+   + ( cost(lb,giunif,2*int(A)+1),
+       cost(lb,gounif,0),
+       cost(lb,nargs,int(A)+1),
+       cost(lb,steps,int(A)+1),
+       cost(lb,viunif,int(A)),
+       cost(lb,vounif,0) ).
+
+:- true pred r(A)
+   : num(A)
+   => num(A)
+   + ( cost(ub,giunif,2*int(A)+1),
+       cost(ub,gounif,0),
+       cost(ub,nargs,int(A)+1),
+       cost(ub,steps,int(A)+1),
+       cost(ub,viunif,int(A)),
+       cost(ub,vounif,0) ).
+
+r(0) :- !.
+r(A) :-
+    A1 is A-1,
+    r(A1).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

@@ -1,0 +1,244 @@
+:- module(_1,[iqueen/5],[assertions,nativeprops,resdefs,predefres(res_all),basicmodes,regtypes]).
+
+:- doc(author,"Nai-Wei Lin").
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"This program plays the inverse n-queens game.").
+
+:- resource res_steps.
+
+:- head_cost(ub,res_steps,1).
+
+:- head_cost(lb,res_steps,1).
+
+:- literal_cost(ub,res_steps,0).
+
+:- literal_cost(lb,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,0).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- use_module(library(numlists),[intlist/1]).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry iqueen(_A,_B,_C,_D,_E)
+   : ( int(_A), int(_B), int(_C), int(_D), int(_E) ).
+
+:- true pred iqueen(X1,X2,X3,X4,X5)
+   : ( int(X1), int(X2), int(X3), int(X4), int(X5) )
+   => ( int(X1), int(X2), int(X3), int(X4), int(X5) ).
+
+:- true pred iqueen(X1,X2,X3,X4,X5)
+   : ground([X1,X2,X3,X4,X5])
+   => ground([X1,X2,X3,X4,X5]).
+
+:- true pred iqueen(X1,X2,X3,X4,X5)
+   : ( int(X1), int(X2), int(X3), int(X4), int(X5) )
+   => ( int(X1), int(X2), int(X3), int(X4), int(X5) )
+   + ( possibly_fails, covered ).
+
+:- true pred iqueen(X1,X2,X3,X4,X5)
+   : ( int(X1), int(X2), int(X3), int(X4), int(X5) )
+   => ( int(X1), int(X2), int(X3), int(X4), int(X5) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,5),
+       cost(lb,res_steps,1),
+       cost(lb,steps,1),
+       cost(lb,viunif,5),
+       cost(lb,vounif,0) ).
+
+:- true pred iqueen(X1,X2,X3,X4,X5)
+   : ( int(X1), int(X2), int(X3), int(X4), int(X5) )
+   => ( int(X1), int(X2), int(X3), int(X4), int(X5) )
+   + ( cost(ub,giunif,72.0),
+       cost(ub,gounif,0),
+       cost(ub,nargs,86.0),
+       cost(ub,res_steps,32.0),
+       cost(ub,steps,32.0),
+       cost(ub,viunif,95.0),
+       cost(ub,vounif,0) ).
+
+:- true pred iqueen(X1,X2,X3,X4,X5)
+   : ( int(X1), int(X2), int(X3), int(X4), int(X5) )
+   => ( int(X1), int(X2), int(X3), int(X4), int(X5) )
+   + ( steps_lb(1), steps_ub(32.0) ).
+
+iqueen(X1,X2,X3,X4,X5) :-
+    safe([X1,X2,X3,X4,X5]).
+
+:- true pred safe(_A)
+   : intlist(_A)
+   => intlist(_A).
+
+:- true pred safe(_A)
+   : ground([_A])
+   => ground([_A]).
+
+:- true pred safe(_A)
+   : intlist(_A)
+   => intlist(_A)
+   + ( possibly_fails, covered ).
+
+:- true pred safe(_A)
+   : intlist(_A)
+   => intlist(_A)
+   + ( cost(lb,giunif,1),
+       cost(lb,gounif,0),
+       cost(lb,nargs,1),
+       cost(lb,res_steps,1),
+       cost(lb,steps,1),
+       cost(lb,viunif,0),
+       cost(lb,vounif,0) ).
+
+:- true pred safe(_A)
+   : intlist(_A)
+   => intlist(_A)
+   + ( cost(ub,giunif,2.5*length(_A)**2+0.5*length(_A)+1),
+       cost(ub,gounif,0),
+       cost(ub,nargs,3.0*length(_A)**2+length(_A)+1),
+       cost(ub,res_steps,length(_A)**2+length(_A)+1),
+       cost(ub,steps,length(_A)**2+length(_A)+1),
+       cost(ub,viunif,3.5*length(_A)**2+0.5*length(_A)),
+       cost(ub,vounif,0) ).
+
+:- true pred safe(_A)
+   : intlist(_A)
+   => intlist(_A)
+   + ( steps_lb(1), steps_ub(exp(length(_A),2)+length(_A)+1) ).
+
+safe([]).
+safe([X|L]) :-
+    attacks(L,X,1),
+    safe(L).
+
+:- trust comp attacks(A,B,C)
+   + ( size_metric(A,length), size_metric(B,int), size_metric(C,void) ).
+
+:- true pred attacks(A,B,C)
+   : ( intlist(A), int(B), num(C) )
+   => ( intlist(A), int(B), num(C) ).
+
+:- true pred attacks(A,B,C)
+   : ground([A,B,C])
+   => ground([A,B,C]).
+
+:- true pred attacks(A,B,C)
+   : ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
+   => ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
+   + ( possibly_fails, covered ).
+
+:- true pred attacks(A,B,C)
+   : ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
+   => ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
+   + ( cost(lb,giunif,1),
+       cost(lb,gounif,0),
+       cost(lb,nargs,3),
+       cost(lb,res_steps,1),
+       cost(lb,steps,1),
+       cost(lb,viunif,2),
+       cost(lb,vounif,0) ).
+
+:- true pred attacks(A,B,C)
+   : ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
+   => ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
+   + ( cost(ub,giunif,5*length(A)+1),
+       cost(ub,gounif,0),
+       cost(ub,nargs,6*length(A)+3),
+       cost(ub,res_steps,2*length(A)+1),
+       cost(ub,steps,2*length(A)+1),
+       cost(ub,viunif,7*length(A)+2),
+       cost(ub,vounif,0) ).
+
+:- true pred attacks(A,B,C)
+   : ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
+   => ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
+   + ( steps_lb(1), steps_ub(2*length(A)+1) ).
+
+attacks([],_1,_2).
+attacks([Y|L],X,D) :-
+    attack(X,Y,D),
+    D1 is D+1,
+    attacks(L,X,D1).
+
+:- trust comp attack(A,B,C)
+   + ( size_metric(A,int), size_metric(B,int), size_metric(C,void) ).
+
+:- true pred attack(A,B,C)
+   : ( int(A), int(B), num(C) )
+   => ( int(A), int(B), num(C) ).
+
+:- true pred attack(A,B,C)
+   : ground([A,B,C])
+   => ground([A,B,C]).
+
+:- true pred attack(A,B,C)
+   : ( int(A), int(B), num(C) )
+   => ( int(A), int(B), num(C) )
+   + ( possibly_fails, covered ).
+
+:- true pred attack(A,B,C)
+   : ( int(A), int(B), num(C) )
+   => ( int(A), int(B), num(C) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,3),
+       cost(lb,res_steps,1),
+       cost(lb,steps,1),
+       cost(lb,viunif,3),
+       cost(lb,vounif,0) ).
+
+:- true pred attack(A,B,C)
+   : ( int(A), int(B), num(C) )
+   => ( int(A), int(B), num(C) )
+   + ( cost(ub,giunif,2),
+       cost(ub,gounif,0),
+       cost(ub,nargs,3),
+       cost(ub,res_steps,1),
+       cost(ub,steps,1),
+       cost(ub,viunif,3),
+       cost(ub,vounif,0) ).
+
+:- true pred attack(A,B,C)
+   : ( int(A), int(B), num(C) )
+   => ( int(A), int(B), num(C) )
+   + ( steps_lb(1), steps_ub(1) ).
+
+attack(X,Y,_1) :-
+    X=:=Y,
+    !.
+attack(X,Y,D) :-
+    Y-X=:=D,
+    !.
+attack(X,Y,D) :-
+    Y-X=:= -D.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

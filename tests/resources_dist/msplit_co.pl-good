@@ -1,0 +1,81 @@
+:- module(_V1,[msplit/3],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- use_module(library(numlists),[numlist/1]).
+
+:- entry msplit(_A,_B,_C)
+   : ( numlist(_A), var(_B), var(_C) ).
+
+:- true pred msplit(_A,_B,_C)
+   : ( numlist(_A), term(_B), term(_C) )
+   => ( numlist(_A), numlist(_B), numlist(_C) ).
+
+:- true pred msplit(_A,_B,_C)
+   : ( mshare([[_B],[_B,_C],[_C]]),
+       ground([_A]) )
+   => ground([_A,_B,_C]).
+
+:- true pred msplit(_A,_B,_C)
+   : ( mshare([[_B],[_B,_C],[_C]]),
+       var(_B), var(_C), ground([_A]), numlist(_A), term(_B), term(_C) )
+   => ( ground([_A,_B,_C]), numlist(_A), numlist(_B), numlist(_C) )
+   + ( version_id(16), [possibly_fails,possibly_not_covered] ).
+
+:- true pred msplit(_A,_B,_C)
+   : ( mshare([[_B],[_B,_C],[_C]]),
+       ground([_A]), numlist(_A), term(_B), term(_C) )
+   => ( ground([_A,_B,_C]), numlist(_A), numlist(_B), numlist(_C) )
+   + ( version_id(17), [possibly_fails,possibly_not_covered] ).
+
+:- true pred msplit(_A,_B,_C)
+   : ( mshare([[_B],[_B,_C],[_C]]),
+       var(_B), var(_C), ground([_A]), numlist(_A), term(_B), term(_C) )
+   => ( ground([_A,_B,_C]), numlist(_A), numlist(_B), numlist(_C) )
+   + ( version_id(22), [is_det,mut_exclusive] ).
+
+:- true pred msplit(_A,_B,_C)
+   : ( mshare([[_B],[_B,_C],[_C]]),
+       ground([_A]), numlist(_A), term(_B), term(_C) )
+   => ( ground([_A,_B,_C]), numlist(_A), numlist(_B), numlist(_C) )
+   + ( version_id(23), [is_det,mut_exclusive] ).
+
+:- true pred msplit(_A,_B,_C)
+   : ( numlist(_A), term(_B), term(_C) )
+   => ( numlist(_A), numlist(_B), numlist(_C),
+        size(lb,length,_B,- (0.25* -1.0**length(_A))+0.5*length(_A)+0.25),
+        size(lb,length,_C,0.25* -1.0**length(_A)+0.5*length(_A)-0.25) )
+   + cost(lb,steps,0).
+
+:- true pred msplit(_A,_B,_C)
+   : ( numlist(_A), term(_B), term(_C) )
+   => ( numlist(_A), numlist(_B), numlist(_C),
+        size(ub,length,_B,- (0.25* -1.0**length(_A))+0.5*length(_A)+0.25),
+        size(ub,length,_C,0.25* -1.0**length(_A)+0.5*length(_A)-0.25) )
+   + cost(ub,steps,0.25* -1.0**length(_A)+0.5*length(_A)+0.75).
+
+msplit([],[],[]).
+msplit([X],[X],[]).
+msplit([X,Y|R],[X|R1],[Y|R2]) :-
+    msplit(R,R1,R2).
+
+
+:- regtype rt48/1.
+rt48([]).
+rt48([A|B]) :-
+    num(A),
+    numlist(B).
+
+:- regtype rt51/1.
+rt51([]).
+rt51([A|B]) :-
+    num(A),
+    numlist(B).
+
+:- regtype rt53/1.
+rt53([]).
+rt53([A|B]) :-
+    num(A),
+    numlist(B).
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

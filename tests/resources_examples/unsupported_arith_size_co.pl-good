@@ -1,0 +1,124 @@
+:- module(_1,[app/3,half/2,md/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry half(X,Y)
+   : ( int(X), ground(X), var(Y) ).
+
+:- true pred half(X,Y)
+   : ( int(X), term(Y) )
+   => ( int(X), num(Y) ).
+
+:- true pred half(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred half(X,Y)
+   : ( int(X), var(Y) )
+   => ( int(X), num(Y) )
+   + ( not_fails, covered ).
+
+:- true pred half(X,Y)
+   : ( int(X), var(Y) )
+   => ( int(X), num(Y),
+        size(lb,int,Y,0) )
+   + cost(lb,steps,1).
+
+:- true pred half(X,Y)
+   : ( int(X), var(Y) )
+   => ( int(X), num(Y),
+        size(ub,int,Y,inf) )
+   + cost(ub,steps,1).
+
+:- true pred half(X,Y)
+   : ( int(X), var(Y) )
+   => ( int(X), num(Y),
+        size_lb(int,Y,0),
+        size_ub(int,Y,inf) )
+   + ( steps_lb(1), steps_ub(1) ).
+
+half(X,Y) :-
+    Y is X//2.
+
+:- entry md(X,Y)
+   : ( int(X), ground(X), var(Y) ).
+
+:- true pred md(X,Y)
+   : ( int(X), term(Y) )
+   => ( int(X), num(Y) ).
+
+:- true pred md(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred md(X,Y)
+   : ( int(X), var(Y) )
+   => ( int(X), num(Y) )
+   + ( not_fails, covered ).
+
+:- true pred md(X,Y)
+   : ( int(X), var(Y) )
+   => ( int(X), num(Y),
+        size(lb,int,Y,0) )
+   + cost(lb,steps,1).
+
+:- true pred md(X,Y)
+   : ( int(X), var(Y) )
+   => ( int(X), num(Y),
+        size(ub,int,Y,inf) )
+   + cost(ub,steps,1).
+
+:- true pred md(X,Y)
+   : ( int(X), var(Y) )
+   => ( int(X), num(Y),
+        size_lb(int,Y,0),
+        size_ub(int,Y,inf) )
+   + ( steps_lb(1), steps_ub(1) ).
+
+md(X,Y) :-
+    Y is X mod 7.
+
+:- entry app(X,Y,Z)
+   : ( list(X), ground(X), list(Y), ground(Y), var(Z) ).
+
+:- true pred app(X,Y,Z)
+   : ( list(X), list(Y), term(Z) )
+   => ( list(X), list(Y), list(Z) ).
+
+:- true pred app(X,Y,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([X,Y]) )
+   => ground([X,Y,Z]).
+
+:- true pred app(X,Y,Z)
+   : ( list(X), list(Y), var(Z) )
+   => ( list(X), list(Y), list(Z) )
+   + ( not_fails, covered ).
+
+:- true pred app(X,Y,Z)
+   : ( list(X), list(Y), var(Z) )
+   => ( list(X), list(Y), list(Z),
+        size(lb,length,Z,length(Y)+length(X)) )
+   + cost(lb,steps,length(X)+1).
+
+:- true pred app(X,Y,Z)
+   : ( list(X), list(Y), var(Z) )
+   => ( list(X), list(Y), list(Z),
+        size(ub,length,Z,length(Y)+length(X)) )
+   + cost(ub,steps,length(X)+1).
+
+:- true pred app(X,Y,Z)
+   : ( list(X), list(Y), var(Z) )
+   => ( list(X), list(Y), list(Z),
+        size_lb(length,Z,length(Y)+length(X)),
+        size_ub(length,Z,length(Y)+length(X)) )
+   + ( steps_lb(length(X)+1), steps_ub(length(X)+1) ).
+
+app([],L,L).
+app([H|T],L,[H|R]) :-
+    app(T,L,R).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

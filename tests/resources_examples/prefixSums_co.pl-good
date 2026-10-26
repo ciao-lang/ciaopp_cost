@@ -1,0 +1,96 @@
+:- module(_1,[prefixSum/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- doc(title,"Sum of prefixes of a list of numbers").
+
+:- doc(author,"Maximiliano Klemen").
+
+:- doc(module,"
+    For a given list [a_1,...,a_n], where a_i is a term of type num,
+    prefixSum returns [s_1,...,s_n], where s_i is a_1+...+a_i.  
+  ").
+
+:- use_module(library(numlists),[numlist/1]).
+
+:- entry prefixSum(_A,_B)
+   : ( numlist(_A), var(_B) ).
+
+:- true pred prefixSum(_A,_B)
+   : ( numlist(_A), term(_B) )
+   => ( numlist(_A), numlist(_B) ).
+
+:- true pred prefixSum(_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_A]) )
+   => ground([_A,_B]).
+
+:- true pred prefixSum(_A,_B)
+   : ( numlist(_A), var(_B) )
+   => ( numlist(_A), numlist(_B) )
+   + ( not_fails, covered ).
+
+:- true pred prefixSum(_A,_B)
+   : ( numlist(_A), var(_B) )
+   => ( numlist(_A), numlist(_B),
+        size(lb,length,_B,length(_A)) )
+   + cost(lb,steps,0.5*length(_A)**2+1.5*length(_A)+1).
+
+:- true pred prefixSum(_A,_B)
+   : ( numlist(_A), var(_B) )
+   => ( numlist(_A), numlist(_B),
+        size(ub,length,_B,length(_A)) )
+   + cost(ub,steps,0.5*length(_A)**2+1.5*length(_A)+1).
+
+:- true pred prefixSum(_A,_B)
+   : ( numlist(_A), var(_B) )
+   => ( numlist(_A), numlist(_B),
+        size_lb(length,_B,length(_A)),
+        size_ub(length,_B,length(_A)) )
+   + ( steps_lb(0.5*exp(length(_A),2)+1.5*length(_A)+1), steps_ub(0.5*exp(length(_A),2)+1.5*length(_A)+1) ).
+
+prefixSum([],[]).
+prefixSum([X|L],[X|LL]) :-
+    prefixSum(L,TLL),
+    add(X,TLL,LL).
+
+:- true pred add(_1,_A,_B)
+   : ( num(_1), numlist(_A), term(_B) )
+   => ( num(_1), numlist(_A), numlist(_B) ).
+
+:- true pred add(_1,_A,_B)
+   : ( mshare([[_B]]),
+       var(_B), ground([_1,_A]) )
+   => ground([_1,_A,_B]).
+
+:- true pred add(_1,_A,_B)
+   : ( num(_1), numlist(_A), var(_B) )
+   => ( num(_1), numlist(_A), numlist(_B) )
+   + ( not_fails, covered ).
+
+:- true pred add(_1,_A,_B)
+   : ( num(_1), numlist(_A), var(_B) )
+   => ( num(_1), numlist(_A), numlist(_B),
+        size(lb,length,_B,length(_A)) )
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred add(_1,_A,_B)
+   : ( num(_1), numlist(_A), var(_B) )
+   => ( num(_1), numlist(_A), numlist(_B),
+        size(ub,length,_B,length(_A)) )
+   + cost(ub,steps,length(_A)+1).
+
+:- true pred add(_1,_A,_B)
+   : ( num(_1), numlist(_A), var(_B) )
+   => ( num(_1), numlist(_A), numlist(_B),
+        size_lb(length,_B,length(_A)),
+        size_ub(length,_B,length(_A)) )
+   + ( steps_lb(length(_A)+1), steps_ub(length(_A)+1) ).
+
+add(_1,[],[]).
+add(X,[T|L],[TT|LL]) :-
+    TT is X+T,
+    add(X,L,LL).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

@@ -1,0 +1,273 @@
+:- module(_1,[p/2,delta_res_steps/2,call_res_steps/2],[assertions,basicmodes,regtypes,resdefs,library(resdefs/resources_decl),nativeprops]).
+
+:- prop zero/1+regtype.
+
+:- prop one/1+regtype.
+
+:- resource res_steps.
+
+:- literal_cost(ub,res_steps,'pqr_cm:call_res_steps').
+
+:- load_resource_module(ciaopp_tests(resources_examples/pqr_cm)).
+
+:- head_cost(ub,res_steps,0).
+
+:- head_cost(lb,res_steps,0).
+
+:- literal_cost(lb,res_steps,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,inf).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- prop zero(_A)
+   + regtype.
+
+:- true pred zero(_A)
+   : term(_A)
+   => zero(_A).
+
+:- true pred zero(_A)
+   : mshare([[_A]])
+   => ground([_A]).
+
+:- true pred zero(_A)
+   : term(_A)
+   => zero(_A)
+   + ( possibly_fails, not_covered ).
+
+:- true pred zero(_A)
+   : term(_A)
+   => ( zero(_A),
+        size(lb,int,_A,0) )
+   + cost(lb,res_steps,0).
+
+:- true pred zero(_A)
+   : term(_A)
+   => ( zero(_A),
+        size(ub,int,_A,0) )
+   + cost(ub,res_steps,0).
+
+:- true pred zero(_A)
+   : term(_A)
+   => ( zero(_A),
+        size_lb(int,_A,0),
+        size_ub(int,_A,0) )
+   + ( steps_lb(0), steps_ub(1) ).
+
+zero(0).
+
+:- prop one(_A)
+   + regtype.
+
+:- true pred one(_A)
+   : term(_A)
+   => one(_A).
+
+:- true pred one(_A)
+   : mshare([[_A]])
+   => ground([_A]).
+
+:- true pred one(_A)
+   : term(_A)
+   => one(_A)
+   + ( possibly_fails, not_covered ).
+
+:- true pred one(_A)
+   : term(_A)
+   => ( one(_A),
+        size(lb,int,_A,1) )
+   + cost(lb,res_steps,0).
+
+:- true pred one(_A)
+   : term(_A)
+   => ( one(_A),
+        size(ub,int,_A,1) )
+   + cost(ub,res_steps,0).
+
+:- true pred one(_A)
+   : term(_A)
+   => ( one(_A),
+        size_lb(int,_A,1),
+        size_ub(int,_A,1) )
+   + ( steps_lb(0), steps_ub(1) ).
+
+one(1).
+
+:- trust comp p(X,Y)
+   + ( head_cost(ub,res_steps,1),
+       literal_cost(ub,res_steps,0) ).
+
+:- entry p(X,Y)
+   : ( nonvar(X), nonvar(Y) ).
+
+:- true pred p(X,Y)
+   : ( term(X), term(Y) )
+   => ( term(X), term(Y) ).
+
+:- true pred p(X,Y)
+   : mshare([[X],[X,Y],[Y]])
+   => mshare([[X],[X,Y],[Y]]).
+
+:- true pred p(X,Y)
+   : ( term(X), term(Y) )
+   => ( term(X), term(Y) )
+   + ( not_fails, covered ).
+
+:- true pred p(X,Y)
+   : ( term(X), term(Y) )
+   => ( term(X), term(Y) )
+   + cost(lb,res_steps,0).
+
+:- true pred p(X,Y)
+   : ( term(X), term(Y) )
+   => ( term(X), term(Y) )
+   + cost(ub,res_steps,11).
+
+:- true pred p(X,Y)
+   : ( term(X), term(Y) )
+   => ( term(X), term(Y) )
+   + ( steps_lb(3), steps_ub(3) ).
+
+p(X,Y) :-
+    q(X),
+    r(Y).
+
+:- trust comp q(X)
+   : nonvar(X)
+   + cost(ub,res_steps,6).
+
+:- true pred q(X)
+   : term(X)
+   => term(X).
+
+:- true pred q(X)
+   : mshare([[X]])
+   => mshare([[X]]).
+
+:- true pred q(X)
+   : term(X)
+   => term(X)
+   + ( not_fails, covered ).
+
+:- true pred q(X)
+   : term(X)
+   => term(X)
+   + cost(lb,res_steps,0).
+
+:- true pred q(X)
+   : term(X)
+   => term(X)
+   + cost(ub,res_steps,6).
+
+:- true pred q(X)
+   : term(X)
+   => term(X)
+   + ( steps_lb(1), steps_ub(1) ).
+
+q(_1).
+
+:- trust comp r(X)
+   : nonvar(X)
+   + cost(ub,res_steps,5).
+
+:- true pred r(X)
+   : term(X)
+   => term(X).
+
+:- true pred r(X)
+   : mshare([[X]])
+   => mshare([[X]]).
+
+:- true pred r(X)
+   : term(X)
+   => term(X)
+   + ( not_fails, covered ).
+
+:- true pred r(X)
+   : term(X)
+   => term(X)
+   + cost(lb,res_steps,0).
+
+:- true pred r(X)
+   : term(X)
+   => term(X)
+   + cost(ub,res_steps,5).
+
+:- true pred r(X)
+   : term(X)
+   => term(X)
+   + ( steps_lb(1), steps_ub(1) ).
+
+r(_1).
+
+:- true pred delta_res_steps(_1,_A)
+   : ( term(_1), term(_A) )
+   => ( term(_1), one(_A) ).
+
+:- true pred delta_res_steps(_1,_A)
+   : mshare([[_1],[_1,_A],[_A]])
+   => ( mshare([[_1]]),
+        ground([_A]) ).
+
+:- true pred delta_res_steps(_1,_A)
+   : ( term(_1), term(_A) )
+   => ( term(_1), one(_A) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred delta_res_steps(_1,_A)
+   : ( term(_1), term(_A) )
+   => ( term(_1), one(_A) )
+   + cost(lb,res_steps,0).
+
+:- true pred delta_res_steps(_1,_A)
+   : ( term(_1), term(_A) )
+   => ( term(_1), one(_A) )
+   + cost(ub,res_steps,inf).
+
+:- true pred delta_res_steps(_1,_A)
+   : ( term(_1), term(_A) )
+   => ( term(_1), one(_A) )
+   + ( steps_lb(0), steps_ub(1) ).
+
+delta_res_steps(_1,1) :- !.
+
+:- true pred call_res_steps(_1,_A)
+   : ( term(_1), term(_A) )
+   => ( term(_1), zero(_A) ).
+
+:- true pred call_res_steps(_1,_A)
+   : mshare([[_1],[_1,_A],[_A]])
+   => ( mshare([[_1]]),
+        ground([_A]) ).
+
+:- true pred call_res_steps(_1,_A)
+   : ( term(_1), term(_A) )
+   => ( term(_1), zero(_A) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred call_res_steps(_1,_A)
+   : ( term(_1), term(_A) )
+   => ( term(_1), zero(_A) )
+   + cost(lb,res_steps,0).
+
+:- true pred call_res_steps(_1,_A)
+   : ( term(_1), term(_A) )
+   => ( term(_1), zero(_A) )
+   + cost(ub,res_steps,inf).
+
+:- true pred call_res_steps(_1,_A)
+   : ( term(_1), term(_A) )
+   => ( term(_1), zero(_A) )
+   + ( steps_lb(0), steps_ub(1) ).
+
+call_res_steps(_1,0) :- !.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

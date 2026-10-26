@@ -1,0 +1,10 @@
+parameter (pair (list mutez) (list mutez)) ;
+storage (list mutez) ;
+code { CAR ;
+       UNPAIR ;
+       NIL mutez ;
+       SWAP ;
+       ITER { CONS } ;
+       ITER { CONS } ;
+       NIL operation ;
+       PAIR }

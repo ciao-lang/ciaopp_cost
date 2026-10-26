@@ -1,0 +1,79 @@
+:- module(_1,[f/8],[assertions,resdefs,predefres(res_steps),predefres(res_all),nativeprops,basicmodes,regtypes]).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry f(X,Y0,Y1,Y2,Y3,Y4,Y5,R)
+   : ( nnegint(X), num(Y0), num(Y1), num(Y2), num(Y3), num(Y4), num(Y5), var(R) ).
+
+:- true pred f(X,Y0,Y1,Y2,Y3,Y4,Y5,R)
+   : ( num(X), num(Y0), num(Y1), num(Y2), num(Y3), num(Y4), num(Y5), term(R) )
+   => ( (runtime_control:clockfreq_result(X)), (runtime_control:clockfreq_result(Y0)), (runtime_control:clockfreq_result(Y1)), (runtime_control:clockfreq_result(Y2)), (runtime_control:clockfreq_result(Y3)), (runtime_control:clockfreq_result(Y4)), (runtime_control:clockfreq_result(Y5)), (runtime_control:clockfreq_result(R)) ).
+
+:- true pred f(X,Y0,Y1,Y2,Y3,Y4,Y5,R)
+   : ( mshare([[R]]),
+       var(R), ground([X,Y0,Y1,Y2,Y3,Y4,Y5]) )
+   => ground([X,Y0,Y1,Y2,Y3,Y4,Y5,R]).
+
+:- true pred f(X,Y0,Y1,Y2,Y3,Y4,Y5,R)
+   : ( num(X), num(Y0), num(Y1), num(Y2), num(Y3), num(Y4), num(Y5), var(R) )
+   => ( (runtime_control:clockfreq_result(X)), (runtime_control:clockfreq_result(Y0)), (runtime_control:clockfreq_result(Y1)), (runtime_control:clockfreq_result(Y2)), (runtime_control:clockfreq_result(Y3)), (runtime_control:clockfreq_result(Y4)), (runtime_control:clockfreq_result(Y5)), (runtime_control:clockfreq_result(R)) )
+   + ( not_fails, covered ).
+
+:- true pred f(X,Y0,Y1,Y2,Y3,Y4,Y5,R)
+   : ( num(X), num(Y0), num(Y1), num(Y2), num(Y3), num(Y4), num(Y5), var(R) )
+   => ( (runtime_control:clockfreq_result(X)), (runtime_control:clockfreq_result(Y0)), (runtime_control:clockfreq_result(Y1)), (runtime_control:clockfreq_result(Y2)), (runtime_control:clockfreq_result(Y3)), (runtime_control:clockfreq_result(Y4)), (runtime_control:clockfreq_result(Y5)), (runtime_control:clockfreq_result(R)),
+        size(lb,int,R,60*(3**int(X)*int(X)**3)+int(Y5)*3**int(X)+12*(int(Y4)*3**int(X)*int(X)**2)+15*(int(Y3)*3**int(X)*int(X)**2)+20*(int(Y2)*3**int(X)*int(X)**2)+int(Y2)*int(Y3)*int(Y4)*3**int(X)+int(Y0)*3**int(X)*log(int(Y1)+2*int(X))+int(X)*3**int(X)*log(int(Y1)+2*int(X))-2*(int(X)*3**int(X))+3*(int(X)*int(Y3)*int(Y4)*3**int(X))+4*(int(X)*int(Y2)*int(Y4)*3**int(X))+5*(int(X)*int(Y2)*int(Y3)*3**int(X))) )
+   + ( cost(lb,giunif,16*int(X)+7),
+       cost(lb,gounif,0),
+       cost(lb,nargs,8*int(X)+8),
+       cost(lb,steps,int(X)+1),
+       cost(lb,viunif,7*int(X)+6),
+       cost(lb,vounif,int(X)+1) ).
+
+:- true pred f(X,Y0,Y1,Y2,Y3,Y4,Y5,R)
+   : ( num(X), num(Y0), num(Y1), num(Y2), num(Y3), num(Y4), num(Y5), var(R) )
+   => ( (runtime_control:clockfreq_result(X)), (runtime_control:clockfreq_result(Y0)), (runtime_control:clockfreq_result(Y1)), (runtime_control:clockfreq_result(Y2)), (runtime_control:clockfreq_result(Y3)), (runtime_control:clockfreq_result(Y4)), (runtime_control:clockfreq_result(Y5)), (runtime_control:clockfreq_result(R)),
+        size(ub,int,R,60*(3**int(X)*int(X)**3)+int(Y5)*3**int(X)+12*(int(Y4)*3**int(X)*int(X)**2)+15*(int(Y3)*3**int(X)*int(X)**2)+20*(int(Y2)*3**int(X)*int(X)**2)+int(Y2)*int(Y3)*int(Y4)*3**int(X)+int(Y0)*3**int(X)*log(int(Y1)+2*int(X))+int(X)*3**int(X)*log(int(Y1)+2*int(X))-2*(int(X)*3**int(X))+3*(int(X)*int(Y3)*int(Y4)*3**int(X))+4*(int(X)*int(Y2)*int(Y4)*3**int(X))+5*(int(X)*int(Y2)*int(Y3)*3**int(X))) )
+   + ( cost(ub,giunif,16*int(X)+7),
+       cost(ub,gounif,0),
+       cost(ub,nargs,8*int(X)+8),
+       cost(ub,steps,int(X)+1),
+       cost(ub,viunif,7*int(X)+6),
+       cost(ub,vounif,int(X)+1) ).
+
+f(0,Y0,Y1,Y2,Y3,Y4,Y5,R) :-
+    !,
+    R is Y0*log(Y1)+Y2*Y3*Y4+Y5.
+f(X,Y0,Y1,Y2,Y3,Y4,Y5,R1) :-
+    X1 is X-1,
+    DY0 is Y0+1,
+    DY1 is Y1+2,
+    DY2 is Y2+3,
+    DY3 is Y3+4,
+    DY4 is Y4+5,
+    DY5 is Y5-2,
+    f(X1,DY0,DY1,DY2,DY3,DY4,DY5,R0),
+    R1 is R0*3.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

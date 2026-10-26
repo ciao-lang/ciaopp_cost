@@ -1,0 +1,301 @@
+:- module(_1,[safe/2],[assertions,nativeprops,resdefs,predefres(res_all),basicmodes,regtypes]).
+
+:- doc(author,"Nai-Wei Lin").
+
+:- doc(author,"Edison Mera").
+
+:- doc(module,"This program plays the n-queens game.").
+
+:- resource res_steps.
+
+:- head_cost(ub,res_steps,1).
+
+:- literal_cost(ub,res_steps,0).
+
+:- head_cost(lb,res_steps,1).
+
+:- literal_cost(ub,res_steps,0).
+
+:- trust_default+cost(ub,res_steps,0).
+
+:- trust_default+cost(lb,res_steps,0).
+
+:- default_cost(ub,giunif,inf).
+
+:- default_cost(lb,giunif,0).
+
+:- default_cost(ub,gounif,inf).
+
+:- default_cost(lb,gounif,0).
+
+:- default_cost(ub,nargs,inf).
+
+:- default_cost(lb,nargs,0).
+
+:- literal_cost(lb,res_steps,0).
+
+:- default_cost(ub,res_steps,inf).
+
+:- default_cost(lb,res_steps,0).
+
+:- default_cost(ub,viunif,inf).
+
+:- default_cost(lb,viunif,0).
+
+:- default_cost(ub,vounif,inf).
+
+:- default_cost(lb,vounif,0).
+
+:- entry safe(_A,_B)
+   : ( int(_A), var(_B) ).
+
+:- true pred safe(N,Queens)
+   : ( int(N), term(Queens) )
+   => ( int(N), gnd(Queens) ).
+
+:- true pred safe(N,Queens)
+   : ( mshare([[Queens]]),
+       var(Queens), ground([N]) )
+   => ground([N,Queens]).
+
+:- true pred safe(N,Queens)
+   : ( int(N), var(Queens) )
+   => ( int(N), gnd(Queens) )
+   + ( possibly_fails, covered ).
+
+:- true pred safe(N,Queens)
+   : ( int(N), var(Queens) )
+   => ( int(N), gnd(Queens),
+        size(lb,length,Queens,int(N)) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,2),
+       cost(lb,res_steps,1),
+       cost(lb,steps,1),
+       cost(lb,viunif,1),
+       cost(lb,vounif,1) ).
+
+:- true pred safe(N,Queens)
+   : ( int(N), var(Queens) )
+   => ( int(N), gnd(Queens),
+        size(ub,length,Queens,int(N)) )
+   + ( cost(ub,giunif,sum($(j),1,int(N),6*($(j)*int(N)** $(j)))+3*int(N)+1),
+       cost(ub,gounif,2*int(N)+1),
+       cost(ub,nargs,sum($(j),1,int(N),2*int(N)** $(j))+sum($(j),1,int(N),4*($(j)*int(N)** $(j)))+3*int(N)+5),
+       cost(ub,res_steps,sum($(j),1,int(N),int(N)** $(j))+sum($(j),1,int(N),2*($(j)*int(N)** $(j)))+int(N)+2),
+       cost(ub,steps,sum($(j),1,int(N),int(N)** $(j))+sum($(j),1,int(N),2*($(j)*int(N)** $(j)))+int(N)+2),
+       cost(ub,viunif,sum($(j),1,int(N),- (4*int(N)** $(j)))+sum($(j),1,int(N),7*($(j)*int(N)** $(j)))+2*int(N)+2),
+       cost(ub,vounif,sum($(j),1,int(N),2*int(N)** $(j))+3*int(N)+1) ).
+
+:- true pred safe(N,Queens)
+   : ( int(N), var(Queens) )
+   => ( int(N), gnd(Queens),
+        size_lb(length,Queens,int(N)),
+        size_ub(length,Queens,int(N)) )
+   + ( steps_lb(1), steps_ub(inf) ).
+
+safe(N,Queens) :-
+    extend(N,N,Queens).
+
+:- true pred extend(M,_1,_A)
+   : ( num(M), int(_1), term(_A) )
+   => ( num(M), int(_1), gnd(_A) ).
+
+:- true pred extend(M,_1,_A)
+   : ( mshare([[_A]]),
+       var(_A), ground([M,_1]) )
+   => ground([M,_1,_A]).
+
+:- true pred extend(M,_1,_A)
+   : ( num(M), int(_1), var(_A) )
+   => ( num(M), int(_1), gnd(_A) )
+   + ( possibly_fails, covered ).
+
+:- true pred extend(M,_1,_A)
+   : ( num(M), int(_1), var(_A) )
+   => ( num(M), int(_1), gnd(_A),
+        size(lb,length,_A,int(M)) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,1),
+       cost(lb,nargs,3),
+       cost(lb,res_steps,1),
+       cost(lb,steps,1),
+       cost(lb,viunif,1),
+       cost(lb,vounif,0) ).
+
+:- true pred extend(M,_1,_A)
+   : ( num(M), int(_1), var(_A) )
+   => ( num(M), int(_1), gnd(_A),
+        size(ub,length,_A,int(M)) )
+   + ( cost(ub,giunif,sum($(j),1,int(M),6*($(j)*int(_1)** $(j)))+3*int(M)+1),
+       cost(ub,gounif,2*int(M)+1),
+       cost(ub,nargs,sum($(j),1,int(M),2*int(_1)** $(j))+sum($(j),1,int(M),4*($(j)*int(_1)** $(j)))+3*int(M)+3),
+       cost(ub,res_steps,sum($(j),1,int(M),int(_1)** $(j))+sum($(j),1,int(M),2*($(j)*int(_1)** $(j)))+int(M)+1),
+       cost(ub,steps,sum($(j),1,int(M),int(_1)** $(j))+sum($(j),1,int(M),2*($(j)*int(_1)** $(j)))+int(M)+1),
+       cost(ub,viunif,sum($(j),1,int(M),- (4*int(_1)** $(j)))+sum($(j),1,int(M),7*($(j)*int(_1)** $(j)))+2*int(M)+1),
+       cost(ub,vounif,sum($(j),1,int(M),2*int(_1)** $(j))+3*int(M)) ).
+
+:- true pred extend(M,_1,_A)
+   : ( num(M), int(_1), var(_A) )
+   => ( num(M), int(_1), gnd(_A),
+        size_lb(length,_A,int(M)),
+        size_ub(length,_A,int(M)) )
+   + ( steps_lb(1), steps_ub(inf) ).
+
+extend(0,_1,[]).
+extend(M,N,[q(M,Q)|Selected]) :-
+    M>0,
+    M1 is M-1,
+    extend(M1,N,Selected),
+    choose(N,Q),
+    consistent(q(M,Q),Selected).
+
+:- true pred consistent(_1,_A)
+   : ( gndstr(_1), gnd(_A) )
+   => ( gndstr(_1), gnd(_A) ).
+
+:- true pred consistent(_1,_A)
+   : ground([_1,_A])
+   => ground([_1,_A]).
+
+:- true pred consistent(_1,_A)
+   : ( gndstr(_1), gnd(_A) )
+   => ( gndstr(_1), gnd(_A) )
+   + ( possibly_fails, covered ).
+
+:- true pred consistent(_1,_A)
+   : ( gndstr(_1), gnd(_A) )
+   => ( gndstr(_1), gnd(_A) )
+   + ( cost(lb,giunif,1),
+       cost(lb,gounif,0),
+       cost(lb,nargs,2),
+       cost(lb,res_steps,1),
+       cost(lb,steps,1),
+       cost(lb,viunif,1),
+       cost(lb,vounif,0) ).
+
+:- true pred consistent(_1,_A)
+   : ( gndstr(_1), gnd(_A) )
+   => ( gndstr(_1), gnd(_A) )
+   + ( cost(ub,giunif,6*length(_A)+1),
+       cost(ub,gounif,0),
+       cost(ub,nargs,4*length(_A)+2),
+       cost(ub,res_steps,2*length(_A)+1),
+       cost(ub,steps,2*length(_A)+1),
+       cost(ub,viunif,7*length(_A)+1),
+       cost(ub,vounif,0) ).
+
+:- true pred consistent(_1,_A)
+   : ( gndstr(_1), gnd(_A) )
+   => ( gndstr(_1), gnd(_A) )
+   + ( steps_lb(1), steps_ub(2*length(_A)+1) ).
+
+consistent(_1,[]).
+consistent(Q,[Q1|Rest]) :-
+    noattack(Q,Q1),
+    consistent(Q,Rest).
+
+:- true pred noattack(_A,_B)
+   : ( gndstr(_A), gndstr(_B) )
+   => ( gndstr(_A), gndstr(_B) ).
+
+:- true pred noattack(_A,_B)
+   : ground([_A,_B])
+   => ground([_A,_B]).
+
+:- true pred noattack(_A,_B)
+   : ( gndstr(_A), gndstr(_B) )
+   => ( gndstr(_A), gndstr(_B) )
+   + ( possibly_fails, not_covered ).
+
+:- true pred noattack(_A,_B)
+   : ( gndstr(_A), gndstr(_B) )
+   => ( gndstr(_A), gndstr(_B) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,0),
+       cost(lb,res_steps,0),
+       cost(lb,steps,0),
+       cost(lb,viunif,0),
+       cost(lb,vounif,0) ).
+
+:- true pred noattack(_A,_B)
+   : ( gndstr(_A), gndstr(_B) )
+   => ( gndstr(_A), gndstr(_B) )
+   + ( cost(ub,giunif,5),
+       cost(ub,gounif,0),
+       cost(ub,nargs,2),
+       cost(ub,res_steps,1),
+       cost(ub,steps,1),
+       cost(ub,viunif,4),
+       cost(ub,vounif,0) ).
+
+:- true pred noattack(_A,_B)
+   : ( gndstr(_A), gndstr(_B) )
+   => ( gndstr(_A), gndstr(_B) )
+   + ( steps_lb(0), steps_ub(1) ).
+
+noattack(q(X1,Y1),q(X2,Y2)) :-
+    Y1=\=Y2,
+    X is X1-X2,
+    Y is Y1-Y2,
+    Z is Y2-Y1,
+    X=\=Y,
+    X=\=Z.
+
+:- true pred choose(N,M)
+   : ( num(N), term(M) )
+   => ( num(N), num(M) ).
+
+:- true pred choose(N,M)
+   : ( mshare([[M]]),
+       var(M), ground([N]) )
+   => ground([N,M]).
+
+:- true pred choose(N,M)
+   : ( num(N), var(M) )
+   => ( num(N), num(M) )
+   + ( possibly_fails, covered ).
+
+:- true pred choose(N,M)
+   : ( num(N), var(M) )
+   => ( num(N), num(M),
+        size(lb,int,M,0.5*int(N)-0.5*abs(-int(N)+1)+0.5) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,2),
+       cost(lb,res_steps,1),
+       cost(lb,steps,1),
+       cost(lb,viunif,1),
+       cost(lb,vounif,1) ).
+
+:- true pred choose(N,M)
+   : ( num(N), var(M) )
+   => ( num(N), num(M),
+        size(ub,int,M,int(N)+1) )
+   + ( cost(ub,giunif,4*int(N)),
+       cost(ub,gounif,0),
+       cost(ub,nargs,4*int(N)),
+       cost(ub,res_steps,2*int(N)),
+       cost(ub,steps,2*int(N)),
+       cost(ub,viunif,2*int(N)),
+       cost(ub,vounif,2*int(N)) ).
+
+:- true pred choose(N,M)
+   : ( num(N), var(M) )
+   => ( num(N), num(M),
+        size_lb(int,M,0),
+        size_ub(int,M,int(N)) )
+   + ( steps_lb(1), steps_ub(2*int(N)+2) ).
+
+choose(N,N) :-
+    N>0.
+choose(N,M) :-
+    N>0,
+    N1 is N-1,
+    choose(N1,M).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

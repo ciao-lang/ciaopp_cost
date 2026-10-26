@@ -1,0 +1,121 @@
+:- module(_1,[mk/2,use/2],[assertions,regtypes,nativeprops,predefres(res_steps),resdefs,basicmodes]).
+
+:- entry mk(X,L)
+   : ( atm(X), var(L) ).
+
+:- true pred mk(X,L)
+   : ( atm(X), term(L) )
+   => ( atm(X), non_empty_list(L) ).
+
+:- true pred mk(X,L)
+   : ( mshare([[L]]),
+       var(L), ground([X]) )
+   => ( mshare([[L]]),
+        ground([X]) ).
+
+:- true pred mk(X,L)
+   : ( atm(X), var(L) )
+   => ( atm(X), non_empty_list(L) )
+   + ( not_fails, covered ).
+
+:- true pred mk(X,L)
+   : ( atm(X), var(L) )
+   => ( atm(X), non_empty_list(L) )
+   + cost(lb,steps,0).
+
+:- true pred mk(X,L)
+   : ( atm(X), var(L) )
+   => ( atm(X), non_empty_list(L) )
+   + cost(ub,steps,inf).
+
+:- true pred mk(X,L)
+   : ( atm(X), var(L) )
+   => ( atm(X), non_empty_list(L) )
+   + ( steps_lb(1), steps_ub(1) ).
+
+mk(X,L) :-
+    L=[X,_1].
+
+:- entry use(X,N)
+   : ( atm(X), var(N) ).
+
+:- true pred use(X,N)
+   : ( atm(X), term(N) )
+   => ( atm(X), num(N) ).
+
+:- true pred use(X,N)
+   : ( mshare([[N]]),
+       var(N), ground([X]) )
+   => ground([X,N]).
+
+:- true pred use(X,N)
+   : ( atm(X), var(N) )
+   => ( atm(X), num(N) )
+   + ( not_fails, covered ).
+
+:- true pred use(X,N)
+   : ( atm(X), var(N) )
+   => ( atm(X), num(N),
+        size(lb,int,N,0) )
+   + cost(lb,steps,0).
+
+:- true pred use(X,N)
+   : ( atm(X), var(N) )
+   => ( atm(X), num(N),
+        size(ub,int,N,inf) )
+   + cost(ub,steps,inf).
+
+:- true pred use(X,N)
+   : ( atm(X), var(N) )
+   => ( atm(X), num(N),
+        size_lb(int,N,0),
+        size_ub(int,N,inf) )
+   + ( steps_lb(0), steps_ub(inf) ).
+
+use(X,N) :-
+    mk(X,L),
+    len2(L,N).
+
+:- true pred len2(_A,N)
+   : ( list(_A), term(N) )
+   => ( list(_A), num(N) ).
+
+:- true pred len2(_A,N)
+   : ( mshare([[_A],[N]]),
+       var(N) )
+   => ( mshare([[_A]]),
+        ground([N]) ).
+
+:- true pred len2(_A,N)
+   : ( list(_A), var(N) )
+   => ( list(_A), num(N) )
+   + ( not_fails, covered ).
+
+:- true pred len2(_A,N)
+   : ( list(_A), var(N) )
+   => ( list(_A), num(N),
+        size(lb,int,N,length(_A)) )
+   + cost(lb,steps,length(_A)+1).
+
+:- true pred len2(_A,N)
+   : ( list(_A), var(N) )
+   => ( list(_A), num(N),
+        size(ub,int,N,length(_A)) )
+   + cost(ub,steps,length(_A)+1).
+
+:- true pred len2(_A,N)
+   : ( list(_A), var(N) )
+   => ( list(_A), num(N),
+        size_lb(int,N,length(_A)),
+        size_ub(int,N,length(_A)) )
+   + ( steps_lb(length(_A)+1), steps_ub(length(_A)+1) ).
+
+len2([],0).
+len2([_1|L],N) :-
+    len2(L,N0),
+    N is N0+1.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.
