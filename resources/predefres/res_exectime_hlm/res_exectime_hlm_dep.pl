@@ -8,7 +8,7 @@
 :- use_module(library(write), [portray_clause/1]).
 :- use_module(library(hiordlib), [maplist/3]).
 :- use_module(library(math/vector)).
-:- use_module(library(stream_utils), [output_to_file/2]).
+:- use_module(predefres(res_common_gen), [update_output_to_file/2]).
 :- use_module(profcost(profdb),    [global_model_params/2]).
 :- use_module(profcost(caliresource/caliresource_basic)).
 :- use_module(profcost(caliresource/caliresource_params)).
@@ -29,7 +29,7 @@ gen_hlm_dep_file(Platform, AllResources, Resources, Params) :-
     get_res_exectime_hlm_dir(Dir),
     get_dep_file_name(Resource, Platform, BaseName),
     atom_concat(Dir, BaseName, FileDep),
-    output_to_file(write_hlm_decl_dep(Platform, Resources, Resource,
+    update_output_to_file(write_hlm_decl_dep(Platform, Resources, Resource,
             Params), FileDep).
 
 write_hlm_decl_dep(Platform, Resources, Resource, Params) :-

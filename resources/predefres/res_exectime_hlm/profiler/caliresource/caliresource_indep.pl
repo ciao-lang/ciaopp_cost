@@ -3,6 +3,7 @@
 
 :- use_module(library(write), [portray_clause/1]).
 :- use_module(library(stream_utils), [output_to_file/2]).
+:- use_module(predefres(res_common_gen), [update_output_to_file/2]).
 :- use_module(library(aggregates)).
 :- use_module(library(lists), [member/2]).
 :- use_module(ciaopp(frontend_driver), [module/1]).
@@ -31,7 +32,7 @@ analyze_calibration_tests :-
     absolute_file_name(profcost(caliresource), File0),
     atom_concat(File1, '.pl',               File0),
     atom_concat(File1, '_cost_inferred.pl', File),
-    output_to_file(calibration_tests_dump(ML), File).
+    update_output_to_file(calibration_tests_dump(ML), File).
 
 :- export(calibration_tests_dump/1).
 calibration_tests_dump(ML) :-

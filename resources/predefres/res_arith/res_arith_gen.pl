@@ -66,18 +66,18 @@ res_arith_gen_indep(Dir) :-
     atom_concat(Dir, 'res_arith_assr_auto.pl',      FileComp),
     atom_concat(Dir, 'res_arith_auto.pl',           File),
     atom_concat(Dir, 'res_arith_res_auto.pl',       FileRes),
-    output_to_file(write_res_arith_decl,      FileDecl),
-    output_to_file(write_res_arith_assr,      FileAssr),
-    output_to_file(write_res_arith_comp_assr, FileComp),
-    output_to_file(write_res_arith_comp(Dir), File),
-    output_to_file(write_res_arith_res,       FileRes).
+    update_output_to_file(write_res_arith_decl,      FileDecl),
+    update_output_to_file(write_res_arith_assr,      FileAssr),
+    update_output_to_file(write_res_arith_comp_assr, FileComp),
+    update_output_to_file(write_res_arith_comp(Dir), File),
+    update_output_to_file(write_res_arith_res,       FileRes).
 
 res_arith_gen_dep :- res_arith_gen_dep(~res_arith_gen_dir, ~get_platform).
 
 res_arith_gen_dep(Dir, Platform) :-
     atom_concat(['res_arith_', Platform, '_dep_auto'], Name),
     atom_concat([Dir,          Name,     '.pl'],       FileDep),
-    output_to_file(write_res_arith_dep(Dir), FileDep).
+    update_output_to_file(write_res_arith_dep(Dir), FileDep).
 
 :- pop_prolog_flag(multi_arity_warnings).
 

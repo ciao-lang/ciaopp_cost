@@ -3,7 +3,7 @@
 :- use_module(library(aggregates)).
 :- use_module(library(write), [portray_clause/1,portray_clause/2]).
 :- use_module(library(hiordlib), [maplist/2, maplist/3]).
-:- use_module(library(stream_utils), [output_to_file/2]).
+:- use_module(predefres(res_common_gen), [update_output_to_file/2]).
 :- use_module(engine(stream_basic)).
 :- use_module(profcost(profconfig)).
 
@@ -20,7 +20,7 @@ generate_calibration_measures(Repetitions) :-
     atom_concat(File1, '.pl',              File0),
     atom_concat(File1, '_measure_auto.pl', File),
     calibration_preds(CalibrationPreds),
-    output_to_file(generate_module_measures(Repetitions,
+    update_output_to_file(generate_module_measures(Repetitions,
             [true/0|CalibrationPreds],
             [profcost(caliresource/caliresource_bench_auto)]), File).
 
@@ -77,9 +77,11 @@ generate_calibration_tests :-
 
 :- export(generate_calibration_tests_file/2).
 generate_calibration_tests_file(File, CalibrationPreds) :-
-    open(File, write, S),
-    generate_calibration_tests_stream(S, CalibrationPreds),
-    close(S).
+    update_output_to_file(generate_calibration_tests_out(CalibrationPreds), File).
+
+generate_calibration_tests_out(CalibrationPreds) :-
+    current_output(S),
+    generate_calibration_tests_stream(S, CalibrationPreds).
 
 :- export(generate_calibration_tests_stream/2).
 generate_calibration_tests_stream(S, CalibrationPreds) :-

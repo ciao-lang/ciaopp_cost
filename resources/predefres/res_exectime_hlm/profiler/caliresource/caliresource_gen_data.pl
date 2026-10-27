@@ -9,7 +9,7 @@
 :- use_module(library(hiordlib), [minimum/3, maplist/3]).
 :- use_module(library(aggregates), [findall/3]).
 :- use_module(library(terms),      [atom_concat/2]).
-:- use_module(library(stream_utils), [output_to_file/2]).
+:- use_module(predefres(res_common_gen), [update_output_to_file/2]).
 :- use_module(library(stream_utils), [open_input/2, close_input/1]).
 :- use_module(library(read)).
 :- use_module(library(write), [portray_clause/1]).
@@ -38,7 +38,7 @@ get_data_filename(Platform, FileName) :-
 
 generate_data_table(N, TimeOption) :-
     get_data_filename(FileName),
-    output_to_file(fill_data_table(N, TimeOption), FileName).
+    update_output_to_file(fill_data_table(N, TimeOption), FileName).
 
 load_data_table :-
     get_data_filename(FileName),

@@ -14,7 +14,7 @@
 :- use_module(library(read)).
 :- use_module(library(write), [portray_clause/1]).
 :- use_module(library(terms)).
-:- use_module(library(stream_utils), [output_to_file/2]).
+:- use_module(predefres(res_common_gen), [update_output_to_file/2, update_copy_file/2]).
 
 :- doc(author, "Edison Mera (original)").
 :- doc(author, "Jose F. Morales (minor)").
@@ -53,7 +53,7 @@ profiling_platform := ~get_platform.
 
 save_platform(Platform) :-
     saved_platform_pl(PFileName),
-    output_to_file(portray_clause((:- platform(Platform))), PFileName).
+    update_output_to_file(portray_clause((:- platform(Platform))), PFileName).
 
 load_platform(Platform) :-
     saved_platform_pl(PFileName),
@@ -155,7 +155,7 @@ copy_profiling_result(SDir, TDir, Platform, AllResources, Resources) :-
     get_dep_file_name(Resource, Platform, FileName),
     path_concat(SDir, FileName, SFileName),
     path_concat(TDir, FileName, TFileName),
-    copy_file(SFileName, TFileName, [overwrite]).
+    update_copy_file(SFileName, TFileName).
 
 % ------------------------------------------------------------------------
 %! # Preprocess output
@@ -235,11 +235,9 @@ curr_res_arith_dep(Platform) := ResArithDep :-
 saved_platform_pl := ~path_concat(~get_saved_results_dir, 'platform.pl').
 
 save_profiling_results_arith(Platform) :-
-    copy_file(~curr_res_arith_dep(Platform),
-              ~saved_res_arith_dep(Platform),
-              [overwrite]).
+    update_copy_file(~curr_res_arith_dep(Platform),
+                     ~saved_res_arith_dep(Platform)).
 
 restore_profiling_results_arith(Platform) :-
-    copy_file(~saved_res_arith_dep(Platform),
-              ~curr_res_arith_dep(Platform),
-              [overwrite]).
+    update_copy_file(~saved_res_arith_dep(Platform),
+                     ~curr_res_arith_dep(Platform)).

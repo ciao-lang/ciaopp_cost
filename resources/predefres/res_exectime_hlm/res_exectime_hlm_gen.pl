@@ -15,7 +15,7 @@
 :- use_module(library(write), [portray_clause/1]).
 :- use_module(library(lists)).
 :- use_module(library(hiordlib), [maplist/2]).
-:- use_module(library(stream_utils), [output_to_file/2]).
+:- use_module(predefres(res_common_gen), [update_output_to_file/2]).
 :- use_module(library(terms), [atom_concat/2]).
 :- use_module(library(glob), [glob/3]).
 
@@ -32,10 +32,10 @@ gen_hlm_files(Dir, AllResources, Resources) :-
     atom_concat([Dir, Name,      '_decl.pl'], FileDecl),
     atom_concat([Dir, Name,      '_assr.pl'], FileAssr),
     atom_concat([Dir, NameIndep, '.pl'],      FileIndep),
-    output_to_file(write_hlm(Name),                      File),
-    output_to_file(write_hlm_decl(Resource),             FileDecl),
-    output_to_file(write_hlm_assr(Dir, Name, NameIndep), FileAssr),
-    output_to_file(write_hlm_indep(Resources, Resource), FileIndep).
+    update_output_to_file(write_hlm(Name),                      File),
+    update_output_to_file(write_hlm_decl(Resource),             FileDecl),
+    update_output_to_file(write_hlm_assr(Dir, Name, NameIndep), FileAssr),
+    update_output_to_file(write_hlm_indep(Resources, Resource), FileIndep).
 
 write_hlm(Name) :-
     atom_concat(Name, '_decl', NameDecl),
