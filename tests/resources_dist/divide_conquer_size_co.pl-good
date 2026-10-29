@@ -57,13 +57,13 @@
 :- true pred q(N,R)
    : ( num(N), var(R) )
    => ( num(N), num(R),
-        size(lb,int,R,0.75*(int(N)+1)**1.5849625007211563-0.5*abs(1.5*(int(N)+1)**1.5849625007211563-1.5)+0.25) )
+        size(lb,int,R,1.5*(int(N)+1)**1.5849625007211563-0.5) )
    + cost(lb,nocost,0).
 
 :- true pred q(N,R)
    : ( num(N), var(R) )
    => ( num(N), num(R),
-        size(ub,int,R,1.5*(int(N)+1)**1.5849625007211563+0.5) )
+        size(ub,int,R,1.5*(int(N)+1)**1.5849625007211563-0.5) )
    + cost(ub,nocost,0).
 
 q(N,1) :-

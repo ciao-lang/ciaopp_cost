@@ -120,7 +120,10 @@ implicit_var_size([Pos|PList], Measure, ClausePPKey, Term, Size) :-
     ( LitNum > Num ->
         second_order_predicate_pred_arg(Lit, NLit) ;
         NLit = Lit ),
-    functor(NLit, NF, NA),
+    functor(NLit, NF0, NA),
+    % The literals are module-qualified (e.g., term_basic:=/2), the
+    % implicit sizes below are given for unqualified names
+    remove_module_name(NF0, NF),
     pos_argnum(Pos, ArgNum),
     arg(ArgNum, NLit, Arg),
 %write(Arg),nl,
