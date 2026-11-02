@@ -61,24 +61,32 @@
 part_default(Rel, Value) :-
     ( file_exists(~bundle_path(ciaopp_cost, Rel)) -> Value = yes ; Value = no ).
 
-'$builder_hook'(lib('src/nfgraph')) :- part_on(nfgraph).
-'$builder_hook'(lib('domains/resources')) :- part_on(res_plai).
-'$builder_hook'(lib('infercost')) :- part_on(infercost).
-'$builder_hook'(lib('src/ctchecks')) :- part_on(infercost), part_on(res_plai).
+% (hook)
+lib('src/nfgraph') :- part_on(nfgraph).
+% (hook)
+lib('domains/resources') :- part_on(res_plai).
+% (hook)
+lib('infercost') :- part_on(infercost).
+% (hook)
+lib('src/ctchecks') :- part_on(infercost), part_on(res_plai).
 
 part_on(Flag) :- get_bundle_flag(ciaopp_cost:Flag, yes).
 
 % cond_config_fact(Flag, Value, Fact): ciaopp is compiled with the
 % compilation fact Fact when Flag=Value (ciaopp_cost is a fragment of
 % ciaopp, see its ciaopp_config.hooks.pl)
-'$builder_hook'(cond_config_fact(ciaopp_cost:nfgraph, yes, has_ciaopp_cost__nfgraph)).
-'$builder_hook'(cond_config_fact(ciaopp_cost:res_plai, yes, has_ciaopp_cost__res_plai)).
-'$builder_hook'(cond_config_fact(ciaopp_cost:infercost, yes, has_ciaopp_cost__infercost)).
+% (hook)
+cond_config_fact(ciaopp_cost:nfgraph, yes, has_ciaopp_cost__nfgraph).
+% (hook)
+cond_config_fact(ciaopp_cost:res_plai, yes, has_ciaopp_cost__res_plai).
+% (hook)
+cond_config_fact(ciaopp_cost:infercost, yes, has_ciaopp_cost__infercost).
 
 % ============================================================================
 
 % Prepare source for build
-'$builder_hook'(prepare_build_bin) :-
+% (hook)
+prepare_build_bin :-
     prepare_build_resources.
 
 % ===========================================================================
@@ -135,7 +143,7 @@ restore_calibration_results :-
     do_calibrate(~gen_load_results_cmd(In)).
 
 % (hook)
-'$builder_hook'(custom_run(save_calibrateciaopp, [])) :- !,
+custom_run(save_calibrateciaopp, []) :- !,
     save_calibration_results.
 
 save_calibration_results :-
@@ -147,7 +155,7 @@ save_calibration_results :-
     do_calibrate(~gen_load_results_cmd(In)).
 
 % (hook)
-'$builder_hook'(custom_run(calibrateciaopp, [])) :- !,
+custom_run(calibrateciaopp, []) :- !,
     gen_calibrate.
 
 gen_calibrate :-
@@ -218,10 +226,11 @@ do_calibrate(GenCommands) :-
 
 % TODO: add options in 'ciao test' to filter tests
 % % (hook)
-% '$builder_hook'(custom_run(resources_test, [])) :- !,
+% custom_run(resources_test, []) :- !,
 %     resources_runtests.
 
-'$builder_hook'(test) :- !,
+% (hook)
+test :- !,
     % (Execute the short regression tests, tests/resources_dist)
     resources_runtests(resources_dist, resources_dist_tests).
     % (Execute test assertions in source)
@@ -231,7 +240,8 @@ do_calibrate(GenCommands) :-
     %runtests_dir(ciaopp_cost, 'infercost').
 
 % (LR) Adding small temporary trusted regr_tests for res_plai. Cf #501.
-'$builder_hook'(custom_run(regrtests_resplai_tmp_trusted, [])) :- !,
+% (hook)
+custom_run(regrtests_resplai_tmp_trusted, []) :- !,
     normal_message("Running ciaopp/res_plai small trusted (tmp) regression tests", []),
     working_directory(ThisDir, ~bundle_path(ciaopp_cost, 'tests/res_plai')),
     % We use ciaosh rather than a ciaoc executable since all tests are run through
@@ -263,7 +273,8 @@ do_calibrate(GenCommands) :-
 % (hook)
 % The exhaustive regression tests (tests/resources): they also need
 % the parts nfgraph and infercost.
-'$builder_hook'(custom_run(resources_fulltests, [])) :- !,
+% (hook)
+custom_run(resources_fulltests, []) :- !,
     resources_runtests(resources, resources_tests).
 
 resources_runtests(SubDir, Main) :-
