@@ -12,51 +12,51 @@
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
 :- use_module(library(bundle/bundle_flags), [get_bundle_flag/2]).
 
-:- bundle_flag(nfgraph, [
-    comment("Monovariant non-failure analysis (nfg)"),
+flag(nfgraph) {
+    comment("Monovariant non-failure analysis (nfg)").
     details(
       % .....................................................................
       "Non-failure analysis based on the nfgraph library (ana_nf=nfg).\n"||
-      "Defaults to \"yes\" when its sources are present."),
-    valid_values(['yes', 'no']),
+      "Defaults to \"yes\" when its sources are present.").
+    valid_values(['yes', 'no']).
     %
-    rule_default(Value, part_default('src/nfgraph', Value)),
+    rule_default(Value) :- part_default('src/nfgraph', Value).
     %
-    needs(yes, [path('src/nfgraph')]),
+    needs(yes, [path('src/nfgraph')]).
     %
-    interactive([advanced])
-]).
+    interactive([advanced]).
+}.
 
-:- bundle_flag(res_plai, [
-    comment("Resource analysis as a PLAI domain (res_plai)"),
+flag(res_plai) {
+    comment("Resource analysis as a PLAI domain (res_plai)").
     details(
       % .....................................................................
       "The res_plai, res_plai_stprf and sized_types analyses.\n"||
-      "Defaults to \"yes\" when its sources are present."),
-    valid_values(['yes', 'no']),
+      "Defaults to \"yes\" when its sources are present.").
+    valid_values(['yes', 'no']).
     %
-    rule_default(Value, part_default('domains/resources', Value)),
+    rule_default(Value) :- part_default('domains/resources', Value).
     %
-    needs(yes, [path('domains/resources')]),
+    needs(yes, [path('domains/resources')]).
     %
-    interactive([advanced])
-]).
+    interactive([advanced]).
+}.
 
-:- bundle_flag(infercost, [
-    comment("Cost and size analysis (infercost)"),
+flag(infercost) {
+    comment("Cost and size analysis (infercost)").
     details(
       % .....................................................................
       "The steps_* and size_* analyses, and the checking of cost\n"||
       "assertions by intervals.  Defaults to \"yes\" when its sources\n"||
-      "are present."),
-    valid_values(['yes', 'no']),
+      "are present.").
+    valid_values(['yes', 'no']).
     %
-    rule_default(Value, part_default('infercost', Value)),
+    rule_default(Value) :- part_default('infercost', Value).
     %
-    needs(yes, [path('infercost')]),
+    needs(yes, [path('infercost')]).
     %
-    interactive([advanced])
-]).
+    interactive([advanced]).
+}.
 
 part_default(Rel, Value) :-
     ( file_exists(~bundle_path(ciaopp_cost, Rel)) -> Value = yes ; Value = no ).
