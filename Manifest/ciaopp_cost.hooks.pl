@@ -4,7 +4,8 @@
 
 % ============================================================================
 :- doc(section, "Parts").
-% Each part is a library directory, compiled when its flag is "yes".
+% Each part is a library directory, compiled when its flag is "yes" (a
+% directory of its own, or left out of lib('src') by skip_lib/1).
 % The parts are not distributed: their flags default to "yes" only when
 % their sources are present.
 
@@ -62,15 +63,15 @@ part_default(Rel, Value) :-
     ( file_exists(~bundle_path(ciaopp_cost, Rel)) -> Value = yes ; Value = no ).
 
 % (hook)
-lib('src/nfgraph') :- part_on(nfgraph).
+skip_lib('src/nfgraph') :- \+ part_on(nfgraph).
 % (hook)
 lib('domains/resources') :- part_on(res_plai).
 % (hook)
 lib('infercost') :- part_on(infercost).
 % (hook)
-lib('src/ctchecks') :- part_on(infercost), part_on(res_plai).
+skip_lib('src/ctchecks') :- \+ ( part_on(infercost), part_on(res_plai) ).
 % (hook) (granularity control of the part tr_parallel of ciaopp)
-lib('src/tr_parallel') :- part_on(infercost).
+skip_lib('src/tr_parallel') :- \+ part_on(infercost).
 
 part_on(Flag) :- get_bundle_flag(ciaopp_cost:Flag, yes).
 

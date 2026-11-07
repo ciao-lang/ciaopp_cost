@@ -31,7 +31,8 @@ alias_paths([
     ciaopp_examples = 'examples' % TODO: (find a better way)
 ]).
 
+lib('src').
 lib('lib').
 lib('resources').
-% (src/nfgraph, src/ctchecks, domains/resources, infercost: see the
-% bundle flags in ciaopp_cost.hooks.pl)
+% (the parts src/nfgraph, src/ctchecks, src/tr_parallel, domains/resources
+% and infercost: see the bundle flags in ciaopp_cost.hooks.pl)
