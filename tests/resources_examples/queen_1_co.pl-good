@@ -79,13 +79,13 @@
    : ( int(N), var(Queens) )
    => ( int(N), gnd(Queens),
         size(ub,length,Queens,int(N)) )
-   + ( cost(ub,giunif,sum($(j),1,int(N),6*($(j)*int(N)** $(j)))+3*int(N)+1),
-       cost(ub,gounif,2*int(N)+1),
-       cost(ub,nargs,sum($(j),1,int(N),2*int(N)** $(j))+sum($(j),1,int(N),4*($(j)*int(N)** $(j)))+3*int(N)+5),
-       cost(ub,res_steps,sum($(j),1,int(N),int(N)** $(j))+sum($(j),1,int(N),2*($(j)*int(N)** $(j)))+int(N)+2),
-       cost(ub,steps,sum($(j),1,int(N),int(N)** $(j))+sum($(j),1,int(N),2*($(j)*int(N)** $(j)))+int(N)+2),
-       cost(ub,viunif,sum($(j),1,int(N),- (4*int(N)** $(j)))+sum($(j),1,int(N),7*($(j)*int(N)** $(j)))+2*int(N)+2),
-       cost(ub,vounif,sum($(j),1,int(N),2*int(N)** $(j))+3*int(N)+1) ).
+   + ( cost(ub,giunif,sum($(j),1,int(N),2*int(N)**($(j)-1))+sum($(j),1,int(N),6*($(j)*int(N)** $(j)))+3*int(N)+2),
+       cost(ub,gounif,2*int(N)+3),
+       cost(ub,nargs,sum($(j),1,int(N),4*int(N)**($(j)-1))+sum($(j),1,int(N),2*int(N)** $(j))+sum($(j),1,int(N),4*($(j)*int(N)** $(j)))+3*int(N)+8),
+       cost(ub,res_steps,sum($(j),1,int(N),2*int(N)**($(j)-1))+sum($(j),1,int(N),int(N)** $(j))+sum($(j),1,int(N),2*($(j)*int(N)** $(j)))+int(N)+3),
+       cost(ub,steps,sum($(j),1,int(N),2*int(N)**($(j)-1))+sum($(j),1,int(N),int(N)** $(j))+sum($(j),1,int(N),2*($(j)*int(N)** $(j)))+int(N)+3),
+       cost(ub,viunif,sum($(j),1,int(N),2*int(N)**($(j)-1))+sum($(j),1,int(N),- (4*int(N)** $(j)))+sum($(j),1,int(N),7*($(j)*int(N)** $(j)))+2*int(N)+4),
+       cost(ub,vounif,sum($(j),1,int(N),2*int(N)**($(j)-1))+sum($(j),1,int(N),2*int(N)** $(j))+3*int(N)+4) ).
 
 :- true pred safe(N,Queens)
    : ( int(N), var(Queens) )
@@ -127,13 +127,13 @@ safe(N,Queens) :-
    : ( num(M), int(_1), var(_A) )
    => ( num(M), int(_1), gnd(_A),
         size(ub,length,_A,int(M)) )
-   + ( cost(ub,giunif,sum($(j),1,int(M),6*($(j)*int(_1)** $(j)))+3*int(M)+1),
-       cost(ub,gounif,2*int(M)+1),
-       cost(ub,nargs,sum($(j),1,int(M),2*int(_1)** $(j))+sum($(j),1,int(M),4*($(j)*int(_1)** $(j)))+3*int(M)+3),
-       cost(ub,res_steps,sum($(j),1,int(M),int(_1)** $(j))+sum($(j),1,int(M),2*($(j)*int(_1)** $(j)))+int(M)+1),
-       cost(ub,steps,sum($(j),1,int(M),int(_1)** $(j))+sum($(j),1,int(M),2*($(j)*int(_1)** $(j)))+int(M)+1),
-       cost(ub,viunif,sum($(j),1,int(M),- (4*int(_1)** $(j)))+sum($(j),1,int(M),7*($(j)*int(_1)** $(j)))+2*int(M)+1),
-       cost(ub,vounif,sum($(j),1,int(M),2*int(_1)** $(j))+3*int(M)) ).
+   + ( cost(ub,giunif,sum($(j),1,int(M),2*int(_1)**($(j)-1))+sum($(j),1,int(M),6*($(j)*int(_1)** $(j)))+3*int(M)+2),
+       cost(ub,gounif,2*int(M)+3),
+       cost(ub,nargs,sum($(j),1,int(M),4*int(_1)**($(j)-1))+sum($(j),1,int(M),2*int(_1)** $(j))+sum($(j),1,int(M),4*($(j)*int(_1)** $(j)))+3*int(M)+6),
+       cost(ub,res_steps,sum($(j),1,int(M),2*int(_1)**($(j)-1))+sum($(j),1,int(M),int(_1)** $(j))+sum($(j),1,int(M),2*($(j)*int(_1)** $(j)))+int(M)+2),
+       cost(ub,steps,sum($(j),1,int(M),2*int(_1)**($(j)-1))+sum($(j),1,int(M),int(_1)** $(j))+sum($(j),1,int(M),2*($(j)*int(_1)** $(j)))+int(M)+2),
+       cost(ub,viunif,sum($(j),1,int(M),2*int(_1)**($(j)-1))+sum($(j),1,int(M),- (4*int(_1)** $(j)))+sum($(j),1,int(M),7*($(j)*int(_1)** $(j)))+2*int(M)+3),
+       cost(ub,vounif,sum($(j),1,int(M),2*int(_1)**($(j)-1))+sum($(j),1,int(M),2*int(_1)** $(j))+3*int(M)+3) ).
 
 :- true pred extend(M,_1,_A)
    : ( num(M), int(_1), var(_A) )
@@ -273,13 +273,13 @@ noattack(q(X1,Y1),q(X2,Y2)) :-
    : ( num(N), var(M) )
    => ( num(N), num(M),
         size(ub,int,M,int(N)+1) )
-   + ( cost(ub,giunif,4*int(N)),
+   + ( cost(ub,giunif,4*int(N)+2),
        cost(ub,gounif,0),
-       cost(ub,nargs,4*int(N)),
-       cost(ub,res_steps,2*int(N)),
-       cost(ub,steps,2*int(N)),
-       cost(ub,viunif,2*int(N)),
-       cost(ub,vounif,2*int(N)) ).
+       cost(ub,nargs,4*int(N)+4),
+       cost(ub,res_steps,2*int(N)+2),
+       cost(ub,steps,2*int(N)+2),
+       cost(ub,viunif,2*int(N)+2),
+       cost(ub,vounif,2*int(N)+2) ).
 
 :- true pred choose(N,M)
    : ( num(N), var(M) )

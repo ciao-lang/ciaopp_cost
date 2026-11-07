@@ -85,15 +85,15 @@ append([H|L],L1,[H|R]) :-
    : ( gnd(X), var(Ys) )
    => ( gnd(X), gnd(Ys),
         size(ub,length,Ys,size(X)+1) )
-   + ( cost(ub,res_steps,0.5*(size(X)-1)**2+3*size(X)+1),
-       cost(ub,steps,0.5*(size(X)-1)**2+3*size(X)+1) ).
+   + ( cost(ub,res_steps,1.5*(size(X)-1)**2+8*size(X)+1),
+       cost(ub,steps,1.5*(size(X)-1)**2+8*size(X)+1) ).
 
 :- true pred flatten(X,Ys)
    : ( gnd(X), var(Ys) )
    => ( gnd(X), gnd(Ys),
         size_lb(length,Ys,0),
         size_ub(length,Ys,size(X)) )
-   + ( steps_lb(1), steps_ub(0.5*exp(size(X)-1,2)+2*size(X)) ).
+   + ( steps_lb(1), steps_ub(exp(size(X)-1,2)+2*size(X)) ).
 
 flatten(X,[X]) :-
     atomic(X),

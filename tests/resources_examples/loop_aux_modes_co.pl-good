@@ -236,7 +236,7 @@ pos(L,R) :-
    : ( (numlists:numlist(_A)), num(_B), var(_C) )
    => ( (numlists:numlist(_A)), num(_B), (numlists:numlist(_C)),
         size(ub,length,_C,length(_A)+1) )
-   + cost(ub,steps,1).
+   + cost(ub,steps,2).
 
 'pos/2/1/$pa/3/5/1/$pa/4/4/1/$disj/1'(_1255,_1256,_1257) :-
     _1256>0,

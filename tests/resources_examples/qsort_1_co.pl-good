@@ -54,19 +54,19 @@
    : ( numlist(A), var(B) )
    => ( numlist(A), numlist(B),
         size(ub,length,B,2**length(A)-1.0) )
-   + ( cost(ub,giunif,sum($(j),1,length(A),$(j)*2**(length(A)- $(j)))+3.0*2**length(A)+length(A)*2**(length(A)-1)-2.0),
-       cost(ub,gounif,sum($(j),1,length(A),$(j)*2**(length(A)- $(j)))+2**length(A)+length(A)*2**(length(A)-1)),
-       cost(ub,nargs,sum($(j),1,length(A),4*($(j)*2**(length(A)- $(j))))+4.0*2**length(A)+3*(length(A)*2**(length(A)-1))-2.0),
-       cost(ub,steps,sum($(j),1,length(A),$(j)*2**(length(A)- $(j)))+2.0*2**length(A)+length(A)*2**(length(A)-1)-1.0),
-       cost(ub,viunif,sum($(j),1,length(A),3*($(j)*2**(length(A)- $(j))))-2.0*2**length(A)+3*(length(A)*2**(length(A)-1))+2.0),
-       cost(ub,vounif,sum($(j),1,length(A),3*($(j)*2**(length(A)- $(j))))-3.0*2**length(A)+2*(length(A)*2**(length(A)-1))+3.0) ).
+   + ( cost(ub,giunif,sum($(j),1,length(A),2*($(j)*2**(length(A)- $(j))))+2.0*2**length(A)+length(A)*2**(length(A)-1)-1.0),
+       cost(ub,gounif,sum($(j),1,length(A),2*($(j)*2**(length(A)- $(j))))+length(A)*2**(length(A)-1)+1.0),
+       cost(ub,nargs,sum($(j),1,length(A),8*($(j)*2**(length(A)- $(j))))+3*(length(A)*2**(length(A)-1))+2.0),
+       cost(ub,steps,sum($(j),1,length(A),2*($(j)*2**(length(A)- $(j))))+2**length(A)+length(A)*2**(length(A)-1)),
+       cost(ub,viunif,sum($(j),1,length(A),6*($(j)*2**(length(A)- $(j))))-5.0*2**length(A)+3*(length(A)*2**(length(A)-1))+5.0),
+       cost(ub,vounif,sum($(j),1,length(A),6*($(j)*2**(length(A)- $(j))))-6.0*2**length(A)+2*(length(A)*2**(length(A)-1))+6.0) ).
 
 :- true pred qsort(A,B)
    : ( numlist(A), var(B) )
    => ( numlist(A), numlist(B),
         size_lb(length,B,1),
         size_ub(length,B,exp(2,length(A))-1.0) )
-   + ( steps_lb(1), steps_ub(sum($(j),1,length(A),exp(2,length(A)- $(j))* $(j))+exp(2,length(A)-1)*length(A)+2.0*exp(2,length(A))-1.0) ).
+   + ( steps_lb(1), steps_ub(sum($(j),1,length(A),2*(exp(2,length(A)- $(j))* $(j)))+exp(2,length(A)-1)*length(A)+exp(2,length(A))) ).
 
 qsort([X|L],R) :-
     partition(L,X,L1,L2),
@@ -106,12 +106,12 @@ qsort([],[]).
    => ( numlist(_A), num(_1), numlist(Left), numlist(Right),
         size(ub,length,Left,length(_A)),
         size(ub,length,Right,length(_A)) )
-   + ( cost(ub,giunif,length(_A)+1),
-       cost(ub,gounif,length(_A)+2),
-       cost(ub,nargs,4*length(_A)+4),
-       cost(ub,steps,length(_A)+1),
-       cost(ub,viunif,3*length(_A)+1),
-       cost(ub,vounif,3*length(_A)) ).
+   + ( cost(ub,giunif,2*length(_A)+1),
+       cost(ub,gounif,2*length(_A)+2),
+       cost(ub,nargs,8*length(_A)+4),
+       cost(ub,steps,2*length(_A)+1),
+       cost(ub,viunif,6*length(_A)+1),
+       cost(ub,vounif,6*length(_A)) ).
 
 :- true pred partition(_A,_1,Left,Right)
    : ( numlist(_A), num(_1), var(Left), var(Right) )
@@ -120,7 +120,7 @@ qsort([],[]).
         size_lb(length,Right,0),
         size_ub(length,Left,length(_A)),
         size_ub(length,Right,length(_A)) )
-   + ( steps_lb(1), steps_ub(length(_A)+1) ).
+   + ( steps_lb(1), steps_ub(2*length(_A)+1) ).
 
 partition([],_1,[],[]).
 partition([E|R],C,[E|Left1],Right) :-

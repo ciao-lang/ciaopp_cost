@@ -94,6 +94,7 @@ example_ciao(exact_min_lb, [steps_ualb]).
 example_ciao(min_of_clauses_lb, [steps_ualb]).
 example_ciao(trusted_size4, []).
 example_ciao(mixed_size_cluster, [steps_ualb]).
+example_ciao(failure_cost, [steps_ualb]).
 
 %% DIRECTORY: ciaopp_cost/examples/resources/
 %% runtests_dir(ciaopp_cost, 'examples/resources/general'),

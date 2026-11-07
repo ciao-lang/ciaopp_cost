@@ -76,18 +76,18 @@
 :- true pred iqueen(X1,X2,X3,X4,X5)
    : ( int(X1), int(X2), int(X3), int(X4), int(X5) )
    => ( int(X1), int(X2), int(X3), int(X4), int(X5) )
-   + ( cost(ub,giunif,72.0),
+   + ( cost(ub,giunif,82.0),
        cost(ub,gounif,0),
-       cost(ub,nargs,86.0),
-       cost(ub,res_steps,32.0),
-       cost(ub,steps,32.0),
-       cost(ub,viunif,95.0),
+       cost(ub,nargs,146.0),
+       cost(ub,res_steps,52.0),
+       cost(ub,steps,52.0),
+       cost(ub,viunif,155.0),
        cost(ub,vounif,0) ).
 
 :- true pred iqueen(X1,X2,X3,X4,X5)
    : ( int(X1), int(X2), int(X3), int(X4), int(X5) )
    => ( int(X1), int(X2), int(X3), int(X4), int(X5) )
-   + ( steps_lb(1), steps_ub(32.0) ).
+   + ( steps_lb(1), steps_ub(52.0) ).
 
 iqueen(X1,X2,X3,X4,X5) :-
     safe([X1,X2,X3,X4,X5]).
@@ -119,18 +119,18 @@ iqueen(X1,X2,X3,X4,X5) :-
 :- true pred safe(_A)
    : intlist(_A)
    => intlist(_A)
-   + ( cost(ub,giunif,2.5*length(_A)**2+0.5*length(_A)+1),
+   + ( cost(ub,giunif,3.0*length(_A)**2+1),
        cost(ub,gounif,0),
-       cost(ub,nargs,3.0*length(_A)**2+length(_A)+1),
-       cost(ub,res_steps,length(_A)**2+length(_A)+1),
-       cost(ub,steps,length(_A)**2+length(_A)+1),
-       cost(ub,viunif,3.5*length(_A)**2+0.5*length(_A)),
+       cost(ub,nargs,6.0*length(_A)**2-2.0*length(_A)+1),
+       cost(ub,res_steps,2.0*length(_A)**2+1),
+       cost(ub,steps,2.0*length(_A)**2+1),
+       cost(ub,viunif,6.5*length(_A)**2-2.5*length(_A)),
        cost(ub,vounif,0) ).
 
 :- true pred safe(_A)
    : intlist(_A)
    => intlist(_A)
-   + ( steps_lb(1), steps_ub(exp(length(_A),2)+length(_A)+1) ).
+   + ( steps_lb(1), steps_ub(2.0*exp(length(_A),2)+1) ).
 
 safe([]).
 safe([X|L]) :-
@@ -167,18 +167,18 @@ safe([X|L]) :-
 :- true pred attacks(A,B,C)
    : ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
    => ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
-   + ( cost(ub,giunif,5*length(A)+1),
+   + ( cost(ub,giunif,6*length(A)+1),
        cost(ub,gounif,0),
-       cost(ub,nargs,6*length(A)+3),
-       cost(ub,res_steps,2*length(A)+1),
-       cost(ub,steps,2*length(A)+1),
-       cost(ub,viunif,7*length(A)+2),
+       cost(ub,nargs,12*length(A)+3),
+       cost(ub,res_steps,4*length(A)+1),
+       cost(ub,steps,4*length(A)+1),
+       cost(ub,viunif,13*length(A)+2),
        cost(ub,vounif,0) ).
 
 :- true pred attacks(A,B,C)
    : ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
    => ( intlist(A), int(B), (runtime_control:clockfreq_result(C)) )
-   + ( steps_lb(1), steps_ub(2*length(A)+1) ).
+   + ( steps_lb(1), steps_ub(4*length(A)+1) ).
 
 attacks([],_1,_2).
 attacks([Y|L],X,D) :-
@@ -216,18 +216,18 @@ attacks([Y|L],X,D) :-
 :- true pred attack(A,B,C)
    : ( int(A), int(B), num(C) )
    => ( int(A), int(B), num(C) )
-   + ( cost(ub,giunif,2),
+   + ( cost(ub,giunif,3),
        cost(ub,gounif,0),
-       cost(ub,nargs,3),
-       cost(ub,res_steps,1),
-       cost(ub,steps,1),
-       cost(ub,viunif,3),
+       cost(ub,nargs,9),
+       cost(ub,res_steps,3),
+       cost(ub,steps,3),
+       cost(ub,viunif,9),
        cost(ub,vounif,0) ).
 
 :- true pred attack(A,B,C)
    : ( int(A), int(B), num(C) )
    => ( int(A), int(B), num(C) )
-   + ( steps_lb(1), steps_ub(1) ).
+   + ( steps_lb(1), steps_ub(3) ).
 
 attack(X,Y,_1) :-
     X=:=Y,

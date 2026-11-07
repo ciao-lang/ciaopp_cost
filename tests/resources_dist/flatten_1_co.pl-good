@@ -194,8 +194,8 @@ append([H|L],L1,[H|R]) :-
    : ( gnd(X), var(Ys) )
    => ( gnd(X), gnd(Ys),
         size(ub,length,Ys,size(X)+1) )
-   + ( cost(ub,res_steps,0.5*(size(X)-1)**2+3*size(X)+1),
-       cost(ub,steps,0.5*(size(X)-1)**2+3*size(X)+1) ).
+   + ( cost(ub,res_steps,1.5*(size(X)-1)**2+8*size(X)+1),
+       cost(ub,steps,1.5*(size(X)-1)**2+8*size(X)+1) ).
 
 flatten(X,[X]) :-
     atomic(X),

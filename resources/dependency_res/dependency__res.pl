@@ -1,4 +1,4 @@
-:- module(dependency__res, [dependency_analysis/7],
+:- module(dependency__res, [dependency_analysis/7, det_mutex/2],
         [assertions, resources(inferres_decl)]).
 
 :- doc(author, "Pedro L@'{o}pez (CiaoPP integration)").
@@ -67,11 +67,19 @@ number_of_clauses([_|CList], NumClauses) :-
     NumClauses is NumCLs + 1.
 
 select_best_mutex_info(Pred, NumClauses, Classes, NClasses) :-
-    Pred = F / A,
-    functor(Goal, F, A),
-    ( get_info(determinism, pred, _, Goal, Info), member(mut_exclusive, Info) ->
+    ( det_mutex(Pred, yes) ->
         create_pairwise_mutex_classes(NumClauses, [], NClasses)
     ; NClasses = Classes
+    ).
+
+:- pred det_mutex(Pred, DetMutex) # "@var{DetMutex} is @tt{yes} if the
+   mutually exclusive classes of @var{Pred} come from the
+   @tt{mut_exclusive} of the determinism analysis, @tt{no} otherwise.".
+det_mutex(F/A, DetMutex) :-
+    functor(Goal, F, A),
+    ( get_info(determinism, pred, _, Goal, Info), member(mut_exclusive, Info) ->
+        DetMutex = yes
+    ; DetMutex = no
     ).
 
 :- pred create_pairwise_mutex_classes/3 :: int * list * list

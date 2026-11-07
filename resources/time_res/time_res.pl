@@ -49,11 +49,14 @@
 :- use_module(resources(size_res/size__res),
         [remove_recursive_comps/4]).
 :- use_module(resources(solution_res/comp_diff_equ_res),
-        [solve_time_complexity_equ/7]).
+        [solve_time_complexity_equ/8]).
+:- use_module(resources(determinacy_res/mutual_exclusion_res),
+        [failure_prefix/3]).
+:- use_module(resources(dependency_res/dependency__res), [det_mutex/2]).
 :- use_module(resources(solution_res/binding_res),
         [normalize_solution_function/14]).
 :- use_module(resources(solution_res/relation_res),
-        [recursive_clause/2]).
+        [recursive_clause/2, fail_clause/1]).
 :- use_module(resources(top_res/utility_res), [nonsequence/1, member/2]).
 :- use_module(resources(res_assrt_defs/resources_trust),
         [apply_resource_assertion/7]).
@@ -89,10 +92,10 @@ time_analysis_([Pred|CompList], Resources, Approx, BT, ST, Comp, [Size|SList],
             find_symbol_field(ST, Pred, clause, ClauseKeys),
             bound_time_predicate(Bound, Resources, Approx, Pred,
                 ClauseKeys, BT, ST, Comp, Size, Adg, Gvars, Ldg, RTime,
-                Time2),
+                Time2, FailTime2),
             debug_message("COST (recurrence equations):~q ~n", [Time2]),
-            solve_time_complexity_equ(Time2, Pred, Bound, ST, Comp, Size,
-                                      TTime1),
+            solve_time_complexity_equ(Time2, FailTime2, Pred, Bound, ST,
+                Comp, Size, TTime1),
             calculate_compound_costs(BT, Approx, Resources, TTime1, TTime),
             debug_message("COST (closed form):~q ~n", [TTime]),
             Time3 = [TTime],
@@ -130,16 +133,63 @@ set_top_time_([_|Resources], Top, [Top|Costs]) :-
     set_top_time_(Resources, Top, Costs).
 
 
-:- pred bound_time_predicate/14 + not_fails.
+:- pred bound_time_predicate/15 + not_fails.
 
-bound_time_predicate(upper, Resources, Approx, _Pred, ClauseKeys, BT, ST, Comp,
-        Size, Adg, Gvars, Ldg, RTime, Time2) :-
+% For the ub, FailTime2 has, for each clause, the cost of a run of the
+% clause that does not get past its exclusion point (failure_prefix/3):
+% the failure cost that the clause adds to the other clusters of
+% mutually exclusive clauses ([TOPLAS93], p. 856). For the lb it is
+% none.
+bound_time_predicate(upper, Resources, Approx, Pred, ClauseKeys, BT, ST, Comp,
+        Size, Adg, Gvars, Ldg, RTime, Time2, FailTime2) :-
     time_clauses(ClauseKeys, void, Resources, Approx, BT, ST, Comp, Size,
-        Adg, Gvars, Ldg, RTime, Time2).
+        Adg, Gvars, Ldg, RTime, Time2),
+    det_mutex(Pred, DetMutex),
+    failure_time_clauses(ClauseKeys, DetMutex, Resources, Approx, BT, ST,
+        Comp, Size, Adg, Gvars, Ldg, RTime, FailTime2).
 bound_time_predicate(lower, Resources, Approx, Pred, ClauseKeys, BT, ST, Comp,
-        Size, Adg, Gvars, Ldg, RTime, Time2) :-
+        Size, Adg, Gvars, Ldg, RTime, Time2, none) :-
     lower_bound_time_predicate(Pred, ClauseKeys, Resources, Approx, BT, ST,
         Comp, Size, Adg, Gvars, Ldg, RTime, Time2).
+
+failure_time_clauses(ClauseKeys, _, _, _, _, _, _, _, _, _, _, _, []) :-
+    var(ClauseKeys),
+    !.
+failure_time_clauses([ClauseKey|CList], DetMutex, Resources, Approx, BT, ST,
+        Comp, [Size|SList], [Adg|AList], [Gvars|GList], [Ldg|LList], RTime,
+        [Time|TList]) :-
+    clause_key(ClauseKey, ClausePPKey, Key),
+    failure_time_clause(ClausePPKey, Key, DetMutex, Resources, Approx, BT,
+        ST, Comp, Size, Adg, Gvars, Ldg, RTime, Time1),
+    list_simplification(Time1, Time),
+    failure_time_clauses(CList, DetMutex, Resources, Approx, BT, ST, Comp,
+        SList, AList, GList, LList, RTime, TList).
+
+% The failure cost of a clause: its head and the body up to its
+% exclusion point. A clause that always fails (fail_clause/1) is
+% excluded wherever it fails, so its failure cost is that of the whole
+% clause.
+failure_time_clause(ClausePPKey, Key, DetMutex, Resources, Approx, BT, ST,
+        Comp, Size, Adg, Gvars, Ldg, RTime, Time) :-
+    clause_type(ClausePPKey, rule),
+    clause_head_body(ClausePPKey, _, Body),
+    ( fail_clause(ClausePPKey:Key) -> Prefix = Body
+    ; failure_prefix(Body, DetMutex, Prefix)
+    ),
+    Prefix \== true,
+    !,
+    clause_head_body(ClausePPKey, Head, _),
+    get_litinfo(Head, 0, Key, BT, ST, ClausePPKey, noinfo, Approx,
+        LitInfo),
+    apply_resource_assertion(Resources, head, BT, Approx, LitInfo,
+        HeadCosts, _),
+    upper_time_body(Prefix, 1, ClausePPKey, Key, Resources, Approx, BT, ST,
+        Comp, Size, Adg, Gvars, Ldg, 1, RTime, Time1),
+    vector_addition(Time1, HeadCosts, Time).
+% A fact, or a rule with nothing that can fail before its cuts and tests,
+% is not excluded once entered: it adds no failure cost.
+failure_time_clause(_, _, _, Resources, _, _, _, _, _, _, _, _, _, Zero) :-
+    zero_time(Resources, Zero).
 
 :- pred non_fail_cover_pred_info(PredName, FailInfo, CoverInfo) ::
     (PredName = F/A) # "Check

@@ -1,7 +1,9 @@
 :- module(mutual_exclusion_res,
         [
             mutual_exclusive_classes/3,
-            comparison_op/1
+            comparison_op/1,
+            failure_prefix/3,
+            entered_outside_cluster/4
         ], [assertions, resources(inferres_decl)]).
 
 :- doc(author, "Pedro L@'{o}pez (CiaoPP integration)").
@@ -18,7 +20,8 @@
 :- use_module(resources(init_res/initsystem_basic_res), [clause_type/2]).
 :- use_module(resources(size_res/normalize__res),       [substitute/4]).
 :- use_module(resources(csp_res/constraint_res),        [arithmetic_op/1]).
-:- use_module(resources(top_res/utility_res),           [member/2]).
+:- use_module(resources(top_res/utility_res),
+        [member/2, ith_list_element/3]).
 :- use_module(resources(resources_basic)).
 
 :- pred mutual_exclusive_classes/3 :: list(clause_key_t) * list(mode_t) * list
@@ -493,3 +496,113 @@ set_inclusion([],     _).
 set_inclusion([E|S1], S2) :-
     ( utility_res:member(S2, E) ->
         set_inclusion(S1, S2) ).
+
+% ---------------------------------------------------------------------------
+% Failure costs of the clauses of other clusters ([TOPLAS93], p. 856)
+
+:- pred failure_prefix(Body, DetMutex, Prefix) # "@var{Prefix} is the
+   part of the clause body @var{Body} that is run before the clause can
+   be excluded by the mutual exclusion of its predicate: the body up to
+   its last cut or test. A clause that is entered and does not get past
+   @var{Prefix} costs at most its head and @var{Prefix}. @var{Prefix} is
+   @tt{true} if the body has no cut or test, or if nothing before them
+   can fail (only cuts): then a clause that is entered is not excluded.
+   @var{DetMutex} is @tt{yes} when the classes come from the
+   @tt{mut_exclusive} of the determinism analysis, whose tests may also
+   be unifications.".
+
+failure_prefix(Body, DetMutex, Prefix) :-
+    body_literals(Body, Lits),
+    last_exclusion_literal(Lits, DetMutex, 1, 0, N),
+    length(PLits, N),
+    append(PLits, _, Lits),
+    ( only_cuts(PLits) -> Prefix = true
+    ; literals_body(PLits, Prefix)
+    ).
+
+only_cuts([]).
+only_cuts([LitPPKey|Lits]) :-
+    lit_ppkey(LitPPKey, Lit, _),
+    ( Lit == ! ; Lit == true ), !,
+    only_cuts(Lits).
+
+body_literals((LitPPKey, Body), [LitPPKey|Lits]) :- !,
+    body_literals(Body, Lits).
+body_literals(LitPPKey, [LitPPKey]).
+
+literals_body([], true).
+literals_body([L], L) :- !.
+literals_body([L|Ls], (L, B)) :- literals_body(Ls, B).
+
+last_exclusion_literal([], _, _, N, N).
+last_exclusion_literal([LitPPKey|Lits], DetMutex, I, N0, N) :-
+    lit_ppkey(LitPPKey, Lit, _),
+    ( exclusion_literal(Lit, DetMutex) -> N1 = I ; N1 = N0 ),
+    I1 is I + 1,
+    last_exclusion_literal(Lits, DetMutex, I1, N1, N).
+
+% A literal at which a clause can be excluded: a cut, a test of the
+% mutual exclusion analysis, and the tests of the determinism analysis.
+exclusion_literal(Lit, _) :- var(Lit), !, fail.
+exclusion_literal(!, _) :- !.
+exclusion_literal(fail, _) :- !.
+exclusion_literal('basiccontrol:fail', _) :- !.
+exclusion_literal('basiccontrol:false', _) :- !.
+exclusion_literal(Lit, DetMutex) :-
+    functor(Lit, F, A),
+    ( mutual_allowable_op(F/A), F/A \== (is)/2, F/A \== (true)/0 -> true
+    ; atom(F), atom_concat('term_typing:', _, F) -> true
+    ; DetMutex == yes, det_test_op(F/A) ).
+
+det_test_op('term_basic:='/2).
+det_test_op('term_basic:\\='/2).
+det_test_op('term_compare:@<'/2).
+det_test_op('term_compare:@>'/2).
+det_test_op('term_compare:@=<'/2).
+det_test_op('term_compare:@>='/2).
+det_test_op('term_basic:functor'/3).
+det_test_op('term_basic:arg'/3).
+
+:- pred entered_outside_cluster(ClauseKeys, Mode, Cluster, J) # "Clause
+   number @var{J}, which is not in @var{Cluster}, may be entered (its
+   head unified, and not pruned by a cut) in a run in which the clauses
+   that get past their exclusion point are in @var{Cluster}. It is not
+   when its input arguments do not unify with those of any clause of the
+   cluster, or when every clause of the cluster comes before it and has
+   a cut. In a run in which no clause gets past its exclusion point, the
+   cluster of the last clause entered has none of these.".
+
+entered_outside_cluster(ClauseKeys, Mode, Cluster, J) :-
+    nth_clause(ClauseKeys, 1, J, CJ),
+    \+ utility_res:member(Cluster, J),
+    unifiable_head_in_cluster(Cluster, ClauseKeys, Mode, CJ),
+    not_pruned_by_cluster(Cluster, ClauseKeys, J).
+
+% Some clause of the cluster has input arguments that unify with those
+% of the clause CJ.
+unifiable_head_in_cluster(Cluster, ClauseKeys, Mode, CJ) :-
+    in_cluster(Cluster, K),
+    ith_list_element(K, ClauseKeys, CK),
+    \+ non_unifiable_heads(CK, CJ, Mode),
+    !.
+
+% Some clause of the cluster comes after clause J or has no cut.
+not_pruned_by_cluster(Cluster, ClauseKeys, J) :-
+    in_cluster(Cluster, K),
+    \+ ( K < J, ith_list_element(K, ClauseKeys, CK),
+         clause_key(CK, PPCK, _), cut_clause(PPCK) ),
+    !.
+
+nth_clause(ClauseKeys, _, _, _) :- var(ClauseKeys), !, fail.
+nth_clause([C|_], J, J, C).
+nth_clause([_|Cs], J0, J, C) :- J1 is J0 + 1, nth_clause(Cs, J1, J, C).
+
+in_cluster([K|_], K).
+in_cluster([_|Ks], K) :- in_cluster(Ks, K).
+
+non_unifiable_heads(C1, C2, Mode) :-
+    clause_key(C1, PPC1, _),
+    clause_key(C2, PPC2, _),
+    copy_term(PPC1, T1), clause_head(T1, H1), input_term(Mode, H1, 1, I1),
+    copy_term(PPC2, T2), clause_head(T2, H2), input_term(Mode, H2, 1, I2),
+    non_unifiable(I1, I2).

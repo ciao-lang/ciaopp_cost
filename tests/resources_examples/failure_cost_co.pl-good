@@ -1,0 +1,204 @@
+:- module(_1,[fc/0,lt/1,lc/1,loop/1,choose/2],[assertions,nativeprops,predefres(res_steps),basicmodes,regtypes]).
+
+:- entry fc.
+
+:- true pred fc.
+
+:- true pred fc.
+
+:- true pred fc
+   + ( not_fails, covered ).
+
+:- true pred fc
+   + cost(lb,steps,2).
+
+:- true pred fc
+   + cost(ub,steps,4).
+
+:- true pred fc
+   + ( steps_lb(2), steps_ub(4) ).
+
+fc :-
+    q,
+    fail.
+fc :-
+    q.
+
+:- entry lt(X)
+   : ( int(X), ground(X) ).
+
+:- true pred lt(X)
+   : int(X)
+   => int(X).
+
+:- true pred lt(X)
+   : ground([X])
+   => ground([X]).
+
+:- true pred lt(X)
+   : int(X)
+   => int(X)
+   + ( possibly_fails, covered ).
+
+:- true pred lt(X)
+   : int(X)
+   => int(X)
+   + cost(lb,steps,1).
+
+:- true pred lt(X)
+   : int(X)
+   => int(X)
+   + cost(ub,steps,4).
+
+:- true pred lt(X)
+   : int(X)
+   => int(X)
+   + ( steps_lb(2), steps_ub(4) ).
+
+lt(X) :-
+    q,
+    X>0.
+lt(X) :-
+    X=<0,
+    q.
+
+:- entry lc(X)
+   : ( int(X), ground(X) ).
+
+:- true pred lc(X)
+   : int(X)
+   => int(X).
+
+:- true pred lc(X)
+   : ground([X])
+   => ground([X]).
+
+:- true pred lc(X)
+   : int(X)
+   => int(X)
+   + ( not_fails, covered ).
+
+:- true pred lc(X)
+   : int(X)
+   => int(X)
+   + cost(lb,steps,2).
+
+:- true pred lc(X)
+   : int(X)
+   => int(X)
+   + cost(ub,steps,4).
+
+:- true pred lc(X)
+   : int(X)
+   => int(X)
+   + ( steps_lb(2), steps_ub(4) ).
+
+lc(X) :-
+    q,
+    X>0,
+    !.
+lc(_1) :-
+    q.
+
+:- entry loop(K)
+   : ( nnegint(K), ground(K) ).
+
+:- true pred loop(K)
+   : num(K)
+   => num(K).
+
+:- true pred loop(K)
+   : ground([K])
+   => ground([K]).
+
+:- true pred loop(K)
+   : num(K)
+   => num(K)
+   + ( possibly_fails, covered ).
+
+:- true pred loop(K)
+   : num(K)
+   => num(K)
+   + cost(lb,steps,1).
+
+:- true pred loop(K)
+   : num(K)
+   => num(K)
+   + cost(ub,steps,int(K)+2).
+
+:- true pred loop(K)
+   : num(K)
+   => num(K)
+   + ( steps_lb(1), steps_ub(inf) ).
+
+loop(0).
+loop(K) :-
+    K>0,
+    K1 is K-1,
+    loop(K1).
+
+:- entry choose(N,M)
+   : ( nnegint(N), var(M) ).
+
+:- true pred choose(N,M)
+   : ( num(N), term(M) )
+   => ( num(N), num(M) ).
+
+:- true pred choose(N,M)
+   : ( mshare([[M]]),
+       var(M), ground([N]) )
+   => ground([N,M]).
+
+:- true pred choose(N,M)
+   : ( num(N), var(M) )
+   => ( num(N), num(M) )
+   + ( possibly_fails, covered ).
+
+:- true pred choose(N,M)
+   : ( num(N), var(M) )
+   => ( num(N), num(M),
+        size(lb,int,M,0.5*int(N)-0.5*abs(-int(N)+1)+0.5) )
+   + cost(lb,steps,1).
+
+:- true pred choose(N,M)
+   : ( num(N), var(M) )
+   => ( num(N), num(M),
+        size(ub,int,M,int(N)+1) )
+   + cost(ub,steps,2*int(N)+2).
+
+:- true pred choose(N,M)
+   : ( num(N), var(M) )
+   => ( num(N), num(M),
+        size_lb(int,M,0),
+        size_ub(int,M,int(N)) )
+   + ( steps_lb(1), steps_ub(2*int(N)+2) ).
+
+choose(N,N) :-
+    N>0.
+choose(N,M) :-
+    N>0,
+    N1 is N-1,
+    choose(N1,M).
+
+:- true pred q.
+
+:- true pred q.
+
+:- true pred q
+   + ( not_fails, covered ).
+
+:- true pred q
+   + cost(lb,steps,1).
+
+:- true pred q
+   + cost(ub,steps,1).
+
+:- true pred q
+   + ( steps_lb(1), steps_ub(1) ).
+
+q.
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

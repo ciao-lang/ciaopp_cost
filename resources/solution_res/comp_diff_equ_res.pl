@@ -1,7 +1,7 @@
 :- module(comp_diff_equ_res,
         [
             solve_complexity_equ/7,
-            solve_time_complexity_equ/7, % EMM
+            solve_time_complexity_equ/8, % EMM
             solve_one_index_comp_diff_equ/11
         ], [assertions, resources(inferres_decl), hiord]).
 
@@ -14,6 +14,10 @@
     complexity difference equations.").
 
 :- use_module(library(hiordlib), [maplist/3]).
+:- use_module(library(aggregates), [findall/3]).
+:- use_module(library(between), [between/3]).
+:- use_module(resources(determinacy_res/mutual_exclusion_res),
+        [entered_outside_cluster/4]).
 :- use_module(library(llists),                         [append/2, transpose/2]).
 :- use_module(library(lists),                          [append/3]).
 :- use_module(ciaopp(preprocess_flags),                [current_pp_flag/2]).
@@ -76,30 +80,42 @@
 
 % Added by EMM
 
-:- comp solve_time_complexity_equ/7 + not_fails.
-solve_time_complexity_equ(Complexity, Pred, Bound, ST, Comp, Size, Sol) :-
-    solve_resource_complexity_equ(Complexity, Pred, Bound, ST, Comp,
-        Size, Sol).
-
-solve_resource_complexity_equ(Complexities, Pred, Bound, ST, Comp,
-        Size, Sol) :-
+:- comp solve_time_complexity_equ/8 + not_fails.
+% FailComplexities: for each clause, the cost vector of a run of the
+% clause that does not get past its exclusion point (none for the lb).
+solve_time_complexity_equ(Complexities, FailComplexities, Pred, Bound, ST,
+        Comp, Size, Sol) :-
     transpose(Complexities, ComplexitiesTrans),
-    solve_resource_complexity_equ_trans(ComplexitiesTrans, Pred, Bound, ST,
-        Comp, Size, Sol).
+    ( FailComplexities == none ->
+        none_list(ComplexitiesTrans, FailComplexitiesTrans)
+    ; transpose(FailComplexities, FailComplexitiesTrans)
+    ),
+    solve_resource_complexity_equ_trans(ComplexitiesTrans,
+        FailComplexitiesTrans, Pred, Bound, ST, Comp, Size, Sol).
 
-solve_resource_complexity_equ_trans([], _Pred, _Bound, _ST, _Comp, _Size, []).
-solve_resource_complexity_equ_trans([Complexity|Complexities], Pred, Bound,
-        ST, Comp, Size, [Sol|Sols]) :-
-    solve_complexity_equ(Pred, Bound, ST, Comp, Complexity, Size, Sol),
-    solve_resource_complexity_equ_trans(Complexities, Pred, Bound, ST,
-        Comp, Size, Sols).
+none_list([], []).
+none_list([_|Xs], [none|Ns]) :- none_list(Xs, Ns).
+
+solve_resource_complexity_equ_trans([], [], _Pred, _Bound, _ST, _Comp, _Size,
+        []).
+solve_resource_complexity_equ_trans([Complexity|Complexities],
+        [FailComplexity|FailComplexities], Pred, Bound, ST, Comp, Size,
+        [Sol|Sols]) :-
+    solve_complexity_equ_(Pred, Bound, ST, Comp, Complexity, FailComplexity,
+        Size, Sol),
+    solve_resource_complexity_equ_trans(Complexities, FailComplexities, Pred,
+        Bound, ST, Comp, Size, Sols).
 % End Added by EMM
 
 % Added by PLG (25-Mar-97)
 
 :- comp solve_complexity_equ/7 + not_fails. % rtcheck -- EMM
 
-solve_complexity_equ(Pred, Bound, ST, _, Complexity, Size, Sol) :-
+solve_complexity_equ(Pred, Bound, ST, Comp, Complexity, Size, Sol) :-
+    solve_complexity_equ_(Pred, Bound, ST, Comp, Complexity, none, Size, Sol).
+
+solve_complexity_equ_(Pred, Bound, ST, _, Complexity, FailComplexity, Size,
+        Sol) :-
     find_symbol_field(ST, Pred, size,   SIZE),
     find_symbol_field(ST, Pred, (mode), Mode),
     (
@@ -107,7 +123,7 @@ solve_complexity_equ(Pred, Bound, ST, _, Complexity, Size, Sol) :-
         Sol1 = inf
     ;
         up_low_construct_clause_complexity_equs(Pred, Bound, ST, Size,
-            Complexity, Sol1)
+            Complexity, FailComplexity, Sol1)
     ),
     simplification(Sol1, Sol).
 
@@ -142,18 +158,24 @@ solve_complexity_equ(Pred, Bound, ST, _, Complexity, Size, Sol) :-
 
 
 up_low_construct_clause_complexity_equs(Pred, Bound, ST, Size, Complexity,
-        Sol1) :-
+        FailComplexity, Sol1) :-
     construct_clause_complexity_equs(Pred, ST, Size, Complexity,
         ClauseEqu),
+    ( FailComplexity == none ->
+        FailEqu = none
+    ; construct_clause_complexity_equs(Pred, ST, Size, FailComplexity,
+            FailEqu)
+    ),
     (
         Bound == lower ->
         find_symbol_field(ST, Pred, measure, _Measure),
-        solve_comp_equs(ST, Pred, ClauseEqu, Bound, Sol1)
+        solve_comp_equs(ST, Pred, ClauseEqu, none, Bound, Sol1)
     ;
         Bound == upper,
         (
-            mutual_exclusive_complexity(Pred, ST, ClauseEqu, ClassEqu)
-        -> solve_comp_equs(ST, Pred, ClassEqu, Bound, Sol1) ;
+            mutual_exclusive_complexity(Pred, ST, ClauseEqu, FailEqu,
+                ClassEqu)
+        -> solve_comp_equs(ST, Pred, ClassEqu, FailEqu, Bound, Sol1) ;
             Sol1 = inf % sizes in cluster inconsistent 
         )
     ).
@@ -188,19 +210,61 @@ construct_clause_complexity_equs(Pred, ST, Size, Comp, Equ) :-
 %  Compose the complexity equation for each mutually exclusive cluster
 %  from the complexity equations of its clauses.
 %
-mutual_exclusive_complexity(_Pred, _ST, ClauseEqu, ClauseEqu) :-
+mutual_exclusive_complexity(_Pred, _ST, ClauseEqu, _, ClauseEqu) :-
     current_pp_flag(prog_lang, java), !.
-mutual_exclusive_complexity(Pred, ST, ClauseEqu, ClassEqu) :-
+mutual_exclusive_complexity(Pred, ST, ClauseEqu, FailEqu, ClassEqu) :-
     find_symbol_field(ST, Pred, mutex, Mutex),
-    maplist(mutual_exclusive_comp1(ClauseEqu), Mutex, ClassEqus),
+    find_symbol_field(ST, Pred, clause, ClauseKeys),
+    find_symbol_field(ST, Pred, (mode), Mode),
+    maplist(mutual_exclusive_comp1(ClauseEqu, FailEqu, ClauseKeys, Mode),
+        Mutex, ClassEqus),
     append(ClassEqus, ClassEqu).
 
-mutual_exclusive_comp1(ClauseComp, CList, Equs) :-
+% The cost of a cluster also includes the failure cost of the clauses
+% of other clusters that may be entered in its runs ([TOPLAS93],
+% p. 856): a clause that is entered and then excluded costs its head
+% and the body up to its exclusion point (SEM-1).
+mutual_exclusive_comp1(ClauseComp, FailEqu, ClauseKeys, Mode, CList, Equs) :-
     ( mutual_exclusive_comp1_(CList, ClauseComp, Equ) ->
-        Equs = [Equ]
+        Equs0 = [Equ]
     ;
-        mixed_size_cluster_equs(CList, ClauseComp, Equs)
+        mixed_size_cluster_equs(CList, ClauseComp, Equs0)
+    ),
+    ( FailEqu == none ->
+        Equs = Equs0
+    ; findall(FEqu,
+              ( entered_outside_cluster(ClauseKeys, Mode, CList, J),
+                ith_list_element(J, FailEqu, FEqu) ),
+              FEqus),
+      maplist(add_failure_costs(FEqus), Equs0, Equs)
     ).
+
+add_failure_costs([], Equ, Equ).
+add_failure_costs([FEqu|FEqus], equ(N, ISize, Comp0), Equ) :-
+    failure_cost_at_size(FEqu, ISize, FComp),
+    add_expr(Comp0, FComp, Comp1),
+    add_failure_costs(FEqus, equ(N, ISize, Comp1), Equ).
+
+% failure_cost_at_size(+FEqu, +ISize, -FComp): the failure cost of FEqu
+% for inputs of sizes ISize. A clause whose input sizes are constants
+% where ISize has size variables is entered only at those constant
+% sizes, whose equations include it, and a clause with a constant size
+% that differs from one of ISize is not entered: both add 0. A constant
+% failure cost is added at any sizes. Otherwise it fails (and the bound
+% is inf).
+failure_cost_at_size(equ(_, FSize, FComp), ISize, FComp) :-
+    FSize == ISize, !.
+failure_cost_at_size(equ(_, FSize, FComp0), ISize, FComp) :-
+    size_instance(ISize, FSize), !,
+    general_form(FComp0, GComp),
+    substitute_sizes(FSize, ISize, GComp, GCompS),
+    normal_form(GCompS, FComp).
+failure_cost_at_size(equ(_, FSize, _), ISize, Zero) :-
+    ( size_instance(FSize, ISize) ; different_constant_size(FSize, ISize) ), !,
+    normal_form(0, Zero).
+failure_cost_at_size(equ(_, _, FComp), _, FComp) :-
+    general_form(FComp, C),
+    number(C).
 
 % Extra checks on the consistent input sizes are also performed.
 % The form of the input size for all clauses are the same.
@@ -323,19 +387,19 @@ substitute_sizes([G|GSize], [S|ISize], Comp0, Comp) :-
 %  Solve the complexity equations corresponding to the mutually exclusive
 %  clusters of a predicate.
 %
-solve_comp_equs(ST, Pred, Equ, Bound, Sol) :-
+solve_comp_equs(ST, Pred, Equ, FailEqu, Bound, Sol) :-
     classify_equs(Equ, DEqu, BEqu),
 %write(DEqu),nl,
 %write(BEqu),nl,
-    solve_comp_equs1(ST, Pred, DEqu, BEqu, Bound, NSol),
+    solve_comp_equs1(ST, Pred, DEqu, BEqu, FailEqu, Bound, NSol),
     general_form(NSol, Sol).
 
-solve_comp_equs1(ST, Pred, DE, BE, Bound, Sol) :-
+solve_comp_equs1(ST, Pred, DE, BE, FailEqu, Bound, Sol) :-
     abnormal_equs(BE, S),
 %write(S),nl,
     (
         general_form(S, 0) ->
-        solve_comp_equs2(DE, BE, Bound, ST, Pred, Sol)
+        solve_comp_equs2(DE, BE, FailEqu, Bound, ST, Pred, Sol)
     ;
         bound_bottom(Bound, Sol0),
         normal_form(Sol0, Sol)
@@ -343,20 +407,20 @@ solve_comp_equs1(ST, Pred, DE, BE, Bound, Sol) :-
 % Commented out by PLG
 % Sol = inf).
 
-solve_comp_equs2(DE, [], Bound, ST, Pred, Sol) :-
+solve_comp_equs2(DE, [], FailEqu, Bound, ST, Pred, Sol) :-
     DE \== [],
     !,
     (
         indirect_recursion(DE, Pred) ->
         solve_comp_non_diff_equs(Bound, DE, Sol)
     ;
-        solve_comp_diff_equs(DE, [], Bound, ST, Pred, Sol)
+        solve_comp_diff_equs(DE, [], FailEqu, Bound, ST, Pred, Sol)
     ).
-solve_comp_equs2([], BE, Bound, _ST, _Pred, Sol) :-
+solve_comp_equs2([], BE, _FailEqu, Bound, _ST, _Pred, Sol) :-
     BE \== [],
     !,
     solve_comp_non_diff_equs(Bound, BE, Sol).
-solve_comp_equs2(DE, BE, Bound, ST, Pred, Sol) :-
+solve_comp_equs2(DE, BE, FailEqu, Bound, ST, Pred, Sol) :-
     DE \== [],
     BE \== [],
     (
@@ -370,15 +434,15 @@ solve_comp_equs2(DE, BE, Bound, ST, Pred, Sol) :-
             up_low_approximation_expr(Bound, S1, S2, Sol)
         )
     ;
-        solve_comp_diff_equs(DE, BE, Bound, ST, Pred, Sol)
+        solve_comp_diff_equs(DE, BE, FailEqu, Bound, ST, Pred, Sol)
     ).
 
 %
-solve_comp_diff_equs(DE, BE, Bound, ST, Pred, Sol) :-
+solve_comp_diff_equs(DE, BE, FailEqu, Bound, ST, Pred, Sol) :-
     exprs_one_index_reducible(DE, Pred, 1, IS, RDE, Pos),
     (
         BE == [] ->
-        implicit_boundary_condition(Bound, ST, Pred, Pos, RBE)
+        implicit_boundary_condition(Bound, ST, Pred, Pos, FailEqu, RBE)
     ; % implicit failure
         boundary_condition_one_index_reducible(BE, IS, Pos, RBE)
     ),
@@ -390,7 +454,7 @@ solve_comp_diff_equs(DE, BE, Bound, ST, Pred, Sol) :-
 % End added.
 % Commented out by PLG:
 % solve_one_index_comp_diff_equs(RDE,RBE,ST,Pred,Pos,Sol),!.
-solve_comp_diff_equs(DE, BE, Bound, _, Pred, Sol) :-
+solve_comp_diff_equs(DE, BE, _FailEqu, Bound, _, Pred, Sol) :-
     exprs_two_indices_reducible(DE, Pred, 1, IS, Pos),
     adjust_pos(Pos, NPos),
     reduce_two_indices_exprs(DE, Pred, 1, IS, NPos, NDE),
@@ -402,12 +466,12 @@ solve_comp_diff_equs(DE, BE, Bound, _, Pred, Sol) :-
     solve_two_indices_diff_equs(NDE, NBE, Pred, Bound, Sol),
     !.
 solve_comp_diff_equs([equ(_,Vars,expr([term([Recursion],U)],H))],
-                     [equ(_,BTerms,G)], _Bound, _, Pred, Sol) :-
+                     [equ(_,BTerms,G)], _FailEqu, _Bound, _, Pred, Sol) :-
     solve_general_linear_case(Vars, Recursion, U, H, BTerms, G, Pred, _I, Sol).
 % Commented out PLG
 % solve_comp_diff_equs(_,_,_,_,inf).
 % Added by PLG. Modified by EMM
-solve_comp_diff_equs(_, _, Bound, _, _, Sol) :-
+solve_comp_diff_equs(_, _, _, Bound, _, _, Sol) :-
     bound_bottom(Bound, Sol0),
     normal_form(Sol0, Sol).
 %End added.
@@ -597,7 +661,8 @@ min_unifiable_term_sizes1([Num|Cluster], Bound, ST, Pred, Pos, MinSize,
             MinSize1, FMinSize)
     ).
 
-implicit_boundary_condition(Bound, ST, Pred, Pos, [equ(_, Size, Zero)]) :-
+implicit_boundary_condition(Bound, ST, Pred, Pos, FailEqu,
+        [equ(_, Size, Val)]) :-
     find_symbol_field(ST, Pred, measure, Measure),
     find_symbol_field(ST, Pred, (mode),  Mode),
     real_pos(Mode, Pos, 1, RealPos),
@@ -607,7 +672,55 @@ implicit_boundary_condition(Bound, ST, Pred, Pos, [equ(_, Size, Zero)]) :-
         MinSize),
 %write(MinSize),nl,
     Size is MinSize -1,
+    implicit_boundary_cost(M, Pred, ClauseKeys, RealPos, Pos, Size, FailEqu,
+        Val).
+
+% No clause gets past its tests at the implicit boundary, but under the
+% int measure MinSize comes from the tests of the clauses, so the
+% clauses whose head argument may be of size Size are entered there and
+% cost their failure costs (SEM-1). Under the other measures MinSize
+% comes from the heads, and no clause is entered at Size. Sizes are
+% naturals (SEM-4): there is no input of size -1.
+implicit_boundary_cost(int, Pred, ClauseKeys, RealPos, Pos, Size, FailEqu,
+        Val) :-
+    FailEqu \== none, Size >= 0, !,
+    findall(F,
+            ( nth_clause_key(ClauseKeys, 1, J, ClauseKey),
+              clause_key(ClauseKey, ClausePPKey, _),
+              clause_head(ClausePPKey, Head),
+              arg(RealPos, Head, Arg),
+              ( var(Arg) -> true ; integer(Arg), Arg =:= Size ),
+              ith_list_element(J, FailEqu, equ(_, FSize, FComp)),
+              failure_cost_at_index(Pred, FSize, Pos, Size, FComp, F) ),
+            Fs),
+    sum_failure_costs(Fs, Val).
+implicit_boundary_cost(_, _, _, _, _, _, _, Zero) :-
     normal_form(0, Zero).
+
+nth_clause_key(ClauseKeys, _, _, _) :- var(ClauseKeys), !, fail.
+nth_clause_key([C|_], J, J, C).
+nth_clause_key([_|Cs], J0, J, C) :- J1 is J0 + 1, nth_clause_key(Cs, J1, J, C).
+
+% The failure cost FComp (input sizes FSize) at Size for the input
+% position Pos; inf if it still depends on the predicate itself.
+failure_cost_at_index(Pred, FSize, Pos, Size, FComp, F) :-
+    ith_list_element(Pos, FSize, V),
+    general_form(FComp, GComp),
+    ( V = '$'(_, _) -> substitute(GComp, V, Size, GComp1) ; GComp1 = GComp ),
+    ( mentions_pred(GComp1, Pred) -> normal_form(inf, F)
+    ; normal_form(GComp1, F) ).
+
+% The cost expression E refers to the cost of Pred (F(A, _, Sizes)).
+mentions_pred(E, F/A) :-
+    nonvar(E), functor(E, _, N0), N0 > 0,
+    ( functor(E, F, 3), arg(1, E, A1), A1 == A -> true
+    ; functor(E, _, N), between(1, N, I), arg(I, E, X), mentions_pred(X, F/A)
+    ), !.
+
+sum_failure_costs([], Zero) :- normal_form(0, Zero).
+sum_failure_costs([F|Fs], Val) :-
+    sum_failure_costs(Fs, Val0),
+    add_expr(F, Val0, Val).
 
 min_unifiable_implicit_term_size(ClauseKeys, _Bound, _, _, inf) :-
     var(ClauseKeys),

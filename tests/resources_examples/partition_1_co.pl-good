@@ -73,20 +73,20 @@
    : ( list(num,A), num(B), var(C) )
    => ( (numlists:numlist(A)), num(B), gndstr(C),
         size(ub,size,C,inf) )
-   + ( cost(ub,giunif,length(A)+2),
-       cost(ub,gounif,length(A)+2),
-       cost(ub,nargs,4*length(A)+7),
-       cost(ub,res_steps,length(A)+2),
-       cost(ub,steps,length(A)+2),
-       cost(ub,viunif,3*length(A)+3),
-       cost(ub,vounif,3*length(A)+1) ).
+   + ( cost(ub,giunif,2*length(A)+2),
+       cost(ub,gounif,2*length(A)+2),
+       cost(ub,nargs,8*length(A)+7),
+       cost(ub,res_steps,2*length(A)+2),
+       cost(ub,steps,2*length(A)+2),
+       cost(ub,viunif,6*length(A)+3),
+       cost(ub,vounif,6*length(A)+1) ).
 
 :- true pred dummy(A,B,C)
    : ( list(num,A), num(B), var(C) )
    => ( (numlists:numlist(A)), num(B), gndstr(C),
         size_lb(size,C,0),
         size_ub(size,C,inf) )
-   + ( steps_lb(1), steps_ub(length(A)+2) ).
+   + ( steps_lb(1), steps_ub(2*length(A)+2) ).
 
 dummy(A,B,R) :-
     partition(A,B,C,D),
@@ -124,13 +124,13 @@ dummy(A,B,R) :-
    => ( (numlists:numlist(_A)), num(_1), (numlists:numlist(Left)), (numlists:numlist(Right)),
         size(ub,length,Left,length(_A)),
         size(ub,length,Right,length(_A)) )
-   + ( cost(ub,giunif,length(_A)+1),
-       cost(ub,gounif,length(_A)+2),
-       cost(ub,nargs,4*length(_A)+4),
-       cost(ub,res_steps,length(_A)+1),
-       cost(ub,steps,length(_A)+1),
-       cost(ub,viunif,3*length(_A)+1),
-       cost(ub,vounif,3*length(_A)) ).
+   + ( cost(ub,giunif,2*length(_A)+1),
+       cost(ub,gounif,2*length(_A)+2),
+       cost(ub,nargs,8*length(_A)+4),
+       cost(ub,res_steps,2*length(_A)+1),
+       cost(ub,steps,2*length(_A)+1),
+       cost(ub,viunif,6*length(_A)+1),
+       cost(ub,vounif,6*length(_A)) ).
 
 :- true pred partition(_A,_1,Left,Right)
    : ( list(num,_A), num(_1), var(Left), var(Right) )
@@ -139,7 +139,7 @@ dummy(A,B,R) :-
         size_lb(length,Right,0),
         size_ub(length,Left,length(_A)),
         size_ub(length,Right,length(_A)) )
-   + ( steps_lb(1), steps_ub(length(_A)+1) ).
+   + ( steps_lb(1), steps_ub(2*length(_A)+1) ).
 
 partition([],_1,[],[]).
 partition([E|R],C,[E|Left1],Right) :-

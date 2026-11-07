@@ -29,7 +29,7 @@
    : ( numlist(L), var(S) )
    => ( numlist(L), numlist(S),
         size(ub,length,S,inf) )
-   + cost(ub,steps,length(L)**2+4.0*length(L)+3).
+   + cost(ub,steps,1.5*length(L)**2+4.5*length(L)+3).
 
 :- true pred minsort(L,S)
    : ( numlist(L), var(S) )
@@ -66,7 +66,7 @@ minsort(L,S) :-
    : ( numlist(_A), var(_B) )
    => ( numlist(_A), numlist(_B),
         size(ub,length,_B,inf) )
-   + cost(ub,steps,(length(_A)-1)**2+4.0*length(_A)).
+   + cost(ub,steps,1.5*(length(_A)-1)**2+4.5*length(_A)-0.5).
 
 :- true pred minsort_aux(_A,_B)
    : ( numlist(_A), var(_B) )
@@ -103,7 +103,7 @@ minsort_aux([X|Xs],[X|Zs]) :-
    : ( numlist(_A), var(Zs) )
    => ( numlist(_A), numlist(Zs),
         size(ub,length,Zs,length(_A)) )
-   + cost(ub,steps,2*length(_A)+1).
+   + cost(ub,steps,3*length(_A)+1).
 
 :- true pred findMin(_A,Zs)
    : ( numlist(_A), var(Zs) )
@@ -141,7 +141,7 @@ findMin([X|Xs],Zs) :-
    : ( num(X), numlist(_A), var(_B) )
    => ( num(X), numlist(_A), gndstr(_B),
         size(ub,length,_B,length(_A)+1) )
-   + cost(ub,steps,1).
+   + cost(ub,steps,2).
 
 :- true pred findMin_aux(X,_A,_B)
    : ( num(X), numlist(_A), var(_B) )

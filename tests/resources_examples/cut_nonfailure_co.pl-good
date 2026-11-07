@@ -57,7 +57,7 @@ ab(b).
 :- true pred commit_fail(X)
    : ab(X)
    => ab(X)
-   + cost(ub,steps,1).
+   + cost(ub,steps,2).
 
 commit_fail(a) :-
     !,
@@ -210,7 +210,7 @@ covered_before(X) :-
    : ( ab(X), var(Y) )
    => ( ab(X), nnegint(Y),
         size(ub,int,Y,2) )
-   + cost(ub,steps,2).
+   + cost(ub,steps,3).
 
 before_cut(X,Y) :-
     r(X),

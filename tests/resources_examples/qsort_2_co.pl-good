@@ -52,7 +52,7 @@
    => ( numlist(A), numlist(B),
         size_lb(length,B,1),
         size_ub(length,B,exp(2,length(A))-1.0) )
-   + ( steps_lb(1), steps_ub(sum($(j),1,length(A),exp(2,length(A)- $(j))* $(j))+exp(2,length(A)-1)*length(A)+2.0*exp(2,length(A))-1.0) ).
+   + ( steps_lb(1), steps_ub(sum($(j),1,length(A),2*(exp(2,length(A)- $(j))* $(j)))+exp(2,length(A)-1)*length(A)+exp(2,length(A))) ).
 
 qsort([X|L],R) :-
     partition(L,X,L1,L2),
@@ -87,7 +87,7 @@ qsort([],[]).
    => ( numlist(_A), num(_1), numlist(Left), numlist(Right),
         size(ub,length,Left,length(_A)),
         size(ub,length,Right,length(_A)) )
-   + cost(ub,steps,length(_A)+1).
+   + cost(ub,steps,2*length(_A)+1).
 
 :- true pred partition(_A,_1,Left,Right)
    : ( numlist(_A), num(_1), var(Left), var(Right) )
@@ -96,7 +96,7 @@ qsort([],[]).
         size_lb(length,Right,0),
         size_ub(length,Left,length(_A)),
         size_ub(length,Right,length(_A)) )
-   + ( steps_lb(1), steps_ub(length(_A)+1) ).
+   + ( steps_lb(1), steps_ub(2*length(_A)+1) ).
 
 partition([],_1,[],[]).
 partition([E|R],C,[E|Left1],Right) :-
