@@ -69,6 +69,8 @@ lib('domains/resources') :- part_on(res_plai).
 lib('infercost') :- part_on(infercost).
 % (hook)
 lib('src/ctchecks') :- part_on(infercost), part_on(res_plai).
+% (hook) (granularity control of the part tr_parallel of ciaopp)
+lib('src/tr_parallel') :- part_on(infercost).
 
 part_on(Flag) :- get_bundle_flag(ciaopp_cost:Flag, yes).
 
