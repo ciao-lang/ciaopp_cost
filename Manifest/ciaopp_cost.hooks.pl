@@ -252,7 +252,7 @@ custom_run(regrtests_resplai_tmp_trusted, []) :- !,
     %  additionnal compilation pass.
     invoke_ciaosh_batch([
       use_module(res_plai_tests),
-      (res_plai_tests:run_tests -> halt(0); halt(1))
+      res_plai_tests:run_tests
     ], [status(S)]),
     working_directory(_, ThisDir),
     S = 0.
