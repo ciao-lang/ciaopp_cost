@@ -44,8 +44,8 @@ example_ciao(color_map_1, [steps_ualb]).
 example_ciao(count, [steps_ualb]).
 example_ciao(eight_queen_1, [steps_ualb]).
 example_ciao(flat_1, [steps_ualb]).%   not working
-example_ciao(flat_2, [steps_ualb]).%   not working
-example_ciao(flat_3, [steps_ualb]).%   not working
+example_ciao(flat_2, [steps_ualb]).
+example_ciao(flat_3, [steps_ualb]).
 example_ciao(flatten_1, [steps_ualb]).
 example_ciao(iqueen5_1, [steps_ualb]). % TODO: not in tests?
 example_ciao(list_diff_1, [steps_ualb]).
@@ -95,6 +95,7 @@ example_ciao(min_of_clauses_lb, [steps_ualb]).
 example_ciao(trusted_size4, []).
 example_ciao(mixed_size_cluster, [steps_ualb]).
 example_ciao(failure_cost, [steps_ualb]).
+example_ciao(body_destructuring, []).
 
 %% DIRECTORY: ciaopp_cost/examples/resources/
 %% runtests_dir(ciaopp_cost, 'examples/resources/general'),

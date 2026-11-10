@@ -1,0 +1,106 @@
+:- module(_1,[p/2,q/2,b/1],[assertions,nativeprops,predefres(res_steps),basicmodes,regtypes]).
+
+:- entry p(L,R)
+   : ( list(L), ground(L), var(R) ).
+
+:- true pred p(L,R)
+   : ( list(L), term(R) )
+   => ( list(L), atm(R) ).
+
+:- true pred p(L,R)
+   : ( mshare([[R]]),
+       var(R), ground([L]) )
+   => ground([L,R]).
+
+:- true pred p(L,R)
+   : ( list(L), var(R) )
+   => ( list(L), atm(R) )
+   + ( not_fails, covered ).
+
+:- true pred p(L,R)
+   : ( list(L), var(R) )
+   => ( list(L), atm(R),
+        size(lb,size,R,1) )
+   + cost(lb,steps,length(L)+1).
+
+:- true pred p(L,R)
+   : ( list(L), var(R) )
+   => ( list(L), atm(R),
+        size(ub,size,R,1) )
+   + cost(ub,steps,length(L)+2).
+
+p(L,R) :-
+    L=[_1|T],
+    !,
+    p(T,R).
+p([],done).
+
+:- entry q(L,R)
+   : ( list(L), ground(L), var(R) ).
+
+:- true pred q(L,R)
+   : ( list(L), term(R) )
+   => ( list(L), atm(R) ).
+
+:- true pred q(L,R)
+   : ( mshare([[R]]),
+       var(R), ground([L]) )
+   => ground([L,R]).
+
+:- true pred q(L,R)
+   : ( list(L), var(R) )
+   => ( list(L), atm(R) )
+   + ( not_fails, covered ).
+
+:- true pred q(L,R)
+   : ( list(L), var(R) )
+   => ( list(L), atm(R),
+        size(lb,size,R,1) )
+   + cost(lb,steps,length(L)+1).
+
+:- true pred q(L,R)
+   : ( list(L), var(R) )
+   => ( list(L), atm(R),
+        size(ub,size,R,1) )
+   + cost(ub,steps,length(L)+1).
+
+q([_1|T],R) :-
+    !,
+    q(T,R).
+q([],done).
+
+:- entry b(L)
+   : ( list(num,L), ground(L) ).
+
+:- true pred b(L)
+   : list(num,L)
+   => (numlists:numlist(L)).
+
+:- true pred b(L)
+   : ground([L])
+   => ground([L]).
+
+:- true pred b(L)
+   : list(num,L)
+   => (numlists:numlist(L))
+   + ( not_fails, covered ).
+
+:- true pred b(L)
+   : list(num,L)
+   => (numlists:numlist(L))
+   + cost(lb,steps,length(L)+1).
+
+:- true pred b(L)
+   : list(num,L)
+   => (numlists:numlist(L))
+   + cost(ub,steps,inf).
+
+b(L) :-
+    L=[_1|T],
+    b(T).
+b([]).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

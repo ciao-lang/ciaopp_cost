@@ -158,7 +158,7 @@ pos(L,R) :-
 :- true pred 'pos/2/1/$pa/3'(_A,_B,_C,_D,_E)
    : ( (terms_check:unifier(_A)), var(_B), var(_C), var(_D), list(num,_E) )
    => ( (terms_check:unifier(_A)), (numlists:numlist(_B)), var(_C), (numlists:numlist(_D)), list(num,_E),
-        size(lb,length,_B,0),
+        size(lb,length,_B,length(_A)),
         size(lb,length,_D,0) )
    + cost(lb,steps,1).
 
@@ -190,7 +190,7 @@ pos(L,R) :-
 :- true pred 'pos/2/1/$pa/3/5/1/$pa/4'(_A,_B,_C,_D)
    : ( (numlists:numlist(_A)), var(_B), list(num,_C), var(_D) )
    => ( (numlists:numlist(_A)), (numlists:numlist(_B)), list(num,_C), (numlists:numlist(_D)),
-        size(lb,length,_B,0),
+        size(lb,length,_B,length(_A)),
         size(lb,length,_D,0) )
    + cost(lb,steps,1).
 

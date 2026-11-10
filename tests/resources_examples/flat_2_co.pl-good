@@ -46,8 +46,30 @@
 :- true pred flat(X,_A)
    : ( gnd(X), var(_A) )
    => ( gnd(X), non_empty_list(_A),
-        size_lb(length,_A,1),
-        size_ub(length,_A,inf) )
+        size(lb,length,_A,0) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,1),
+       cost(lb,nargs,2),
+       cost(lb,steps,1),
+       cost(lb,viunif,1),
+       cost(lb,vounif,1) ).
+
+:- true pred flat(X,_A)
+   : ( gnd(X), var(_A) )
+   => ( gnd(X), non_empty_list(_A),
+        size(ub,length,_A,inf) )
+   + ( cost(ub,giunif,inf),
+       cost(ub,gounif,inf),
+       cost(ub,nargs,inf),
+       cost(ub,steps,inf),
+       cost(ub,viunif,inf),
+       cost(ub,vounif,inf) ).
+
+:- true pred flat(X,_A)
+   : ( gnd(X), var(_A) )
+   => ( gnd(X), non_empty_list(_A),
+        size_lb(length,_A,size(X)),
+        size_ub(length,_A,size(X)) )
    + ( steps_lb(1), steps_ub(inf) ).
 
 flat(X,[X]) :-
@@ -74,8 +96,30 @@ flat(X,[F|List]) :-
 :- true pred flat_(N,_1,List)
    : ( gnd(N), gnd(_1), var(List) )
    => ( num(N), gnd(_1), list(List),
-        size_lb(length,List,int(N)),
-        size_ub(length,List,inf) )
+        size(lb,length,List,0) )
+   + ( cost(lb,giunif,0),
+       cost(lb,gounif,0),
+       cost(lb,nargs,3),
+       cost(lb,steps,1),
+       cost(lb,viunif,1),
+       cost(lb,vounif,0) ).
+
+:- true pred flat_(N,_1,List)
+   : ( gnd(N), gnd(_1), var(List) )
+   => ( num(N), gnd(_1), list(List),
+        size(ub,length,List,inf) )
+   + ( cost(ub,giunif,inf),
+       cost(ub,gounif,inf),
+       cost(ub,nargs,inf),
+       cost(ub,steps,inf),
+       cost(ub,viunif,inf),
+       cost(ub,vounif,inf) ).
+
+:- true pred flat_(N,_1,List)
+   : ( gnd(N), gnd(_1), var(List) )
+   => ( num(N), gnd(_1), list(List),
+        size_lb(length,List,sum($(i),1,int(N),arg(size(_1),$(i)))),
+        size_ub(length,List,sum($(i),1,int(N),arg(size(_1),$(i)))) )
    + ( steps_lb(1), steps_ub(inf) ).
 
 flat_(0,_1,[]).
@@ -104,6 +148,28 @@ flat_(N,X,List) :-
 :- true pred append(_A,L,_B)
    : ( list(_A), list(L), var(_B) )
    => ( list(_A), list(L), list(_B),
+        size(lb,length,_B,length(L)+length(_A)) )
+   + ( cost(lb,giunif,length(_A)+1),
+       cost(lb,gounif,length(_A)),
+       cost(lb,nargs,3*length(_A)+3),
+       cost(lb,steps,length(_A)+1),
+       cost(lb,viunif,3*length(_A)+1),
+       cost(lb,vounif,2*length(_A)+1) ).
+
+:- true pred append(_A,L,_B)
+   : ( list(_A), list(L), var(_B) )
+   => ( list(_A), list(L), list(_B),
+        size(ub,length,_B,length(L)+length(_A)) )
+   + ( cost(ub,giunif,length(_A)+1),
+       cost(ub,gounif,length(_A)),
+       cost(ub,nargs,3*length(_A)+3),
+       cost(ub,steps,length(_A)+1),
+       cost(ub,viunif,3*length(_A)+1),
+       cost(ub,vounif,2*length(_A)+1) ).
+
+:- true pred append(_A,L,_B)
+   : ( list(_A), list(L), var(_B) )
+   => ( list(_A), list(L), list(_B),
         size_lb(length,_B,length(L)+length(_A)),
         size_ub(length,_B,length(L)+length(_A)) )
    + ( steps_lb(length(_A)+1), steps_ub(length(_A)+1) ).
@@ -112,6 +178,7 @@ append([],L,L).
 append([H|L],L1,[H|R]) :-
     append(L,L1,R).
 
-:- redefining(append/3).
 
-
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.
