@@ -324,6 +324,9 @@ message_type(top,     note). % TODO:[new-resources] was 'warning' in master
 bottom_element_to_message(bs(C, L, N),
         message(warning, ['Undefined size for clause ', ~~(C),
                 ', literal ', ~~(L), ', argument ', N])).
+bottom_element_to_message(bm(C, L, N),
+        message(warning, ['Undefined measure for clause ', ~~(C),
+                ', literal ', ~~(L), ', argument ', N, ' (using size)'])).
 bottom_element_to_message(be(Name, PreType, Value), Message) :-
     message_type(PreType, MessageType),
     (

@@ -262,6 +262,24 @@ bottom(relation, Ap, _,   _, _, Rel) :- approx_bottom(Ap, Rel).
 bottom(size,     Ap, BTE, P, C, C) :-
     approx_bottom(Ap, Bot),
     bottom_size(C, P, 1, BTE, Bot).
+bottom(measure,  _,  BTE, P, M, M) :-
+    bottom_measure(M, P, 1, BTE).
+
+% Unknown measures default to size.
+bottom_measure([],     _, _,  _).
+bottom_measure([M|Ms], P, N0, BTE) :-
+    bottom_measure_each(M, P, N0, BTE),
+    N is N0 + 1,
+    bottom_measure(Ms, P, N, BTE).
+
+bottom_measure_each(M, C-L, N0, BTE) :-
+    (
+        var(M) ->
+        M = size,
+        insert_element(bm(C, L, N0), BTE)
+    ;
+        true
+    ).
 
 bottom_size([],     _, _,  _,   _).
 bottom_size([S|Ss], P, N0, BTE, Bot) :-

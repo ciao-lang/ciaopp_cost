@@ -22,7 +22,7 @@
 :- use_module(library(assertions/assrt_lib), [assertion_body/7]).
 :- use_module(ciaopp(frontend_driver), [entry_assertion/3]).
 :- use_module(library(compiler/p_unit/p_unit_db)).
-:- use_module(library(compiler/p_unit), [prop_to_native/2]).
+:- use_module(library(compiler/p_unit), [prop_to_native/2, type_of_goal/2]).
 :- use_module(library(compiler/p_unit/program_keys), [get_predkey/3, predkey_from_sg/2]).
 :- use_module(ciaopp(infer/infer_db),           [inferred/3, domain/1]).
 :- use_module(ciaopp(infer/infer_dom),          [knows_of/2]).
@@ -59,14 +59,29 @@ get_measure(Pred, Succ, Comp, Measure) :-
     copy_term([Pred, Succ, Comp], [Pred0, Succ0, Comp0]),
     get_measure_(Pred0, Succ0, Comp0, Measure).
 
+get_metric_measure(Pred, Comp, Measure) :-
+    copy_term([Pred, Comp], [Pred0, Comp0]),
+    Pred0 =.. [_|Measure],
+    match_size_metric(Comp0, Pred0),
+    !.
+
+% The trusted size metrics take precedence; the other arguments get the
+% measures given by their types (computed before the metrics are set, as
+% type2measure/3 gives a measure to every argument).
 get_measure_(Pred, SuccType, Comp, Measure) :-
+    ( type2measure(Pred, SuccType, TypeMeasure) -> true ; true ),
     Pred =.. [_|Measure],
     match_size_metric(Comp, Pred),
-    ( ground(Measure) -> true
-    ; type2measure(Pred, SuccType, Measure) -> true
-    ; true
-    ),
+    fill_unbound_measures(Measure, TypeMeasure),
     !.
+
+fill_unbound_measures(_, TypeMeasure) :-
+    var(TypeMeasure),
+    !.
+fill_unbound_measures([], []).
+fill_unbound_measures([M|Ms], [T|Ts]) :-
+    ( var(M) -> M = T ; true ),
+    fill_unbound_measures(Ms, Ts).
 
 :- meta_predicate find_trusted_field(?, ?, ?, ?, ?, pred(4), ?).
 find_trusted_field(mode, _, _, F/A, _, ApplicableTrust, Mode) :-
@@ -76,7 +91,12 @@ find_trusted_field(measure, _, _, F/A, _, ApplicableTrust, Measure) :-
     functor(Pred, F, A),
     applicable_trusts(ApplicableTrust, regtypes, comp,    Pred, Comp),
     applicable_trusts(ApplicableTrust, regtypes, success, Pred, Succ),
-    get_measure(Pred, Succ, Comp, Measure).
+    ( Succ == [] ->
+        % Without types, only the trusted size metrics are known. The other
+        % measures are left unbound, to be completed by literal_property/10.
+        get_metric_measure(Pred, Comp, Measure)
+    ; get_measure(Pred, Succ, Comp, Measure)
+    ).
 find_trusted_field(det, _, _, F/A, Approx, ApplicableTrust, Det) :-
     functor(Pred, F, A),
     applicable_trusts(ApplicableTrust, regtypes, comp, Pred, Comp),
@@ -93,7 +113,8 @@ find_trusted_field(size, _, _, F/A, Approx, ApplicableTrust, Size) :-
     applicable_trusts(ApplicableTrust, regtypes, comp,    Pred, Comp),
     applicable_trusts(ApplicableTrust, regtypes, success, Pred, Succ),
     get_measure(Pred, Succ, Comp, Measure),
-    succinfo_to_size(Pred, Approx, Succ, Mode, Measure, Size).
+    succinfo_to_size(Pred, Approx, Succ, Mode, Measure, Size),
+    builtin_sizes(Pred, Approx, Mode, Measure, Size).
 find_trusted_field(resources(Resources), _BT, _ST, F/A, Approx, ApplicableTrust,
         [Cost]) :-
     functor(Mode0, F, A),
@@ -243,7 +264,42 @@ applicable_point_trust(PPKey, PPKey1, Lit, Vars, mode, _, Pred, Mode) :-
     ),
     maplist(ground_info_to_mode(Pred:PPKey), GndInput, GndOutput),
     !.
+% Success info of a builtin (e.g., =/2): its applicable trusted success info
+% if there is any; otherwise, the types of its arguments at the success point
+% of the literal (PPKey1). Builtins have no predicate-level info, and the types
+% of their arguments may depend on each call.
+applicable_point_trust(PPKey, PPKey1, Lit, Vars, TypeProp, success, Pred,
+        Prop) :-
+    type_of_goal(builtin(_), Lit),
+    !,
+    findall(Pred-Prop0,
+        applicable_assr_prop(PPKey, Lit, Vars, TypeProp, success, Pred, Prop0),
+        Props),
+    ( Props = [] ->
+        point_success_types(PPKey1, Lit, Vars, TypeProp, Pred, Prop)
+    ;
+        member(Pred-Prop, Props)
+    ).
 applicable_point_trust(PPKey, _, Lit, Vars, TypeProp, TypeAssr, Pred, Prop) :-
+    applicable_assr_prop(PPKey, Lit, Vars, TypeProp, TypeAssr, Pred, Prop).
+
+% Types of the arguments of the literal at its success point (PPKey1). Fails
+% if there is no info at that point or the literal never succeeds.
+point_success_types(PPKey1, Lit, Vars, TypeProp, Pred, Prop) :-
+    knows_of(TypeProp, An),
+    domain(An),
+    Pred =.. [_|Args],
+    get_entry(TypeProp, PPKey1, Lit, Vars, Pred, An, Args, Entry),
+    Entry \== '$bottom',
+    ( split_combined_domain(An,[],_,Domains) ->
+        filter(knows_of(TypeProp), Domains, [Dom|_])
+    ; Dom = An
+    ),
+    obtain_info(Dom, TypeProp, Args, Entry, Prop).
+
+% Properties of the predicate (predicate-level info or assertions) that apply
+% at the program point PPKey of the literal.
+applicable_assr_prop(PPKey, Lit, Vars, TypeProp, TypeAssr, Pred, Prop) :-
     knows_of(TypeProp, An),
     domain(An),
     Pred =.. [_|Args],
@@ -561,6 +617,30 @@ get_size_(SizeExpr0, SizeExpr1) :-
 
 get_size(size(_, Size), Size).
 get_size(size(_, _, Size), Size).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%! ## Size Relations of Builtins
+%
+% The size relations of some builtins cannot be given in their trusted
+% assertions, e.g., those of type-polymorphic builtins such as =/2, which
+% depend on the measures and modes of each call. They are given here, and
+% only set the output sizes that the trusted info leaves unbound. Outputs
+% left unbound get the default size (see bottom/6).
+% TODO: support more builtins.
+
+builtin_sizes(Pred, Approx, Mode, Measure, Size) :-
+    ( builtin_size_rel(Pred, Approx, Mode, Measure, Size) -> true ; true ).
+
+builtin_size_rel('term_basic:='(_, _), _, Mode, Measure, Size) :-
+    same_size(Mode, Measure, Size).
+builtin_size_rel('term_basic:copy_term'(_, _), _, Mode, Measure, Size) :-
+    same_size(Mode, Measure, Size).
+
+same_size([M1, M2], [Me1, Me2], [S1, S2]) :-
+    Me1 == Me2,
+    ( M1 == (+), M2 == (-), var(S2) -> S2 = S1
+    ; M1 == (-), M2 == (+), var(S1) -> S1 = S2
+    ).
 
 % ------------------------------------------------------------------------
 
