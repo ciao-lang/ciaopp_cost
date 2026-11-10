@@ -17,7 +17,9 @@
 :- use_module(library(aggregates), [findall/3]).
 :- use_module(library(between), [between/3]).
 :- use_module(resources(determinacy_res/mutual_exclusion_res),
-        [entered_outside_cluster/4]).
+        [entered_outside_cluster/4, head_input_args/4,
+         tested_inputs_independent/5]).
+:- use_module(resources(dependency_res/dependency__res), [det_mutex/2]).
 :- use_module(library(llists),                         [append/2, transpose/2]).
 :- use_module(library(lists),                          [append/3]).
 :- use_module(ciaopp(preprocess_flags),                [current_pp_flag/2]).
@@ -216,7 +218,9 @@ mutual_exclusive_complexity(Pred, ST, ClauseEqu, FailEqu, ClassEqu) :-
     find_symbol_field(ST, Pred, mutex, Mutex),
     find_symbol_field(ST, Pred, clause, ClauseKeys),
     find_symbol_field(ST, Pred, (mode), Mode),
-    maplist(mutual_exclusive_comp1(ClauseEqu, FailEqu, ClauseKeys, Mode),
+    ( FailEqu == none -> true ; det_mutex(Pred, DetMutex) ),
+    maplist(mutual_exclusive_comp1(ClauseEqu, FailEqu, ClauseKeys, Mode,
+            DetMutex),
         Mutex, ClassEqus),
     append(ClassEqus, ClassEqu).
 
@@ -224,7 +228,8 @@ mutual_exclusive_complexity(Pred, ST, ClauseEqu, FailEqu, ClassEqu) :-
 % of other clusters that may be entered in its runs ([TOPLAS93],
 % p. 856): a clause that is entered and then excluded costs its head
 % and the body up to its exclusion point (SEM-1).
-mutual_exclusive_comp1(ClauseComp, FailEqu, ClauseKeys, Mode, CList, Equs) :-
+mutual_exclusive_comp1(ClauseComp, FailEqu, ClauseKeys, Mode, DetMutex, CList,
+        Equs) :-
     ( mutual_exclusive_comp1_(CList, ClauseComp, Equ) ->
         Equs0 = [Equ]
     ;
@@ -232,39 +237,89 @@ mutual_exclusive_comp1(ClauseComp, FailEqu, ClauseKeys, Mode, CList, Equs) :-
     ),
     ( FailEqu == none ->
         Equs = Equs0
-    ; findall(FEqu,
+    ; findall(FEqu-entry(Tested, Indep),
               ( entered_outside_cluster(ClauseKeys, Mode, CList, J),
-                ith_list_element(J, FailEqu, FEqu) ),
+                ith_list_element(J, FailEqu, FEqu),
+                FEqu = equ(_, FSize, _),
+                head_input_args(ClauseKeys, Mode, J, Inputs),
+                body_tested_positions(FSize, Inputs, 1, Tested),
+                ( Tested == [] -> Indep = yes
+                ; tested_inputs_independent(ClauseKeys, Mode, DetMutex, J,
+                      Tested) -> Indep = yes
+                ; Indep = no
+                ) ),
               FEqus),
       maplist(add_failure_costs(FEqus), Equs0, Equs)
     ).
 
 add_failure_costs([], Equ, Equ).
-add_failure_costs([FEqu|FEqus], equ(N, ISize, Comp0), Equ) :-
-    failure_cost_at_size(FEqu, ISize, FComp),
+add_failure_costs([FEqu-Entry|FEqus], equ(N, ISize, Comp0), Equ) :-
+    failure_cost_at_size(FEqu, Entry, ISize, FComp),
     add_expr(Comp0, FComp, Comp1),
     add_failure_costs(FEqus, equ(N, ISize, Comp1), Equ).
 
-% failure_cost_at_size(+FEqu, +ISize, -FComp): the failure cost of FEqu
-% for inputs of sizes ISize. A clause whose input sizes are constants
-% where ISize has size variables is entered only at those constant
-% sizes, whose equations include it, and a clause with a constant size
-% that differs from one of ISize is not entered: both add 0. A constant
-% failure cost is added at any sizes. Otherwise it fails (and the bound
-% is inf).
-failure_cost_at_size(equ(_, FSize, FComp), ISize, FComp) :-
+% failure_cost_at_size(+FEqu, +Entry, +ISize, -FComp): the failure cost
+% of FEqu for inputs of sizes ISize. Entry = entry(Tested, Indep): Tested
+% are the input positions whose constant size comes from a body test (L =
+% [], N =:= 0) and not from the head, which does not restrict where the
+% clause is entered; Indep is yes when the failure cost does not depend
+% on the sizes at those positions (tested_inputs_independent/5). A clause
+% whose head fixes constant input sizes where ISize has size variables is
+% entered only at those sizes, whose equations include it, and one whose
+% head fixes a constant size that differs from one of ISize is not
+% entered: both add 0. A constant failure cost is added at any sizes.
+% Otherwise it fails (and the bound is inf).
+failure_cost_at_size(FEqu, entry(Tested0, Indep), ISize, FComp) :-
+    FEqu = equ(_, FSize, _),
+    differing_positions(Tested0, FSize, ISize, 1, Tested),
+    Tested \== Tested0, !,
+    failure_cost_at_size(FEqu, entry(Tested, Indep), ISize, FComp).
+failure_cost_at_size(equ(N, FSize0, FComp0), entry(Tested, yes), ISize,
+        FComp) :-
+    Tested \== [], !,
+    sizes_at_positions(Tested, FSize0, ISize, 1, FSize),
+    failure_cost_at_size(equ(N, FSize, FComp0), entry([], yes), ISize, FComp).
+failure_cost_at_size(equ(_, FSize, FComp), entry(Tested, _), ISize, FComp) :-
+    Tested == [],
     FSize == ISize, !.
-failure_cost_at_size(equ(_, FSize, FComp0), ISize, FComp) :-
+failure_cost_at_size(equ(_, FSize, FComp0), entry(Tested, _), ISize, FComp) :-
+    Tested == [],
     size_instance(ISize, FSize), !,
     general_form(FComp0, GComp),
     substitute_sizes(FSize, ISize, GComp, GCompS),
     normal_form(GCompS, FComp).
-failure_cost_at_size(equ(_, FSize, _), ISize, Zero) :-
+failure_cost_at_size(equ(_, FSize, _), entry(Tested, _), ISize, Zero) :-
+    Tested == [],
     ( size_instance(FSize, ISize) ; different_constant_size(FSize, ISize) ), !,
     normal_form(0, Zero).
-failure_cost_at_size(equ(_, _, FComp), _, FComp) :-
+failure_cost_at_size(equ(_, _, FComp), entry(Tested, _), _, FComp) :-
+    Tested == [],
     general_form(FComp, C),
     number(C).
+
+% The positions of Tested where the size of the clause differs from that
+% of the cluster (a void argument, for example, has size 0 in both).
+differing_positions(_, [], [], _, []).
+differing_positions(Tested, [F|Fs], [I|Is], P, Ps) :-
+    P1 is P + 1,
+    ( utility_res:member(Tested, P), F \== I -> Ps = [P|Ps1] ; Ps = Ps1 ),
+    differing_positions(Tested, Fs, Is, P1, Ps1).
+
+% The input positions with a constant size whose head argument is a
+% variable: the size comes from a body test.
+body_tested_positions([], [], _, []).
+body_tested_positions([S|Ss], [A|As], P, Ps) :-
+    P1 is P + 1,
+    ( integer(S), var(A) -> Ps = [P|Ps1] ; Ps = Ps1 ),
+    body_tested_positions(Ss, As, P1, Ps1).
+
+% FSize with the sizes of ISize at the positions Tested (the failure cost
+% does not depend on them).
+sizes_at_positions(_, [], [], _, []).
+sizes_at_positions(Tested, [F|Fs], [I|Is], P, [S|Ss]) :-
+    ( utility_res:member(Tested, P) -> S = I ; S = F ),
+    P1 is P + 1,
+    sizes_at_positions(Tested, Fs, Is, P1, Ss).
 
 % Extra checks on the consistent input sizes are also performed.
 % The form of the input size for all clauses are the same.

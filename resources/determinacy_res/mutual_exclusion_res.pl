@@ -3,7 +3,9 @@
             mutual_exclusive_classes/3,
             comparison_op/1,
             failure_prefix/3,
-            entered_outside_cluster/4
+            entered_outside_cluster/4,
+            head_input_args/4,
+            tested_inputs_independent/5
         ], [assertions, resources(inferres_decl)]).
 
 :- doc(author, "Pedro L@'{o}pez (CiaoPP integration)").
@@ -17,6 +19,7 @@
 
 :- use_module(library(lists),                            [append/3, length/2]).
 :- use_module(resources(solution_res/relation_res),     [fail_clause/1]).
+:- use_module(library(compiler/p_unit), [type_of_goal/2]).
 :- use_module(resources(init_res/initsystem_basic_res), [clause_type/2]).
 :- use_module(resources(size_res/normalize__res),       [substitute/4]).
 :- use_module(resources(csp_res/constraint_res),        [arithmetic_op/1]).
@@ -606,3 +609,91 @@ non_unifiable_heads(C1, C2, Mode) :-
     copy_term(PPC1, T1), clause_head(T1, H1), input_term(Mode, H1, 1, I1),
     copy_term(PPC2, T2), clause_head(T2, H2), input_term(Mode, H2, 1, I2),
     non_unifiable(I1, I2).
+
+:- pred head_input_args(ClauseKeys, Mode, J, Inputs) # "@var{Inputs} are
+   the input arguments of the head of clause number @var{J}, in the order
+   of its input sizes.".
+
+head_input_args(ClauseKeys, Mode, J, Inputs) :-
+    ith_list_element(J, ClauseKeys, CJ),
+    clause_key(CJ, PPC, _),
+    copy_term(PPC, T),
+    clause_head(T, H),
+    input_term(Mode, H, 1, Inputs).
+
+:- pred tested_inputs_independent(ClauseKeys, Mode, DetMutex, J, Tested)
+   # "The cost of the failure prefix of clause number @var{J} (its whole
+   body if it always fails) does not depend on the sizes of its input
+   arguments at the positions @var{Tested} (whose sizes come from body
+   tests): those head variables, and the variables linked to them by the
+   builtins of the prefix, do not occur in its calls to other
+   predicates.".
+
+tested_inputs_independent(ClauseKeys, Mode, DetMutex, J, Tested) :-
+    ith_list_element(J, ClauseKeys, CJ),
+    clause_key(CJ, PPC, _),
+    copy_term(PPC, T),
+    clause_head(T, H),
+    input_term(Mode, H, 1, Inputs),
+    tested_vars(Tested, Inputs, 1, Vars0),
+    ( clause_type(T, rule) ->
+        T = (_ :- Body),
+        ( fail_clause(CJ) -> Prefix = Body
+        ; failure_prefix(Body, DetMutex, Prefix)
+        ),
+        ( Prefix == true -> true
+        ; body_literals(Prefix, LitPPKeys),
+          literals_of(LitPPKeys, Lits),
+          split_builtins(Lits, Builtins, Calls),
+          linked_vars(Builtins, Vars0, Vars),
+          \+ ( member_lit(Calls, Call), occurs_any(Vars, Call) )
+        )
+    ; true
+    ).
+
+tested_vars([], _, _, []).
+tested_vars([P|Ps], Inputs, _, [V|Vs]) :-
+    ith_list_element(P, Inputs, V),
+    tested_vars(Ps, Inputs, _, Vs).
+
+literals_of([], []).
+literals_of([LitPPKey|Ls], [Lit|Lits]) :-
+    lit_ppkey(LitPPKey, Lit, _),
+    literals_of(Ls, Lits).
+
+split_builtins([], [], []).
+split_builtins([L|Ls], Bs, Cs) :-
+    ( ( L == ! ; type_of_goal(builtin(_), L) ) ->
+        Bs = [L|Bs1], Cs = Cs1
+    ; Bs = Bs1, Cs = [L|Cs1]
+    ),
+    split_builtins(Ls, Bs1, Cs1).
+
+% The variables of a builtin that contains a linked variable are linked
+% too (L = [_|T] links T to L), up to a fixpoint.
+linked_vars(Builtins, Vars0, Vars) :-
+    ( member_lit(Builtins, B), occurs_any(Vars0, B),
+      varset_of(B, BVs), new_var(BVs, Vars0, V) ->
+        linked_vars(Builtins, [V|Vars0], Vars)
+    ; Vars = Vars0
+    ).
+
+new_var([V|_], Vars, V) :- \+ var_in(Vars, V), !.
+new_var([_|Vs], Vars, V) :- new_var(Vs, Vars, V).
+
+var_in([W|_], V) :- W == V, !.
+var_in([_|Ws], V) :- var_in(Ws, V).
+
+occurs_any(Vars, T) :- varset_of(T, TVs), member_lit(TVs, V), var_in(Vars, V), !.
+
+member_lit([X|_], X).
+member_lit([_|Xs], X) :- member_lit(Xs, X).
+
+varset_of(T, Vs) :- varset_of_(T, [], Vs0), reverse_(Vs0, [], Vs).
+varset_of_(T, Acc, Vs) :- var(T), !, ( var_in(Acc, T) -> Vs = Acc ; Vs = [T|Acc] ).
+varset_of_(T, Acc, Vs) :- atomic(T), !, Vs = Acc.
+varset_of_(T, Acc, Vs) :- T =.. [_|As], varset_list(As, Acc, Vs).
+varset_list([], Acc, Acc).
+varset_list([A|As], Acc, Vs) :- varset_of_(A, Acc, Acc1), varset_list(As, Acc1, Vs).
+reverse_([], R, R).
+reverse_([X|Xs], A, R) :- reverse_(Xs, [X|A], R).

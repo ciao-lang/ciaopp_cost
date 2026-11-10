@@ -93,7 +93,7 @@ append([H|L],L1,[H|R]) :-
    => ( gnd(X), gnd(Ys),
         size_lb(length,Ys,0),
         size_ub(length,Ys,size(X)) )
-   + ( steps_lb(1), steps_ub(exp(size(X)-1,2)+2*size(X)) ).
+   + ( steps_lb(1), steps_ub(exp(size(X)-1,2)+3*size(X)) ).
 
 flatten(X,[X]) :-
     atomic(X),

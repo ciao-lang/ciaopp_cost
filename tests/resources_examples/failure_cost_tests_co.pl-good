@@ -1,0 +1,80 @@
+:- module(_1,[lp/1,ll/1],[assertions,nativeprops,predefres(res_steps),basicmodes,regtypes]).
+
+:- entry lp(K)
+   : ( nnegint(K), ground(K) ).
+
+:- true pred lp(K)
+   : num(K)
+   => num(K).
+
+:- true pred lp(K)
+   : ground([K])
+   => ground([K]).
+
+:- true pred lp(K)
+   : num(K)
+   => num(K)
+   + ( possibly_fails, covered ).
+
+:- true pred lp(K)
+   : num(K)
+   => num(K)
+   + cost(lb,steps,1).
+
+:- true pred lp(K)
+   : num(K)
+   => num(K)
+   + cost(ub,steps,2*int(K)+2).
+
+:- true pred lp(K)
+   : num(K)
+   => num(K)
+   + ( steps_lb(1), steps_ub(inf) ).
+
+lp(K) :-
+    K=:=0.
+lp(K) :-
+    K>0,
+    K1 is K-1,
+    lp(K1).
+
+:- entry ll(L)
+   : ( list(L), ground(L) ).
+
+:- true pred ll(L)
+   : list(L)
+   => list(L).
+
+:- true pred ll(L)
+   : ground([L])
+   => ground([L]).
+
+:- true pred ll(L)
+   : list(L)
+   => list(L)
+   + ( possibly_fails, covered ).
+
+:- true pred ll(L)
+   : list(L)
+   => list(L)
+   + cost(lb,steps,1).
+
+:- true pred ll(L)
+   : list(L)
+   => list(L)
+   + cost(ub,steps,2*length(L)+2).
+
+:- true pred ll(L)
+   : list(L)
+   => list(L)
+   + ( steps_lb(1), steps_ub(inf) ).
+
+ll(L) :-
+    L==[].
+ll([_1|T]) :-
+    ll(T).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.
