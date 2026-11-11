@@ -1,0 +1,114 @@
+:- module(_1,[q/1],[assertions,nativeprops,resdefs,predefres(res_steps),basicmodes,regtypes]).
+
+:- entry q(X)
+   : var(X).
+
+:- true pred q(X)
+   : term(X)
+   => atm(X).
+
+:- true pred q(X)
+   : ( mshare([[X]]),
+       var(X) )
+   => ground([X]).
+
+:- true pred q(X)
+   : var(X)
+   => atm(X)
+   + ( not_fails, covered ).
+
+:- true pred q(X)
+   : var(X)
+   => ( atm(X),
+        size(lb,size,X,1) )
+   + cost(lb,steps,3).
+
+:- true pred q(X)
+   : var(X)
+   => ( atm(X),
+        size(ub,size,X,1) )
+   + cost(ub,steps,5).
+
+:- true pred q(X)
+   : var(X)
+   => ( atm(X),
+        size_lb(size,X,1),
+        size_ub(size,X,1) )
+   + ( steps_lb(3), steps_ub(5) ).
+
+q(X) :-
+    g(X),
+    announce(X).
+
+:- true pred g(_A)
+   : term(_A)
+   => atm(_A).
+
+:- true pred g(_A)
+   : ( mshare([[_A]]),
+       var(_A) )
+   => ground([_A]).
+
+:- true pred g(_A)
+   : var(_A)
+   => atm(_A)
+   + ( not_fails, covered ).
+
+:- true pred g(_A)
+   : var(_A)
+   => ( atm(_A),
+        size(lb,size,_A,1) )
+   + cost(lb,steps,1).
+
+:- true pred g(_A)
+   : var(_A)
+   => ( atm(_A),
+        size(ub,size,_A,1) )
+   + cost(ub,steps,2).
+
+:- true pred g(_A)
+   : var(_A)
+   => ( atm(_A),
+        size_lb(size,_A,1),
+        size_ub(size,_A,1) )
+   + ( steps_lb(1), steps_ub(2) ).
+
+g(computer).
+g(opponent).
+
+:- true pred announce(_A)
+   : atm(_A)
+   => atm(_A).
+
+:- true pred announce(_A)
+   : ground([_A])
+   => ground([_A]).
+
+:- true pred announce(_A)
+   : atm(_A)
+   => atm(_A)
+   + ( not_fails, covered ).
+
+:- true pred announce(_A)
+   : atm(_A)
+   => atm(_A)
+   + cost(lb,steps,1).
+
+:- true pred announce(_A)
+   : atm(_A)
+   => atm(_A)
+   + cost(ub,steps,1).
+
+:- true pred announce(_A)
+   : atm(_A)
+   => atm(_A)
+   + ( steps_lb(1), steps_ub(1) ).
+
+announce(opponent).
+announce(computer).
+announce(draw).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

@@ -99,6 +99,7 @@ example_ciao(body_destructuring, []).
 example_ciao(failure_cost_tests, [steps_ualb]).
 example_ciao(cost_args_modes, [steps_ualb]).
 example_ciao(trust_head_cost, [steps_ualb]).
+example_ciao(never_entered_clause, [steps_ualb]).
 
 %% DIRECTORY: ciaopp_cost/examples/resources/
 %% runtests_dir(ciaopp_cost, 'examples/resources/general'),

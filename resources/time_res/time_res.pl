@@ -168,10 +168,12 @@ failure_time_clauses([ClauseKey|CList], DetMutex, Resources, Approx, BT, ST,
 % The failure cost of a clause: its head and the body up to its
 % exclusion point. A clause that always fails (fail_clause/1) is
 % excluded wherever it fails, so its failure cost is that of the whole
-% clause.
+% clause. (clause_type/2 is called with the type unbound: with rule
+% given, its clause for rules also matches facts.)
 failure_time_clause(ClausePPKey, Key, DetMutex, Resources, Approx, BT, ST,
         Comp, Size, Adg, Gvars, Ldg, RTime, Time) :-
-    clause_type(ClausePPKey, rule),
+    clause_type(ClausePPKey, Type),
+    Type == rule,
     clause_head_body(ClausePPKey, _, Body),
     ( fail_clause(ClausePPKey:Key) -> Prefix = Body
     ; failure_prefix(Body, DetMutex, Prefix)
