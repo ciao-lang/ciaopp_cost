@@ -126,7 +126,7 @@ one(1).
 :- true pred p(X,Y)
    : ( term(X), term(Y) )
    => ( term(X), term(Y) )
-   + cost(ub,res_steps,11).
+   + cost(ub,res_steps,12).
 
 :- true pred p(X,Y)
    : ( term(X), term(Y) )

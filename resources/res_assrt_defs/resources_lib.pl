@@ -311,15 +311,12 @@ get_comp_assrt(Pred, Status, Comps) :-
     @tt{head_cost} properties belonging to the list of
     @tt{''Comp''} assertions @var{Comps}. If @var{Pred} is '*'
     then the assertion will be applicable for each predicate
-    belonging to the module.".
+    belonging to the module. A property given for the predicate
+    itself replaces those given for the whole module.".
 
 get_head_cost_assrt(Comps, Approx, LitInfo, Res, Vs) :-
-    Pred = '_:*',
-    get_resource_assrt_from_directives('resources_props:head_cost',
-        Pred, Res_assrts),
-    append(Comps, Res_assrts, Comps0),
-    get_resource_assrt(Comps0, 'resources_props:head_cost', Approx,
-        LitInfo, Res, Vs).
+    get_resource_assrt_by_scope('resources_props:head_cost', Comps,
+        Approx, LitInfo, Res, Vs).
 
 
 % Pred is expanded !!
@@ -329,15 +326,41 @@ get_head_cost_assrt(Comps, Approx, LitInfo, Res, Vs) :-
     and its approximation @var{Approx} from the @tt{literal_cost}
     properties belonging to the list of @tt{''Comp''} assertions
     @var{Comps}.  If @var{Pred} is '*' then the assertion will be
-    applicable for each predicate belonging to the module.".
+    applicable for each predicate belonging to the module. A property
+    given for the predicate itself replaces those given for the whole
+    module.".
 
 get_literal_cost_assrt(Comps, Approx, LitInfo, Res, Vs) :-
+    get_resource_assrt_by_scope('resources_props:literal_cost', Comps,
+        Approx, LitInfo, Res, Vs).
+
+% The properties given for the predicate itself if there are any, else
+% those given for the whole module (in Comps or as directives,
+% including the defaults added by resdefs).
+get_resource_assrt_by_scope(Type, Comps, Approx, LitInfo, Res, Vs) :-
+    get_resource_assrt_own(Comps, Type, Approx, LitInfo, Res, Vs0),
+    Vs0 = [_|_],
+    !,
+    Vs = Vs0.
+get_resource_assrt_by_scope(Type, Comps, Approx, LitInfo, Res, Vs) :-
     Pred = '_:*',
-    get_resource_assrt_from_directives('resources_props:literal_cost',
-        Pred, Res_assrts),
+    get_resource_assrt_from_directives(Type, Pred, Res_assrts),
     append(Comps, Res_assrts, Comps0),
-    get_resource_assrt(Comps0, 'resources_props:literal_cost', Approx,
-        LitInfo, Res, Vs).
+    get_resource_assrt(Comps0, Type, Approx, LitInfo, Res, Vs).
+
+get_resource_assrt_own([],     _,    _,      _,       _,   []).
+get_resource_assrt_own([P|Ps], Type, Approx, LitInfo, Res, Vs) :-
+    litinfo_get_lit(LitInfo, Pred),
+    (
+        P =.. [Type, Pred0, Approx, Res, Cost_Pred],
+        Pred0 \== '_:*', Pred0 = Pred ->
+        eval_cost_lit_approx(Approx, Cost_Pred, LitInfo, Value),
+        Vs = [Value|Vs1]
+    ;
+        Vs = Vs1
+    ),
+    !,
+    get_resource_assrt_own(Ps, Type, Approx, LitInfo, Res, Vs1).
 
 get_resource_assrt([],     _,    _,      _,       _,   []).
 get_resource_assrt([P|Ps], Type, Approx, LitInfo, Res, Vs) :-

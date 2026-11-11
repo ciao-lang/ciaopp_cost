@@ -1,0 +1,104 @@
+:- module(_1,[p/2],[assertions,nativeprops,regtypes,resdefs,basicmodes]).
+
+:- resource r.
+
+:- head_cost(ub,r,2).
+
+:- head_cost(lb,r,2).
+
+:- literal_cost(ub,r,0).
+
+:- literal_cost(lb,r,0).
+
+:- default_cost(ub,r,inf).
+
+:- default_cost(lb,r,0).
+
+:- trust_default+cost(ub,r,inf).
+
+:- trust_default+cost(lb,r,0).
+
+:- entry p(X,Y)
+   : ( list(X), ground(X), var(Y) ).
+
+:- true pred p(X,Y)
+   : ( list(X), term(Y) )
+   => ( list(X), list(Y) ).
+
+:- true pred p(X,Y)
+   : ( mshare([[Y]]),
+       var(Y), ground([X]) )
+   => ground([X,Y]).
+
+:- true pred p(X,Y)
+   : ( list(X), var(Y) )
+   => ( list(X), list(Y) )
+   + ( not_fails, covered ).
+
+:- true pred p(X,Y)
+   : ( list(X), var(Y) )
+   => ( list(X), list(Y),
+        size(lb,length,Y,2*length(X)) )
+   + cost(lb,r,length(X)+3).
+
+:- true pred p(X,Y)
+   : ( list(X), var(Y) )
+   => ( list(X), list(Y),
+        size(ub,length,Y,2*length(X)) )
+   + cost(ub,r,length(X)+3).
+
+:- true pred p(X,Y)
+   : ( list(X), var(Y) )
+   => ( list(X), list(Y),
+        size_lb(length,Y,2*length(X)),
+        size_ub(length,Y,2*length(X)) )
+   + ( steps_lb(length(X)+2), steps_ub(length(X)+2) ).
+
+p(X,Y) :-
+    app(X,X,Y).
+
+:- trust comp app(X,Y,Z)
+   + ( head_cost(ub,r,1),
+       head_cost(lb,r,1) ).
+
+:- true pred app(X,Y,Z)
+   : ( list(X), list(Y), term(Z) )
+   => ( list(X), list(Y), list(Z) ).
+
+:- true pred app(X,Y,Z)
+   : ( mshare([[Z]]),
+       var(Z), ground([X,Y]) )
+   => ground([X,Y,Z]).
+
+:- true pred app(X,Y,Z)
+   : ( list(X), list(Y), var(Z) )
+   => ( list(X), list(Y), list(Z) )
+   + ( not_fails, covered ).
+
+:- true pred app(X,Y,Z)
+   : ( list(X), list(Y), var(Z) )
+   => ( list(X), list(Y), list(Z),
+        size(lb,length,Z,length(Y)+length(X)) )
+   + cost(lb,r,length(X)+1).
+
+:- true pred app(X,Y,Z)
+   : ( list(X), list(Y), var(Z) )
+   => ( list(X), list(Y), list(Z),
+        size(ub,length,Z,length(Y)+length(X)) )
+   + cost(ub,r,length(X)+1).
+
+:- true pred app(X,Y,Z)
+   : ( list(X), list(Y), var(Z) )
+   => ( list(X), list(Y), list(Z),
+        size_lb(length,Z,length(Y)+length(X)),
+        size_ub(length,Z,length(Y)+length(X)) )
+   + ( steps_lb(length(X)+1), steps_ub(length(X)+1) ).
+
+app([],L,L).
+app([H|L],L1,[H|R]) :-
+    app(L,L1,R).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

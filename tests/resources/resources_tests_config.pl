@@ -43,7 +43,7 @@ example_ciao(bad_measure, [steps_ualb]).
 example_ciao(color_map_1, [steps_ualb]).
 example_ciao(count, [steps_ualb]).
 example_ciao(eight_queen_1, [steps_ualb]).
-example_ciao(flat_1, [steps_ualb]).%   not working
+example_ciao(flat_1, [steps_ualb]).
 example_ciao(flat_2, [steps_ualb]).
 example_ciao(flat_3, [steps_ualb]).
 example_ciao(flatten_1, [steps_ualb]).
@@ -98,6 +98,7 @@ example_ciao(failure_cost, [steps_ualb]).
 example_ciao(body_destructuring, []).
 example_ciao(failure_cost_tests, [steps_ualb]).
 example_ciao(cost_args_modes, [steps_ualb]).
+example_ciao(trust_head_cost, [steps_ualb]).
 
 %% DIRECTORY: ciaopp_cost/examples/resources/
 %% runtests_dir(ciaopp_cost, 'examples/resources/general'),

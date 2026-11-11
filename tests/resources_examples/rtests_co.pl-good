@@ -112,7 +112,7 @@
    => ( term(X), term(Y) )
    + ( cost(ub,res_1,11),
        cost(ub,res_2,inf),
-       cost(ub,res_3,16) ).
+       cost(ub,res_3,17) ).
 
 p(X,Y) :-
     q(X),

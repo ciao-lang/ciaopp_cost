@@ -79,7 +79,7 @@
    + ( cost(ub,giunif,0.5*length(X)**2+3.5*length(X)+1),
        cost(ub,gounif,0.5*length(X)**2-0.5*length(X)+1),
        cost(ub,nargs,1.5*length(X)**2+3.5*length(X)+2),
-       cost(ub,res_steps,0),
+       cost(ub,res_steps,0.5*length(X)**2+1.5*length(X)+1),
        cost(ub,steps,0.5*length(X)**2+1.5*length(X)+1),
        cost(ub,viunif,1.5*length(X)**2+1.5*length(X)),
        cost(ub,vounif,length(X)**2+length(X)) ).
@@ -132,7 +132,7 @@ reverse([X|T],L) :-
    + ( cost(ub,giunif,length(X)+1),
        cost(ub,gounif,length(X)),
        cost(ub,nargs,3*length(X)+3),
-       cost(ub,res_steps,0),
+       cost(ub,res_steps,length(X)+1),
        cost(ub,steps,length(X)+1),
        cost(ub,viunif,3*length(X)+1),
        cost(ub,vounif,2*length(X)+1) ).
