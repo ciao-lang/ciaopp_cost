@@ -1,0 +1,44 @@
+:- module(_1,[p/1],[assertions,nativeprops,regtypes,resdefs,predefres(res_steps),basicmodes]).
+
+:- trust comp p(_A)
+   + cost_args([+]).
+
+:- entry p(X)
+   : ( list(X), ground(X) ).
+
+:- true pred p(X)
+   : list(X)
+   => list(X).
+
+:- true pred p(X)
+   : ground([X])
+   => ground([X]).
+
+:- true pred p(X)
+   : list(X)
+   => list(X)
+   + ( not_fails, covered ).
+
+:- true pred p(X)
+   : list(X)
+   => list(X)
+   + cost(lb,steps,length(X)+1).
+
+:- true pred p(X)
+   : list(X)
+   => list(X)
+   + cost(ub,steps,length(X)+1).
+
+:- true pred p(X)
+   : list(X)
+   => list(X)
+   + ( steps_lb(length(X)+1), steps_ub(length(X)+1) ).
+
+p([]).
+p([_1|T]) :-
+    p(T).
+
+
+% Note: output was simplified by collapsing (lubbing) procedure 
+% versions. This can reduce precision in the output. To get the 
+% information separated by versions set collapse_ai_vers flag to off.

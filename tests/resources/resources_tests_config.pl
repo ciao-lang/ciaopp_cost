@@ -97,6 +97,7 @@ example_ciao(mixed_size_cluster, [steps_ualb]).
 example_ciao(failure_cost, [steps_ualb]).
 example_ciao(body_destructuring, []).
 example_ciao(failure_cost_tests, [steps_ualb]).
+example_ciao(cost_args_modes, [steps_ualb]).
 
 %% DIRECTORY: ciaopp_cost/examples/resources/
 %% runtests_dir(ciaopp_cost, 'examples/resources/general'),
