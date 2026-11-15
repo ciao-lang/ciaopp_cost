@@ -3,7 +3,7 @@
 :- doc(author, "Jorge Navas").
 
 :- use_module(library(graphs/ugraphs), [vertices_edges_to_ugraph/3]).
-:- if(defined(has_davinci)).
+:- if(has_davinci).
 :- use_module(library(davinci)).
 :- else.
 % (no daVinci: trace_adg/1 reports it)

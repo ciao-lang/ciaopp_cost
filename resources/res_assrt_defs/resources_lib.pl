@@ -66,7 +66,7 @@
 :- use_module(ciaopp(preprocess_flags),      [current_pp_flag/2]).
 :- use_module(library(resdefs/rescostfunc), [compact_cf/3]).
 :- use_module(resources(resources_basic)).
-:- if(defined(has_ciaopp_java)).
+:- if(has_ciaopp_java).
 :- use_module(ilciao(resources_java), [get_java_resources/1]).
 :- else.
 get_java_resources(_) :- fail. % (no Java frontend)

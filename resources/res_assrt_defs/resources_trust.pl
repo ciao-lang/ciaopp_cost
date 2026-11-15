@@ -23,7 +23,7 @@
 trust assertions for resource properties.").
 
 :- use_module(engine(runtime_control), [module_split/3]).
-:- if(defined(has_ciaopp_java)).
+:- if(has_ciaopp_java).
 :- use_module(ilciao(resources_java), [get_java_cost/3]).
 :- else.
 get_java_cost(_, _, _) :- fail. % (no Java frontend)

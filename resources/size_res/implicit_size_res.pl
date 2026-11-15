@@ -33,7 +33,7 @@
 
 :- use_module(resources(res_assrt_defs/resources_lib), [remove_module_name/2]).
 
-:- if(defined(has_ciaopp_java)).
+:- if(has_ciaopp_java).
 :- use_module(domain(java_aux), [eq_size/1, eq_int/1, asg_int/1, asg_size/1]).
 :- else.
 % (no Java frontend)
