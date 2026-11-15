@@ -3,87 +3,53 @@
 :- doc(title,  "Bundle Hooks for CiaoPP Cost componet").
 
 % ============================================================================
-:- doc(section, "Parts").
-% Each part is a library directory, compiled when its flag is "yes" (a
-% directory of its own, or left out of lib('src') by skip_lib/1).
-% The parts are not distributed: their flags default to "yes" only when
-% their sources are present.
+:- doc(section, "Optional items").
+% (not distributed: see "Optional items" in the bundles manual; their
+% facts has_ciaopp_cost__* are in the configuration of ciaopp, of which
+% ciaopp_cost is a fragment, see its ciaopp_config.hooks.pl)
 
-:- use_module(library(system), [file_exists/1]).
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
-:- use_module(library(bundle/bundle_flags), [get_bundle_flag/2]).
 
-flag(nfgraph) {
+nfgraph {
+    optional('src/nfgraph').
     comment("Monovariant non-failure analysis (nfg)").
     details(
       % .....................................................................
-      "Non-failure analysis based on the nfgraph library (ana_nf=nfg).\n"||
-      "Defaults to \"yes\" when its sources are present.").
-    valid_values(['yes', 'no']).
-    %
-    rule_default(Value) :- part_default('src/nfgraph', Value).
-    %
-    needs(yes, [path('src/nfgraph')]).
-    %
-    interactive([advanced]).
+      "Non-failure analysis based on the nfgraph library (ana_nf=nfg).").
+    lib('src/nfgraph').
 }.
 
-flag(res_plai) {
+res_plai {
+    optional('domains/resources').
     comment("Resource analysis as a PLAI domain (res_plai)").
     details(
       % .....................................................................
-      "The res_plai, res_plai_stprf and sized_types analyses.\n"||
-      "Defaults to \"yes\" when its sources are present.").
-    valid_values(['yes', 'no']).
-    %
-    rule_default(Value) :- part_default('domains/resources', Value).
-    %
-    needs(yes, [path('domains/resources')]).
-    %
-    interactive([advanced]).
+      "The res_plai, res_plai_stprf and sized_types analyses.").
+    lib('domains/resources').
 }.
 
-flag(infercost) {
+infercost {
+    optional('infercost').
     comment("Cost and size analysis (infercost)").
     details(
       % .....................................................................
-      "The steps_* and size_* analyses, and the checking of cost\n"||
-      "assertions by intervals.  Defaults to \"yes\" when its sources\n"||
-      "are present.").
-    valid_values(['yes', 'no']).
-    %
-    rule_default(Value) :- part_default('infercost', Value).
-    %
-    needs(yes, [path('infercost')]).
-    %
-    interactive([advanced]).
+      "The steps_* and size_* analyses, with granularity control for\n"||
+      "the parallelization of ciaopp (para_grain).").
+    lib('infercost').
+    lib('src/tr_parallel').
 }.
 
-part_default(Rel, Value) :-
-    ( file_exists(~bundle_path(ciaopp_cost, Rel)) -> Value = yes ; Value = no ).
-
-% (hook)
-skip_lib('src/nfgraph') :- \+ part_on(nfgraph).
-% (hook)
-lib('domains/resources') :- part_on(res_plai).
-% (hook)
-lib('infercost') :- part_on(infercost).
-% (hook)
-skip_lib('src/ctchecks') :- \+ ( part_on(infercost), part_on(res_plai) ).
-% (hook) (granularity control of the part tr_parallel of ciaopp)
-skip_lib('src/tr_parallel') :- \+ part_on(infercost).
-
-part_on(Flag) :- get_bundle_flag(ciaopp_cost:Flag, yes).
-
-% cond_config_fact(Flag, Value, Fact): ciaopp is compiled with the
-% compilation fact Fact when Flag=Value (ciaopp_cost is a fragment of
-% ciaopp, see its ciaopp_config.hooks.pl)
-% (hook)
-cond_config_fact(ciaopp_cost:nfgraph, yes, has_ciaopp_cost__nfgraph).
-% (hook)
-cond_config_fact(ciaopp_cost:res_plai, yes, has_ciaopp_cost__res_plai).
-% (hook)
-cond_config_fact(ciaopp_cost:infercost, yes, has_ciaopp_cost__infercost).
+ctchecks {
+    optional('src/ctchecks').
+    comment("Cost support for compile-time checking (ctchecks)").
+    details(
+      % .....................................................................
+      "Interval checks of cost functions and cost function plots in\n"||
+      "the static checker.").
+    lib('src/ctchecks').
+}.
+ctchecks.item_dep(infercost).
+ctchecks.item_dep(res_plai).
 
 % ============================================================================
 
