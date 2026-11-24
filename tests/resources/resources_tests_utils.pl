@@ -9,7 +9,7 @@
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
 :- use_module(library(pathnames), [path_concat/3]).
 :- use_module(library(system)).
-:- use_module(library(system_extra), [mkpath/1, replace_strings/3]).
+:- use_module(library(system_extra), [replace_strings/3]).
 :- use_module(engine(stream_basic)).
 :- use_module(library(read)).
 :- use_module(library(write), [portray_clause/1]).

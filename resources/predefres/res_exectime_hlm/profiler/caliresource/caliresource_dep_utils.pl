@@ -2,7 +2,7 @@
 
 :- use_module(library(hiordlib), [maplist/2]).
 :- use_module(predefres(res_common_gen), [update_output_to_file/2]).
-:- use_module(library(system_extra), [mkpath/1]).
+:- use_module(library(system), [mkpath/1]).
 :- use_module(profcost(caliresource/caliresource_cost),
         [valid_resources/1]).
 :- use_module(predefres(res_exectime_hlm/res_exectime_hlm_gen)).
